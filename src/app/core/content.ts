@@ -1,12 +1,16 @@
 import type { Artist } from './artist.model';
+import { siteSettings } from './site-settings';
 import type { Video } from './video.model';
 
 export const site = {
-  name: 'HighSchool Surgery',
-  shortName: 'HSS LABEL',
+  name: siteSettings.site.name,
+  shortName: siteSettings.site.shortName,
   wordmark: { prefix: 'High', outline: 'School', secondLine: 'Surgery' },
-  city: 'Liège, Belgique',
-  beatStarsUrl: '',
+  city: siteSettings.site.city,
+  logo: siteSettings.site.logo,
+  socialLinks: siteSettings.site.socialLinks,
+  beatStarsUrl: siteSettings.beatStars.url,
+  beatStarsPlayerId: siteSettings.beatStars.playerId,
 };
 
 export const sections = [

@@ -3,7 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import {
   SectionVisibilityService,
   SectionAvailability,
+  isValidBeatStarsPlayerId,
+  isValidBeatStarsUrl,
   resolveMenuSections,
+  resolveBeatStarsUrl,
   resolveMerchMenuItem,
   resolveVisibleSections,
 } from './section-visibility';
@@ -110,7 +113,7 @@ describe('entrée Merch', () => {
       }),
     ).toBeUndefined();
     expect(
-      resolveMerchMenuItem({ enabled: true, label: 'MERCH', shopifyUrl: 'https://example.com' }),
+      resolveMerchMenuItem({ enabled: true, label: 'MERCH', shopifyUrl: 'not-an-url' }),
     ).toBeUndefined();
   });
 
@@ -122,5 +125,31 @@ describe('entrée Merch', () => {
         shopifyUrl: 'https://hss-label.myshopify.com',
       }),
     ).toEqual({ label: 'Boutique', url: 'https://hss-label.myshopify.com' });
+  });
+
+  it('accepte un domaine personnalisé HTTPS pour une boutique Shopify', () => {
+    expect(
+      resolveMerchMenuItem({
+        enabled: true,
+        label: 'Shop',
+        shopifyUrl: 'https://shop.hss-label.be',
+      }),
+    ).toEqual({ label: 'Shop', url: 'https://shop.hss-label.be' });
+  });
+});
+
+describe('réglages BeatStars', () => {
+  it('accepte uniquement une URL HTTPS BeatStars', () => {
+    expect(isValidBeatStarsUrl('https://hss-label.beatstars.com')).toBe(true);
+    expect(isValidBeatStarsUrl('https://beatstars.com/hss-label')).toBe(true);
+    expect(isValidBeatStarsUrl('http://hss-label.beatstars.com')).toBe(false);
+    expect(isValidBeatStarsUrl('https://example.com/beatstars')).toBe(false);
+    expect(resolveBeatStarsUrl({ url: 'invalid', playerId: '' })).toBeUndefined();
+  });
+
+  it('valide le format de l’identifiant du lecteur', () => {
+    expect(isValidBeatStarsPlayerId('hss_player-1')).toBe(true);
+    expect(isValidBeatStarsPlayerId('')).toBe(false);
+    expect(isValidBeatStarsPlayerId('player id')).toBe(false);
   });
 });

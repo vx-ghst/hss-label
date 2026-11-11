@@ -1,7 +1,12 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { featuredArtists } from './artists';
-import { beats, releases, SectionDefinition, SectionId, sections, site } from './content';
-import { MerchSettings, SectionSettingsMap, siteSettings } from './site-settings';
+import { beats, releases, SectionDefinition, SectionId, sections } from './content';
+import {
+  BeatStarsSettings,
+  MerchSettings,
+  SectionSettingsMap,
+  siteSettings,
+} from './site-settings';
 import { ShowsService } from './shows';
 import { featuredVideos } from './videos';
 
@@ -60,24 +65,37 @@ export function resolveMerchMenuItem(
 export function isValidShopifyUrl(value: string): boolean {
   try {
     const url = new URL(value);
-    const hostname = url.hostname.toLowerCase();
-    const shopifyHost =
-      hostname === 'shopify.com' ||
-      hostname.endsWith('.shopify.com') ||
-      hostname === 'myshopify.com' ||
-      hostname.endsWith('.myshopify.com');
-    return url.protocol === 'https:' && shopifyHost;
+    return (
+      url.protocol === 'https:' && url.hostname.includes('.') && !url.username && !url.password
+    );
   } catch {
     return false;
   }
 }
 
-function isValidHttpsUrl(value: string): boolean {
+export function isValidBeatStarsUrl(value: string): boolean {
   try {
-    return new URL(value).protocol === 'https:';
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase();
+    return (
+      url.protocol === 'https:' &&
+      (hostname === 'beatstars.com' || hostname.endsWith('.beatstars.com')) &&
+      !url.username &&
+      !url.password
+    );
   } catch {
     return false;
   }
+}
+
+export function isValidBeatStarsPlayerId(value: string): boolean {
+  return /^[A-Za-z0-9_-]+$/.test(value);
+}
+
+export function resolveBeatStarsUrl(
+  settings: BeatStarsSettings = siteSettings.beatStars,
+): string | undefined {
+  return isValidBeatStarsUrl(settings.url) ? settings.url : undefined;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -91,7 +109,7 @@ export class SectionVisibilityService {
       videos: featuredVideos.length > 0,
       artists: featuredArtists.length > 0,
       shows: this.upcomingShows().length > 0,
-      beats: beats.length > 0 && isValidHttpsUrl(site.beatStarsUrl),
+      beats: beats.length > 0 && resolveBeatStarsUrl() !== undefined,
     }),
   );
 

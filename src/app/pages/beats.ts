@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { beats, site } from '../core/content';
+import { resolveBeatStarsUrl } from '../core/section-visibility';
 
 @Component({
   template: `
@@ -21,8 +22,10 @@ import { beats, site } from '../core/content';
           Les conditions d’utilisation, l’achat et la livraison des licences seront gérés sur
           BeatStars.
         </p>
-        @if (site.beatStarsUrl) {
-          <a class="button" [href]="site.beatStarsUrl">Ouvrir BeatStars ↗</a>
+        @if (beatStarsUrl; as url) {
+          <a class="button" [href]="url" target="_blank" rel="noopener noreferrer"
+            >Ouvrir BeatStars ↗</a
+          >
         }
       </section>
     </article>
@@ -31,4 +34,5 @@ import { beats, site } from '../core/content';
 export class BeatsPage {
   protected readonly beats = beats;
   protected readonly site = site;
+  protected readonly beatStarsUrl = resolveBeatStarsUrl();
 }
