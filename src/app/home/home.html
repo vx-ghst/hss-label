@@ -123,23 +123,36 @@
         aria-roledescription="carrousel"
         aria-label="Vidéos. Utilisez les flèches gauche et droite."
       >
-        @for (video of videos; track video.title; let index = $index) {
+        @for (video of videos; track video.id; let index = $index) {
           <article
             class="carousel-slide video-slide"
             [attr.inert]="videoCarousel.activeIndex() === index ? null : ''"
             [attr.aria-hidden]="videoCarousel.activeIndex() === index ? null : 'true'"
             [attr.aria-label]="'Vidéo ' + (index + 1) + ' sur ' + videos.length"
           >
-            <img
-              [src]="video.image"
-              [alt]="'Miniature de ' + video.title"
-              loading="lazy"
-              width="1000"
-              height="720"
+            <hss-youtube-player
+              [youtubeId]="video.youtubeId"
+              [thumbnail]="video.thumbnail"
+              [title]="video.title"
+              [active]="videoCarousel.activeIndex() === index"
             />
             <div class="carousel-copy">
               <h3>{{ video.title }}</h3>
-              <p>{{ artistName(video.artistSlug) }} · Aperçu fictif</p>
+              <time [attr.datetime]="video.date">{{ formatDateOnly(video.date) }}</time>
+              <p class="video-artists">
+                @for (artistId of video.artistIds; track artistId; let last = $last) {
+                  @if (artistById(artistId); as artist) {
+                    <a class="text-link" [routerLink]="['/artistes', artist.slug]">{{
+                      artist.name
+                    }}</a>
+                  } @else {
+                    <span>{{ artistName(artistId) }}</span>
+                  }
+                  @if (!last) {
+                    <span aria-hidden="true"> · </span>
+                  }
+                }
+              </p>
             </div>
           </article>
         }
@@ -154,7 +167,7 @@
           >
             ←
           </button>
-          @for (video of videos; track video.title; let index = $index) {
+          @for (video of videos; track video.id; let index = $index) {
             <button
               class="carousel-dot"
               type="button"

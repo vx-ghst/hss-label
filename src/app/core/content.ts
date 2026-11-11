@@ -1,4 +1,5 @@
 import type { Artist } from './artist.model';
+import type { Video } from './video.model';
 
 export const site = {
   name: 'HighSchool Surgery',
@@ -104,9 +105,33 @@ export const releases = [
   },
 ].sort((first, second) => second.date.localeCompare(first.date));
 
-export const videos = [
-  { title: 'Coupe franche — session live', image: '/media/atlas.webp', artistSlug: 'atlas-gris' },
-  { title: 'Salle vide — en studio', image: '/media/ligne.webp', artistSlug: 'ligne-basse' },
+export const fallbackVideos: readonly Video[] = [
+  {
+    id: 'coupe-franche-session-live',
+    slug: 'coupe-franche-session-live',
+    status: 'published',
+    title: 'Coupe franche — session live',
+    description: '',
+    thumbnail: '/media/atlas.webp',
+    date: '2026-10-09',
+    artistIds: ['atlas-gris'],
+    featured: true,
+    sortOrder: 10,
+    translations: { fr: { description: '' } },
+  },
+  {
+    id: 'salle-vide-en-studio',
+    slug: 'salle-vide-en-studio',
+    status: 'published',
+    title: 'Salle vide — en studio',
+    description: '',
+    thumbnail: '/media/ligne.webp',
+    date: '2026-09-18',
+    artistIds: ['ligne-basse'],
+    featured: true,
+    sortOrder: 20,
+    translations: { fr: { description: '' } },
+  },
 ];
 
 export const shows = [

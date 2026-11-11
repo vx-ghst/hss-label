@@ -10,24 +10,27 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { artistName, featuredArtists } from '../core/artists';
-import { releases, sections as sectionCatalog, SectionId, site, videos } from '../core/content';
+import { artistName, featuredArtists, findPublishedArtistById } from '../core/artists';
+import { releases, sections as sectionCatalog, SectionId, site } from '../core/content';
 import { SectionVisibilityService } from '../core/section-visibility';
 import { ShowsService } from '../core/shows';
+import { featuredVideos } from '../core/videos';
 import { CarouselDirective } from '../shared/carousel.directive';
+import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
   selector: 'hss-home',
-  imports: [CarouselDirective, DatePipe, RouterLink],
+  imports: [CarouselDirective, DatePipe, RouterLink, YoutubePlayer],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
   protected readonly releases = releases;
-  protected readonly videos = videos;
+  protected readonly videos = featuredVideos;
   protected readonly artists = featuredArtists;
   protected readonly site = site;
   protected readonly artistName = artistName;
+  protected readonly artistById = findPublishedArtistById;
   protected readonly activeSection = signal<SectionId>('home');
   protected readonly shows = inject(ShowsService).upcomingShows;
   protected readonly sections = inject(SectionVisibilityService).visibleSections;
@@ -96,5 +99,10 @@ export class Home {
     const visibleSections = this.sections();
     const current = visibleSections.findIndex((section) => section.id === sectionId);
     return visibleSections[current + direction]?.id;
+  }
+
+  protected formatDateOnly(value: string): string {
+    const [year, month, day] = value.split('-');
+    return `${day}.${month}.${year}`;
   }
 }

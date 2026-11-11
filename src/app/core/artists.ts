@@ -45,6 +45,13 @@ export function findPublishedArtistBySlug(
   return source.find((artist) => artist.slug === slug);
 }
 
+export function findPublishedArtistById(
+  id: string,
+  source: readonly Artist[] = publishedArtists,
+): Artist | undefined {
+  return source.find((artist) => artist.id === id);
+}
+
 export function artistName(slug: string): string {
   return findPublishedArtistBySlug(slug)?.name ?? slug;
 }

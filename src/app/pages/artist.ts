@@ -1,8 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { findPublishedArtistBySlug } from '../core/artists';
-import { releases, videos } from '../core/content';
+import { releases } from '../core/content';
 import { ShowsService } from '../core/shows';
+import { publishedVideos } from '../core/videos';
 import { ArtistLinks } from '../shared/artist-links';
 import { MarkdownContent } from '../shared/markdown-content';
 
@@ -72,7 +73,9 @@ export class ArtistPage {
     releases.filter((release) => release.artistSlug === this.slug()),
   );
   protected readonly relatedVideos = computed(() =>
-    videos.filter((video) => video.artistSlug === this.slug()),
+    publishedVideos.filter((video) =>
+      this.artist() ? video.artistIds.includes(this.artist()!.id) : false,
+    ),
   );
   protected readonly relatedShows = computed(() =>
     this.shows().filter((show) => show.artistSlug === this.slug()),

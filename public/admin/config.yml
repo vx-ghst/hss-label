@@ -138,7 +138,7 @@ collections:
   - name: videos
     label: Vidéos
     label_singular: Vidéo
-    description: Vidéos YouTube ou Vimeo chargées à la demande par le site.
+    description: Vidéos YouTube chargées à la demande par le site.
     folder: content/videos
     format: json
     extension: json
@@ -158,17 +158,16 @@ collections:
           - { label: Publié, value: published }
         default: draft
         i18n: duplicate
-      - { name: title, label: Titre, widget: string, i18n: true }
+      - { name: title, label: Titre, widget: string, i18n: duplicate }
       - { name: description, label: Description, widget: text, required: false, i18n: true }
-      - name: provider
-        label: Plateforme
-        widget: select
-        options:
-          - { label: YouTube, value: youtube }
-          - { label: Vimeo, value: vimeo }
-        i18n: duplicate
-      - { name: url, label: URL de la vidéo, widget: string, i18n: duplicate }
-      - { name: thumbnail, label: Miniature, widget: image, i18n: duplicate }
+      - { name: url, label: URL YouTube, widget: string, i18n: duplicate }
+      - {
+          name: thumbnail,
+          label: Miniature personnalisée,
+          widget: image,
+          required: false,
+          i18n: duplicate,
+        }
       - { name: date, label: Date de publication, widget: datetime, type: date, i18n: duplicate }
       - name: artistIds
         label: Artistes

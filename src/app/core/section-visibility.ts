@@ -1,8 +1,9 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { featuredArtists } from './artists';
-import { beats, releases, SectionDefinition, SectionId, sections, site, videos } from './content';
+import { beats, releases, SectionDefinition, SectionId, sections, site } from './content';
 import { MerchSettings, SectionSettingsMap, siteSettings } from './site-settings';
 import { ShowsService } from './shows';
+import { featuredVideos } from './videos';
 
 export type SectionAvailability = Readonly<Record<SectionId, boolean>>;
 
@@ -87,7 +88,7 @@ export class SectionVisibilityService {
     resolveVisibleSections(sections, siteSettings.sections, {
       home: true,
       releases: releases.length > 0,
-      videos: videos.length > 0,
+      videos: featuredVideos.length > 0,
       artists: featuredArtists.length > 0,
       shows: this.upcomingShows().length > 0,
       beats: beats.length > 0 && isValidHttpsUrl(site.beatStarsUrl),
