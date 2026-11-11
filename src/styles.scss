@@ -142,8 +142,55 @@ button {
 .profile-image {
   width: 100%;
   max-height: 58svh;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center top;
   margin-bottom: 1.75rem;
+}
+.artist-biography {
+  max-width: 68ch;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  line-height: 1.65;
+}
+.artist-biography > :first-child {
+  margin-top: 0;
+}
+.artist-biography > :last-child {
+  margin-bottom: 0;
+}
+.artist-biography p,
+.artist-biography li {
+  color: var(--muted);
+  line-height: inherit;
+}
+.artist-biography p,
+.artist-biography ul,
+.artist-biography ol {
+  margin: 0 0 1em;
+}
+.artist-biography ul,
+.artist-biography ol {
+  padding-left: 1.4em;
+}
+.artist-biography a {
+  color: var(--ink);
+  text-underline-offset: 0.25em;
+}
+.artist-biography a:hover {
+  text-decoration-thickness: 2px;
+}
+.artist-links {
+  margin-top: 1.75rem;
+}
+.artist-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.artist-links .button {
+  gap: 0.75rem;
 }
 .page-block {
   border-top: 1px solid var(--line);
