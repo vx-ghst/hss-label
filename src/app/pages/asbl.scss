@@ -1,0 +1,51 @@
+.asbl-page .intro {
+  margin-bottom: clamp(1.75rem, 5vw, 3.5rem);
+}
+
+.asbl-main-image {
+  width: 100%;
+  max-height: 70svh;
+  object-fit: contain;
+  object-position: center top;
+  background: #101010;
+}
+
+.asbl-markdown hss-markdown-content,
+.asbl-activity hss-markdown-content {
+  display: block;
+}
+
+.asbl-activity.has-image {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(16rem, 1.15fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.asbl-activity img {
+  width: 100%;
+  max-height: 48svh;
+  object-fit: contain;
+  background: #101010;
+}
+
+.asbl-activity-copy {
+  min-width: 0;
+}
+
+.asbl-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.asbl-contact .button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .asbl-activity.has-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

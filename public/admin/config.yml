@@ -256,6 +256,73 @@ collections:
           i18n: duplicate,
         }
 
+  - name: pages
+    label: Pages
+    description: Contenus éditoriaux des pages du site.
+    i18n: true
+    files:
+      - name: asbl
+        label: Page ASBL
+        file: content/pages/asbl.json
+        format: json
+        i18n: true
+        fields:
+          - { name: title, label: Titre, widget: string, i18n: true }
+          - { name: eyebrow, label: Surtitre, widget: string, i18n: true }
+          - { name: introduction, label: Introduction, widget: text, i18n: true }
+          - {
+              name: image,
+              label: Image principale,
+              widget: image,
+              required: false,
+              i18n: duplicate,
+            }
+          - {
+              name: presentation,
+              label: Présentation,
+              widget: markdown,
+              required: false,
+              i18n: true,
+            }
+          - {
+              name: missions,
+              label: Missions,
+              widget: markdown,
+              required: false,
+              i18n: true,
+            }
+          - name: activities
+            label: Activités
+            widget: list
+            required: false
+            i18n: true
+            fields:
+              - { name: title, label: Titre, widget: string }
+              - { name: description, label: Description, widget: markdown }
+              - { name: image, label: Image, widget: image, required: false }
+          - {
+              name: email,
+              label: Adresse email,
+              widget: string,
+              required: false,
+              i18n: duplicate,
+            }
+          - {
+              name: phone,
+              label: Téléphone,
+              widget: string,
+              required: false,
+              i18n: duplicate,
+            }
+          - name: externalLinks
+            label: Liens externes
+            widget: list
+            required: false
+            i18n: true
+            fields:
+              - { name: label, label: Libellé, widget: string }
+              - { name: url, label: URL HTTPS, widget: string }
+
   - name: settings
     label: Réglages
     description: Réglages généraux, navigation et visibilité des sections.

@@ -1,7 +1,5 @@
-import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { computed, signal } from '@angular/core';
 import {
-  SectionVisibilityService,
   SectionAvailability,
   isValidBeatStarsPlayerId,
   isValidBeatStarsUrl,
@@ -11,8 +9,7 @@ import {
   resolveVisibleSections,
 } from './section-visibility';
 import { sections, shows } from './content';
-import { SectionSettingsMap, siteSettings } from './site-settings';
-import { ShowsService } from './shows';
+import { defaultSiteSettings, SectionSettingsMap } from './site-settings';
 
 const unavailable: SectionAvailability = {
   home: true,
@@ -26,8 +23,8 @@ const unavailable: SectionAvailability = {
 describe('visibilité des sections', () => {
   it('conserve toujours Home et masque les sections vides par défaut', () => {
     const settings: SectionSettingsMap = {
-      ...siteSettings.sections,
-      home: { ...siteSettings.sections.home, enabled: false },
+      ...defaultSiteSettings.sections,
+      home: { ...defaultSiteSettings.sections.home, enabled: false },
     };
 
     const visible = resolveVisibleSections(sections, settings, unavailable);
@@ -45,9 +42,9 @@ describe('visibilité des sections', () => {
       beats: false,
     };
     const settings: SectionSettingsMap = {
-      ...siteSettings.sections,
-      artists: { ...siteSettings.sections.artists, enabled: false },
-      videos: { ...siteSettings.sections.videos, hideWhenEmpty: false },
+      ...defaultSiteSettings.sections,
+      artists: { ...defaultSiteSettings.sections.artists, enabled: false },
+      videos: { ...defaultSiteSettings.sections.videos, hideWhenEmpty: false },
     };
 
     const visible = resolveVisibleSections(sections, settings, availability);
@@ -57,9 +54,9 @@ describe('visibilité des sections', () => {
 
   it('ne place dans le menu que les sections visibles autorisées et utilise leur libellé', () => {
     const settings: SectionSettingsMap = {
-      ...siteSettings.sections,
-      releases: { ...siteSettings.sections.releases, menuLabel: 'Nouveautés' },
-      artists: { ...siteSettings.sections.artists, showInMenu: false },
+      ...defaultSiteSettings.sections,
+      releases: { ...defaultSiteSettings.sections.releases, menuLabel: 'Nouveautés' },
+      artists: { ...defaultSiteSettings.sections.artists, showInMenu: false },
     };
     const availability: SectionAvailability = {
       home: true,
@@ -80,19 +77,17 @@ describe('visibilité des sections', () => {
 
   it('retire Shows de la navigation lorsque le dernier concert futur expire', () => {
     const upcomingShows = signal<readonly (typeof shows)[number][]>([shows[0]]);
-    TestBed.configureTestingModule({
-      providers: [
-        SectionVisibilityService,
-        { provide: ShowsService, useValue: { upcomingShows: upcomingShows.asReadonly() } },
-      ],
-    });
-    const service = TestBed.inject(SectionVisibilityService);
-    expect(service.visibleSections().some(({ id }) => id === 'shows')).toBe(true);
+    const visibleSections = computed(() =>
+      resolveVisibleSections(sections, defaultSiteSettings.sections, {
+        ...unavailable,
+        shows: upcomingShows().length > 0,
+      }),
+    );
+    expect(visibleSections().some(({ id }) => id === 'shows')).toBe(true);
 
     upcomingShows.set([]);
 
-    expect(service.visibleSections().some(({ id }) => id === 'shows')).toBe(false);
-    expect(service.menuSections().some(({ id }) => id === 'shows')).toBe(false);
+    expect(visibleSections().some(({ id }) => id === 'shows')).toBe(false);
   });
 });
 

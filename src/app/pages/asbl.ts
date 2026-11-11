@@ -1,30 +1,83 @@
 import { Component } from '@angular/core';
+import { asblContent } from '../core/asbl';
+import { MarkdownContent } from '../shared/markdown-content';
 
 @Component({
+  imports: [MarkdownContent],
   template: `
-    <article class="page">
-      <p class="eyebrow">HighSchool Surgery · Liège</p>
-      <h1>L’ASBL</h1>
-      <p class="intro">
-        Un espace pour écrire, produire et apprendre à enregistrer, du premier texte à la première
-        sortie.
-      </p>
-      <section class="page-block">
-        <h2>Cours et ateliers</h2>
-        <p>Écriture rap, initiation au beatmaking et prise de voix en studio.</p>
-      </section>
-      <section class="page-block">
-        <h2>Coaching artistique</h2>
-        <p>
-          Des séances autour de la composition, du travail en studio et de la préparation à la
-          scène.
-        </p>
-      </section>
-      <section class="page-block">
-        <h2>Contact</h2>
-        <p>Les coordonnées et les dates d’atelier seront ajoutées avec les contenus officiels.</p>
-      </section>
+    <article class="page asbl-page">
+      @if (content.eyebrow) {
+        <p class="eyebrow">{{ content.eyebrow }}</p>
+      }
+      <h1>{{ content.title }}</h1>
+      @if (content.introduction) {
+        <p class="intro">{{ content.introduction }}</p>
+      }
+      @if (content.image) {
+        <img
+          class="asbl-main-image"
+          [src]="content.image"
+          [alt]="'Illustration de ' + content.title"
+          width="1200"
+          height="800"
+        />
+      }
+      @if (content.presentation) {
+        <section class="page-block asbl-markdown" aria-labelledby="asbl-presentation-title">
+          <h2 id="asbl-presentation-title">Présentation</h2>
+          <hss-markdown-content [content]="content.presentation" />
+        </section>
+      }
+      @if (content.missions) {
+        <section class="page-block asbl-markdown" aria-labelledby="asbl-missions-title">
+          <h2 id="asbl-missions-title">Missions</h2>
+          <hss-markdown-content [content]="content.missions" />
+        </section>
+      }
+      @for (activity of content.activities; track activity.title) {
+        <section class="page-block asbl-activity" [class.has-image]="activity.image">
+          @if (activity.image) {
+            <img
+              [src]="activity.image"
+              [alt]="'Illustration : ' + activity.title"
+              loading="lazy"
+              width="800"
+              height="600"
+            />
+          }
+          <div class="asbl-activity-copy">
+            <h2>{{ activity.title }}</h2>
+            <hss-markdown-content [content]="activity.description" />
+          </div>
+        </section>
+      }
+      @if (content.email || content.phone || content.externalLinks.length) {
+        <section class="page-block asbl-contact" aria-labelledby="asbl-contact-title">
+          <h2 id="asbl-contact-title">Contact</h2>
+          <div class="asbl-contact-links">
+            @if (content.email) {
+              <a class="button" [href]="'mailto:' + content.email">{{ content.email }}</a>
+            }
+            @if (content.phone) {
+              <a class="button" [href]="phoneHref">{{ content.phone }}</a>
+            }
+            @for (link of content.externalLinks; track link.url) {
+              <a class="button" [href]="link.url" target="_blank" rel="noopener noreferrer">
+                {{ link.label }} <span aria-hidden="true">↗</span>
+              </a>
+            }
+          </div>
+        </section>
+      }
     </article>
   `,
+  styleUrl: './asbl.scss',
 })
-export class AsblPage {}
+export class AsblPage {
+  protected readonly content = asblContent;
+  protected readonly phoneHref = contentPhoneHref(asblContent.phone);
+}
+
+export function contentPhoneHref(phone: string): string {
+  return phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : '';
+}
