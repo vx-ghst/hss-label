@@ -39,3 +39,10 @@ const videoCollections = resolveVideoCollections(
 export const publishedVideos = videoCollections.publishedVideos;
 export const featuredVideos = videoCollections.featuredVideos;
 export const usesCmsVideoContent = videoCollections.usesCmsContent;
+
+export function videosForArtist(
+  artistId: string,
+  source: readonly Video[] = publishedVideos,
+): readonly Video[] {
+  return source.filter((video) => video.artistIds.includes(artistId));
+}

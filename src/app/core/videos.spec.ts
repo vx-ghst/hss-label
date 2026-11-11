@@ -1,5 +1,5 @@
 import type { Video } from './video.model';
-import { resolveVideoCollections } from './videos';
+import { resolveVideoCollections, videosForArtist } from './videos';
 
 const fallback = [video({ id: 'fallback', slug: 'fallback', title: 'Fallback' })];
 
@@ -47,6 +47,23 @@ describe('collections de vidéos', () => {
     );
 
     expect(result.publishedVideos[0].artistIds).toEqual(['artist-one', 'artist-two']);
+  });
+
+  it('retrouve toutes les vidéos associées à chaque artiste', () => {
+    const source = [
+      video({ id: 'summer', artistIds: ['hakim-le-medecin-legiste'] }),
+      video({
+        id: 'dark-night',
+        artistIds: ['hakim-le-medecin-legiste', 'dr-reikai'],
+      }),
+    ];
+
+    expect(videosForArtist('hakim-le-medecin-legiste', source).map(({ id }) => id)).toEqual([
+      'summer',
+      'dark-night',
+    ]);
+    expect(videosForArtist('dr-reikai', source).map(({ id }) => id)).toEqual(['dark-night']);
+    expect(videosForArtist('baryton-makila', source)).toEqual([]);
   });
 });
 

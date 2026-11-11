@@ -3,12 +3,14 @@ import { RouterLink } from '@angular/router';
 import { findPublishedArtistBySlug } from '../core/artists';
 import { releases } from '../core/content';
 import { ShowsService } from '../core/shows';
-import { publishedVideos } from '../core/videos';
+import { videosForArtist } from '../core/videos';
 import { ArtistLinks } from '../shared/artist-links';
+import { CarouselDirective } from '../shared/carousel.directive';
 import { MarkdownContent } from '../shared/markdown-content';
+import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
-  imports: [ArtistLinks, MarkdownContent, RouterLink],
+  imports: [ArtistLinks, CarouselDirective, MarkdownContent, RouterLink, YoutubePlayer],
   template: `
     @if (artist(); as profile) {
       <article class="page">
@@ -34,13 +36,79 @@ import { MarkdownContent } from '../shared/markdown-content';
           </section>
         }
         @if (relatedVideos().length) {
-          <section class="page-block">
-            <h2>Videos</h2>
-            <ul>
-              @for (video of relatedVideos(); track video.title) {
-                <li>{{ video.title }}</li>
+          <section class="page-block artist-video-block" aria-labelledby="artist-videos-title">
+            <h2 id="artist-videos-title">Videos</h2>
+            <div
+              class="profile-video-track"
+              [hssCarousel]="relatedVideos().length"
+              #videoCarousel="hssCarousel"
+              tabindex="0"
+              role="region"
+              aria-roledescription="carrousel"
+              aria-label="Vidéos de l’artiste. Utilisez les flèches gauche et droite."
+            >
+              @for (video of relatedVideos(); track video.id; let index = $index) {
+                <article
+                  class="profile-video-slide"
+                  [attr.inert]="videoCarousel.activeIndex() === index ? null : ''"
+                  [attr.aria-hidden]="videoCarousel.activeIndex() === index ? null : 'true'"
+                  [attr.aria-label]="'Vidéo ' + (index + 1) + ' sur ' + relatedVideos().length"
+                >
+                  <hss-youtube-player
+                    [youtubeId]="video.youtubeId"
+                    [thumbnail]="video.thumbnail"
+                    [title]="video.title"
+                    [active]="videoCarousel.activeIndex() === index"
+                  />
+                  <div class="profile-video-copy">
+                    <h3>
+                      @if (video.youtubeUrl) {
+                        <a [href]="video.youtubeUrl" target="_blank" rel="noopener noreferrer">{{
+                          video.title
+                        }}</a>
+                      } @else {
+                        {{ video.title }}
+                      }
+                    </h3>
+                    <time [attr.datetime]="video.date">{{ formatDateOnly(video.date) }}</time>
+                  </div>
+                </article>
               }
-            </ul>
+            </div>
+            @if (videoCarousel.hasMultipleItems()) {
+              <div class="profile-video-nav" role="group" aria-label="Navigation des vidéos">
+                <button
+                  type="button"
+                  aria-label="Vidéo précédente"
+                  [disabled]="videoCarousel.activeIndex() === 0"
+                  (click)="videoCarousel.select(videoCarousel.activeIndex() - 1)"
+                >
+                  ←
+                </button>
+                @for (video of relatedVideos(); track video.id; let index = $index) {
+                  <button
+                    class="profile-video-dot"
+                    type="button"
+                    [attr.aria-label]="'Afficher ' + video.title"
+                    [attr.aria-current]="videoCarousel.activeIndex() === index ? 'true' : null"
+                    (click)="videoCarousel.select(index)"
+                  >
+                    <span></span>
+                  </button>
+                }
+                <button
+                  type="button"
+                  aria-label="Vidéo suivante"
+                  [disabled]="videoCarousel.activeIndex() === relatedVideos().length - 1"
+                  (click)="videoCarousel.select(videoCarousel.activeIndex() + 1)"
+                >
+                  →
+                </button>
+                <span class="sr-only" aria-live="polite">{{
+                  relatedVideos()[videoCarousel.activeIndex()].title
+                }}</span>
+              </div>
+            }
           </section>
         }
         @if (relatedShows().length) {
@@ -73,11 +141,14 @@ export class ArtistPage {
     releases.filter((release) => release.artistSlug === this.slug()),
   );
   protected readonly relatedVideos = computed(() =>
-    publishedVideos.filter((video) =>
-      this.artist() ? video.artistIds.includes(this.artist()!.id) : false,
-    ),
+    this.artist() ? videosForArtist(this.artist()!.id) : [],
   );
   protected readonly relatedShows = computed(() =>
     this.shows().filter((show) => show.artistSlug === this.slug()),
   );
+
+  protected formatDateOnly(value: string): string {
+    const [year, month, day] = value.split('-');
+    return `${day}.${month}.${year}`;
+  }
 }

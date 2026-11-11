@@ -7,10 +7,11 @@ import { DomSanitizer } from '@angular/platform-browser';
   styles: `
     :host {
       display: block;
+      width: 100%;
       min-width: 0;
-      min-height: 16rem;
-      max-height: 53svh;
       aspect-ratio: 16 / 9;
+      align-self: center;
+      overflow: hidden;
       background: #080808;
     }
     .video-preview {
@@ -56,12 +57,6 @@ import { DomSanitizer } from '@angular/platform-browser';
     .video-preview:hover .video-play {
       color: var(--bg);
       background: var(--ink);
-    }
-    @media (max-width: 760px) {
-      :host {
-        min-height: 0;
-        max-height: none;
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       .video-play {
