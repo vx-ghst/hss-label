@@ -153,6 +153,13 @@ time {
   font: 800 clamp(2rem, 5vw, 5rem)/0.9 var(--display);
   text-transform: uppercase;
 }
+/* Titres spécifiques au carrousel YouTube */
+.video-slide .carousel-copy h3 {
+  font-size: clamp(1.6rem, 2.2vw, 2.5rem);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
 .artist-copy p,
 .beats-panel p {
   margin: 1rem 0 1.4rem;
