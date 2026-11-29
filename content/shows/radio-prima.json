@@ -1,0 +1,20 @@
+{
+  "fr": {
+    "id": "radio-prima",
+    "slug": "radio-prima",
+    "status": "published",
+    "title": "Passage Radio à Radio Prima",
+    "startsAt": "2026-12-14T18:00:00+01:00",
+    "endsAt": "2026-12-14T19:00:00+01:00",
+    "venue": "N/A",
+    "city": "Liège",
+    "country": "Belgique",
+    "artistIds": [
+      "baryton-makila",
+      "dr-reikai",
+      "hakim-le-medecin-legiste"
+    ],
+    "eventStatus": "announced",
+    "ticketUrl": ""
+  }
+}
