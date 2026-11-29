@@ -26,12 +26,12 @@ const dateFormats = {
     @let name = title();
     @let text = copy();
     <article class="show">
-      <time [attr.datetime]="event.startsAt">{{ startTime() }}</time>
-      <div>
+      <div class="show-details">
+        <time [attr.datetime]="event.startsAt">{{ startTime() }}</time>
         <h3 [attr.lang]="name.lang">{{ name.text }}</h3>
         <p>{{ location() }}</p>
         @if (artists().length) {
-          <ul [attr.aria-label]="text.artists" role="list">
+          <ul class="show-artists" [attr.aria-label]="text.artists" role="list">
             @for (artist of artists(); track artist.id) {
               <li>
                 <a class="text-link" [routerLink]="['/artistes', artist.slug]">{{ artist.name }}</a>
@@ -40,8 +40,8 @@ const dateFormats = {
           </ul>
         }
       </div>
-      <div>
-        <p>{{ text.showStatus[event.eventStatus] }}</p>
+      <div class="show-actions">
+        <p class="eyebrow show-status">{{ text.showStatus[event.eventStatus] }}</p>
         @if (event.ticketUrl) {
           <a class="text-link" [href]="event.ticketUrl">{{ text.showTickets }}</a>
         }
@@ -49,26 +49,59 @@ const dateFormats = {
     </article>
   `,
   styles: `
+    :host {
+      display: block;
+    }
+    :host:not(:first-of-type) {
+      margin-block-start: 1rem;
+    }
     .show {
       display: grid;
-      gap: 0.45rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(1rem, 3vw, 2.5rem);
       align-items: start;
-      padding-block: 1.2rem;
-      border-top: 1px solid var(--line);
+      padding: clamp(1.15rem, 4vw, 3.2rem);
+      border: 1px solid var(--line);
+      background: var(--surface);
       overflow-wrap: anywhere;
     }
-    ul {
+    .show-details,
+    .show-actions {
+      display: grid;
+      gap: 0.55rem;
+    }
+    .show-details h3 {
+      font: 800 clamp(1.65rem, 3.6vw, 3.25rem) / 1 var(--display);
+      text-transform: uppercase;
+      text-wrap: pretty;
+    }
+    .show-artists {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      margin: 0.45rem 0 0;
+      gap: 0 1rem;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
+    .show-actions {
+      justify-items: start;
+    }
+    .show-status {
+      padding: 0.4rem 0.65rem;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .show a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
     @media (min-width: 700px) {
       .show {
-        grid-template-columns: minmax(9rem, 1fr) minmax(0, 2fr) auto;
-        gap: 1rem;
+        grid-template-columns: minmax(0, 1fr) max-content;
+      }
+      .show-actions {
+        justify-items: end;
       }
     }
   `,

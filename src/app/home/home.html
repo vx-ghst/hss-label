@@ -219,6 +219,16 @@
   </section>
 }
 
+@if (visibleSectionIds().has('beats')) {
+  <section class="panel" id="beats" data-section tabindex="-1" aria-labelledby="beats-title">
+    <div class="section-inner">
+      <h2 id="beats-title">{{ text.beats }}</h2>
+      <p class="beatstore-intro">{{ text.beatsDescription }}</p>
+      <hss-beatstars-player [settings]="beatStars" />
+    </div>
+  </section>
+}
+
 @if (visibleSectionIds().has('shows')) {
   <section class="panel" id="shows" data-section tabindex="-1" aria-labelledby="shows-title">
     <div class="section-inner">
@@ -226,22 +236,6 @@
       @for (show of shows(); track show.id) {
         <hss-show-card [show]="show" [showArtists]="true" />
       }
-    </div>
-  </section>
-}
-
-@if (visibleSectionIds().has('beats')) {
-  <section
-    class="panel beats-panel"
-    id="beats"
-    data-section
-    tabindex="-1"
-    aria-labelledby="beats-title"
-  >
-    <div class="section-inner">
-      <h2 id="beats-title">{{ text.beats }}<span class="period">.</span></h2>
-      <p class="beatstore-intro">{{ text.beatsDescription }}</p>
-      <hss-beatstars-player [settings]="beatStars" />
     </div>
   </section>
 }

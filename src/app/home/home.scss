@@ -57,9 +57,6 @@
 .hero-logo + .hero-title {
   font-size: clamp(1.9rem, 6vw, 5.75rem);
 }
-.period {
-  color: #898989;
-}
 .hero-next {
   display: inline-flex;
   align-items: center;
@@ -147,19 +144,9 @@
   margin-block: 0.85rem 1.3rem;
   overflow-wrap: anywhere;
 }
-.beats-panel {
-  background: var(--surface);
-}
-.beats-panel h2 {
-  margin-bottom: 0.75rem;
-  font-size: clamp(3rem, 10vw, 8rem);
-}
-.beats-panel h2,
 .beatstore-intro {
   width: min(100%, 1024px);
   margin-inline: auto;
-}
-.beatstore-intro {
   margin-bottom: 1.25rem;
 }
 @media (min-width: 700px) {
@@ -196,12 +183,12 @@
   .section-arrows {
     bottom: max(1rem, env(safe-area-inset-bottom));
   }
-  .panel:not(.beats-panel) .section-inner > h2 {
+  .section-inner > h2 {
     display: flex;
     align-items: center;
     gap: 1.8rem;
   }
-  .panel:not(.beats-panel) .section-inner > h2::after {
+  .section-inner > h2::after {
     flex: 1;
     border-top: 1px solid var(--line);
     content: '';
