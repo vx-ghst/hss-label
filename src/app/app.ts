@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ViewportScroller } from '@angular/common';
+import { Location, ViewportScroller } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import {
   IsActiveMatchOptions,
@@ -49,10 +49,16 @@ import { OPEN_PRIVACY_PREFERENCES, PrivacyPreferences } from './shared/privacy-p
 export class App {
   private readonly sectionVisibility = inject(SectionVisibilityService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
   private readonly pageTitle = inject(Title);
   protected readonly languages = inject(LanguageService);
   protected readonly analytics = inject(MusicAnalytics);
   protected readonly copy = this.languages.copy;
+  protected readonly skipHref = computed(() => {
+    const currentUrl = this.router.lastSuccessfulNavigation()?.finalUrl;
+    const path = currentUrl ? this.router.serializeUrl(currentUrl).split('#', 1)[0] : '/';
+    return this.location.prepareExternalUrl(`${path}#main-content`);
+  });
   protected readonly site = site;
   protected readonly sections = this.sectionVisibility.menuSections;
   protected readonly secondaryMenu = computed(() => {
@@ -116,6 +122,13 @@ export class App {
         rootStyle.removeProperty('--header-height');
       });
     });
+  }
+
+  protected skipToMain(event: MouseEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault();
+    this.viewport.scrollToAnchor('main-content', { behavior: 'instant' });
   }
 
   protected dismissMenu(event: Event): void {

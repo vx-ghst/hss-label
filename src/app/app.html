@@ -1,4 +1,4 @@
-<a class="skip" href="#main-content">{{ copy().skipToContent }}</a>
+<a class="skip" [href]="skipHref()" (click)="skipToMain($event)">{{ copy().skipToContent }}</a>
 <header #header (keydown.escape)="dismissMenu($event)">
   <a class="wordmark" routerLink="/" fragment="home" (click)="menuOpen.set(false)"
     >{{ site.shortName }}<span>.</span></a

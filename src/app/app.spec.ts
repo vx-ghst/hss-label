@@ -12,6 +12,7 @@ import { siteSettings } from './core/site-settings';
 
 describe('HSS Label', () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     localStorage.removeItem(LANGUAGE_STORAGE_KEY);
     document.documentElement.lang = 'fr';
@@ -48,6 +49,52 @@ describe('HSS Label', () => {
     expect(await route.getPrerenderParams?.()).toEqual(
       publishedReleases.map(({ slug }) => ({ slug })),
     );
+  });
+
+  it('déplace le focus vers le contenu courant sans navigation ni perte du fragment', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const app: HTMLElement = fixture.nativeElement;
+    const link = app.querySelector<HTMLAnchorElement>('.skip')!;
+    const main = app.querySelector<HTMLElement>('main')!;
+
+    for (const path of [
+      '/',
+      '/artistes/hakim-le-medecin-legiste',
+      '/artistes/dr-reikai?source=audit#artist-videos-title',
+      '/artistes/baryton-makila',
+      '/releases/freestyle-1',
+      '/asbl',
+      '/mentions-legales',
+      '/confidentialite',
+    ]) {
+      expect(await router.navigateByUrl(path)).toBe(true);
+      fixture.detectChanges();
+      const navigation = router.lastSuccessfulNavigation();
+      expect(link.getAttribute('href')).toBe(`${path.split('#', 1)[0]}#main-content`);
+      link.focus();
+      const activation = new MouseEvent('click', { bubbles: true, cancelable: true });
+      link.dispatchEvent(activation);
+      expect(activation.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(main);
+      expect(router.url).toBe(path);
+      expect(router.lastSuccessfulNavigation()).toBe(navigation);
+    }
+
+    expect(scroll).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'instant' }));
   });
 
   it('met à jour le menu, les pages et les titres sans changer de route ni de fragment', async () => {
