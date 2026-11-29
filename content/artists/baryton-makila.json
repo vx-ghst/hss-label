@@ -10,8 +10,8 @@
     "gallery": [
       {
         "image": "/media/uploads/1.jpg",
-        "alt": ".",
-        "caption": ""
+        "alt": ". Shooting photo avec Gilles Fsr à Liège",
+        "caption": "By Gilles Fsr"
       },
       {
         "image": "/media/uploads/921128043_28790170337348699_1991287667028998943_n.jpg",
@@ -20,13 +20,13 @@
       },
       {
         "image": "/media/uploads/922538739_28790167927348940_6831609833561621722_n.jpg",
-        "alt": ".",
+        "alt": ". Concert en première partie à BXL",
         "caption": ""
       },
       {
         "image": "/media/uploads/925703940_28790166970682369_5313287320487339208_n.jpg",
-        "alt": ".",
-        "caption": ""
+        "alt": ". Concert à Bruxelles",
+        "caption": "Première partie"
       }
     ],
     "featured": true,
