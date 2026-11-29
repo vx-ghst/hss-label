@@ -23,14 +23,14 @@ header {
 .wordmark span {
   color: var(--muted);
 }
-nav {
+#site-menu {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 0.3rem;
   min-width: 0;
 }
-nav a,
+#site-menu a,
 .menu-toggle,
 .language-switch button {
   font:
@@ -39,7 +39,7 @@ nav a,
   letter-spacing: 0.055em;
   text-transform: uppercase;
 }
-nav a {
+#site-menu a {
   display: flex;
   align-items: center;
   gap: 0.4em;
@@ -50,8 +50,8 @@ nav a {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-nav a.current,
-nav a:hover {
+#site-menu a.current,
+#site-menu a:hover {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 0.4em;
@@ -126,33 +126,6 @@ nav a:hover {
 .menu-toggle[aria-expanded='true'] .menu-icon::after {
   transform: rotate(-45deg);
 }
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.5rem;
-  padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter);
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-footer a,
-footer button {
-  min-block-size: 44px;
-  text-underline-offset: 0.25em;
-}
-footer button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-footer a:hover,
-footer button:hover {
-  color: var(--ink);
-}
 .skip {
   position: fixed;
   inset: 0.5rem auto auto var(--gutter);
@@ -176,7 +149,7 @@ footer button:hover {
   .menu-toggle {
     display: inline-flex;
   }
-  nav {
+  #site-menu {
     position: absolute;
     inset: 100% 0 auto;
     display: none;
@@ -188,11 +161,11 @@ footer button:hover {
     background: var(--surface);
     box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 45%);
   }
-  nav.open {
+  #site-menu.open {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  nav a {
+  #site-menu a {
     min-height: 48px;
     padding-inline: 0.25rem;
     border-bottom: 1px solid var(--line);

@@ -1,0 +1,85 @@
+footer {
+  padding: clamp(2rem, 6vw, 4rem) var(--gutter) 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.footer-inner {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.footer-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.4rem, 4vw, 3rem);
+}
+@media (min-width: 720px) {
+  .footer-columns {
+    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  }
+}
+.footer-mark,
+.footer-name {
+  color: var(--ink);
+  font-family: var(--display);
+  text-transform: uppercase;
+}
+.footer-mark {
+  font-size: clamp(2.8rem, 7vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+.footer-name {
+  margin-block: 0.45rem 0.15rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+footer h2 {
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: clamp(1.6rem, 4vw, 2.8rem);
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+footer a,
+footer button {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-block-size: 44px;
+  text-align: start;
+  text-underline-offset: 0.25em;
+}
+footer nav a {
+  text-decoration: none;
+}
+footer nav a:hover {
+  text-decoration: underline;
+}
+footer button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+footer a:hover,
+footer button:hover {
+  color: var(--ink);
+}

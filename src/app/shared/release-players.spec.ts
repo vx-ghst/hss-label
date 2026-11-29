@@ -33,6 +33,7 @@ describe('lecteurs de sorties', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('iframe')).toBeNull();
+    expect(root.querySelector('.align-platforms')).toBeNull();
     expect(
       Array.from(
         root.querySelectorAll<HTMLAnchorElement>('.platform-actions a'),
@@ -57,23 +58,49 @@ describe('lecteurs de sorties', () => {
     fixture.detectChanges();
     expect(new URL(spotify.querySelector('iframe')!.src).hostname).toBe('open.spotify.com');
     expect(apple.querySelector('iframe')).toBeNull();
+    expect(root.querySelector('.align-platforms')).toBeNull();
 
     apple.querySelector('button')!.click();
     fixture.detectChanges();
     expect(root.querySelectorAll('iframe')).toHaveLength(2);
     expect(new URL(apple.querySelector('iframe')!.src).hostname).toBe('embed.music.apple.com');
     expect(spotify.querySelector('iframe')?.height).toBe('152');
-    expect(apple.querySelector('iframe')?.height).toBe('450');
+    expect(apple.querySelector('iframe')?.height).toBe('175');
+    expect(root.querySelector('.align-platforms')).not.toBeNull();
+    expect(apple.querySelector('iframe')?.src).toContain('?i=6829084277');
+    expect(apple.querySelector('.fallback')).toBeNull();
 
     apple.querySelector('iframe')!.dispatchEvent(new Event('error'));
     fixture.detectChanges();
     expect(apple.querySelector('iframe')).toBeNull();
+    expect(root.querySelector('.align-platforms')).toBeNull();
     expect(apple.querySelector('[role="status"]')).not.toBeNull();
     expect(spotify.querySelector('iframe')).not.toBeNull();
     expect(root.querySelectorAll('.platform-actions a')).toHaveLength(2);
     apple.querySelector('button')!.click();
     fixture.detectChanges();
     expect(root.querySelectorAll('iframe')).toHaveLength(2);
+  });
+
+  it('garde des cartes de hauteurs indépendantes pour des lecteurs de tailles très différentes', () => {
+    const fixture = TestBed.createComponent(ReleasePlatformPlayer);
+    fixture.componentRef.setInput('release', {
+      ...release,
+      appleMusicUrl: 'https://music.apple.com/be/album/album-test/123456',
+    });
+    fixture.detectChanges();
+    TestBed.inject(PrivacyConsent).save({
+      statistics: false,
+      marketing: false,
+      media: ['spotify', 'appleMusic'],
+    });
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.align-platforms')).toBeNull();
+    expect(Array.from(root.querySelectorAll('iframe'), (iframe) => iframe.height)).toEqual([
+      '152',
+      '450',
+    ]);
   });
 
   it('monte uniquement les lecteurs de la sortie visible et active, puis démonte au retrait', () => {

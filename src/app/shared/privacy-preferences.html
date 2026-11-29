@@ -1,122 +1,133 @@
 @let copy = text();
 @let available = consent.availability;
-@if (consent.ready() && !consent.choice()) {
-  <section class="privacy-banner" aria-labelledby="privacy-banner-title">
-    <div>
-      <h2 id="privacy-banner-title">{{ siteCopy().privacyPreferences }}</h2>
-      <p>
-        {{ copy.summary }} <a routerLink="/confidentialite">{{ siteCopy().privacy }}</a>
-      </p>
-      <p>
-        <strong>{{ copy.media }}</strong> · {{ copy.mediaDetails }}
-      </p>
-      <ul class="provider-links">
+<dialog
+  #dialog
+  id="privacy-preferences"
+  aria-labelledby="privacy-dialog-title"
+  (close)="restoreFocus()"
+>
+  <div class="dialog-header">
+    <h2 #heading id="privacy-dialog-title" tabindex="-1" autofocus>
+      {{ mode() === 'notice' ? copy.title : siteCopy().privacyPreferences }}
+    </h2>
+    <div class="dialog-tools">
+      <div class="dialog-language" role="group" [attr.aria-label]="siteCopy().language">
+        <button
+          type="button"
+          lang="fr"
+          aria-label="Français"
+          [attr.aria-pressed]="language.language() === 'fr'"
+          (click)="language.select('fr')"
+        >
+          FR
+        </button>
+        <button
+          type="button"
+          lang="en"
+          aria-label="English"
+          [attr.aria-pressed]="language.language() === 'en'"
+          (click)="language.select('en')"
+        >
+          EN
+        </button>
+      </div>
+      <button type="button" (click)="dialog.close()">{{ copy.close }}</button>
+    </div>
+  </div>
+
+  @if (mode() === 'notice') {
+    <div class="privacy-summary">
+      <p>{{ copy.summary }}</p>
+      @if (available.statistics) {
+        <p>
+          <strong>{{ copy.statistics }}</strong> · {{ copy.statisticsDetails }}
+        </p>
+      }
+      @if (available.marketing) {
+        <p>
+          <strong>{{ copy.marketing }}</strong> · {{ copy.marketingDetails }}
+        </p>
+      }
+      <ul class="provider-links" [attr.aria-label]="copy.media">
         @for (provider of allMedia; track provider) {
           <li>
-            <a [href]="privacyUrl(provider)" target="_blank" rel="noopener noreferrer">{{
-              siteCopy().providerPrivacy(providers[provider].name)
-            }}</a>
+            <a
+              [href]="privacyUrl(provider)"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="siteCopy().providerPrivacy(providers[provider].name)"
+              >{{ providers[provider].name }}</a
+            >
           </li>
         }
       </ul>
     </div>
-    <div class="actions">
-      <button
-        type="button"
-        (click)="save({ statistics: true, marketing: true, media: allMedia }, dialog)"
-      >
-        {{ copy.accept }}
-      </button>
-      <button
-        type="button"
-        (click)="save({ statistics: false, marketing: false, media: [] }, dialog)"
-      >
-        {{ copy.refuse }}
-      </button>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-controls="privacy-preferences"
-        (click)="openPreferences()"
-      >
-        {{ copy.customize }}
-      </button>
-    </div>
-  </section>
-}
-
-<dialog #dialog id="privacy-preferences" aria-labelledby="privacy-dialog-title">
-  <div class="dialog-header">
-    <h2 id="privacy-dialog-title" tabindex="-1" autofocus>{{ siteCopy().privacyPreferences }}</h2>
-    <button type="button" (click)="dialog.close()">{{ copy.close }}</button>
-  </div>
-
-  <div class="categories">
-    <div>
-      <h3>{{ copy.essential }}</h3>
-      <p>{{ copy.essentialDetails }}</p>
-    </div>
-    <div>
-      <label>
-        <input
-          type="checkbox"
-          #statisticsChoice
-          [checked]="statistics()"
-          [disabled]="!available.statistics"
-          aria-describedby="privacy-statistics-details"
-          (change)="statistics.set(statisticsChoice.checked)"
-        />
-        {{ copy.statistics }}
-      </label>
-      <p id="privacy-statistics-details">
-        {{ copy.statisticsDetails }}
-        @if (!available.statistics) {
-          {{ copy.unavailable }}
-        }
-      </p>
-    </div>
-    <div>
-      <label>
-        <input
-          type="checkbox"
-          #marketingChoice
-          [checked]="marketing()"
-          [disabled]="!available.marketing"
-          aria-describedby="privacy-marketing-details"
-          (change)="marketing.set(marketingChoice.checked)"
-        />
-        {{ copy.marketing }}
-      </label>
-      <p id="privacy-marketing-details">
-        {{ copy.marketingDetails }}
-        @if (!available.marketing) {
-          {{ copy.unavailable }}
-        }
-      </p>
-    </div>
-    <fieldset aria-describedby="privacy-media-details">
-      <legend>{{ copy.media }}</legend>
-      <p id="privacy-media-details">{{ copy.mediaDetails }}</p>
-      @for (provider of allMedia; track provider) {
-        <div class="provider-choice">
+  } @else {
+    <div class="categories">
+      <div>
+        <h3>{{ copy.essential }}</h3>
+        <p>{{ copy.essentialDetails }}</p>
+      </div>
+      @if (available.statistics) {
+        <div>
           <label>
             <input
               type="checkbox"
-              #providerChoice
-              [checked]="media().includes(provider)"
-              (change)="setMedia(provider, providerChoice.checked)"
+              #statisticsChoice
+              [checked]="statistics()"
+              aria-describedby="privacy-statistics-details"
+              (change)="statistics.set(statisticsChoice.checked)"
             />
-            {{ providers[provider].name }}
+            {{ copy.statistics }}
           </label>
-          <a [href]="privacyUrl(provider)" target="_blank" rel="noopener noreferrer">{{
-            siteCopy().providerPrivacy(providers[provider].name)
-          }}</a>
+          <p id="privacy-statistics-details">
+            {{ copy.statisticsDetails }}
+          </p>
         </div>
       }
-    </fieldset>
-  </div>
+      @if (available.marketing) {
+        <div>
+          <label>
+            <input
+              type="checkbox"
+              #marketingChoice
+              [checked]="marketing()"
+              aria-describedby="privacy-marketing-details"
+              (change)="marketing.set(marketingChoice.checked)"
+            />
+            {{ copy.marketing }}
+          </label>
+          <p id="privacy-marketing-details">
+            {{ copy.marketingDetails }}
+          </p>
+        </div>
+      }
+      <fieldset aria-describedby="privacy-media-details">
+        <legend>{{ copy.media }}</legend>
+        <p id="privacy-media-details">{{ copy.mediaDetails }}</p>
+        @for (provider of allMedia; track provider) {
+          <div class="provider-choice">
+            <label>
+              <input
+                type="checkbox"
+                #providerChoice
+                [checked]="media().includes(provider)"
+                (change)="setMedia(provider, providerChoice.checked)"
+              />
+              {{ providers[provider].name }}
+            </label>
+            <a [href]="privacyUrl(provider)" target="_blank" rel="noopener noreferrer">{{
+              siteCopy().providerPrivacy(providers[provider].name)
+            }}</a>
+          </div>
+        }
+      </fieldset>
+    </div>
+  }
 
-  <a routerLink="/confidentialite" (click)="dialog.close()">{{ siteCopy().privacy }}</a>
+  <a class="privacy-policy-link" routerLink="/confidentialite" (click)="dialog.close()">{{
+    siteCopy().privacy
+  }}</a>
   <div class="actions">
     <button
       type="button"
@@ -130,11 +141,15 @@
     >
       {{ copy.refuse }}
     </button>
-    <button
-      type="button"
-      (click)="save({ statistics: statistics(), marketing: marketing(), media: media() }, dialog)"
-    >
-      {{ copy.save }}
-    </button>
+    @if (mode() === 'notice') {
+      <button type="button" (click)="openPreferences()">{{ copy.customize }}</button>
+    } @else {
+      <button
+        type="button"
+        (click)="save({ statistics: statistics(), marketing: marketing(), media: media() }, dialog)"
+      >
+        {{ copy.save }}
+      </button>
+    }
   </div>
 </dialog>

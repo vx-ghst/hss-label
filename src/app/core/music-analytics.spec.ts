@@ -67,12 +67,29 @@ describe('Consentement et mesure HSS', () => {
 
   beforeEach(() => {
     pixels = [];
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = true;
+        },
+      },
+      close: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = false;
+          this.dispatchEvent(new Event('close'));
+        },
+      },
+    });
     vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation((src) => {
       if (src.startsWith('https://www.facebook.com/tr?')) pixels.push(new URL(src));
     });
   });
 
   afterEach(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
     googleScript()?.remove();
     delete gaWindow.dataLayer;
     delete gaWindow[optOut];
@@ -85,7 +102,7 @@ describe('Consentement et mesure HSS', () => {
 
   it('ne charge aucun suivi avant choix ou après un refus, en FR et EN', async () => {
     await setup();
-    expect(app.querySelector('.privacy-banner')?.textContent).toContain('Tout refuser');
+    expect(app.querySelector('#privacy-preferences[open]')?.textContent).toContain('Tout refuser');
     expect(app.querySelector('footer button')?.textContent).toContain(
       'Préférences de confidentialité',
     );
@@ -94,18 +111,53 @@ describe('Consentement et mesure HSS', () => {
     expect(metaEvents()).toEqual([]);
     TestBed.inject(LanguageService).select('en');
     fixture.detectChanges();
-    expect(app.querySelector('.privacy-banner')?.textContent).toContain('Customize');
+    expect(app.querySelector('#privacy-preferences[open]')?.textContent).toContain('Customize');
     expect(app.querySelector('footer button')?.textContent).toContain('Privacy preferences');
-    app.querySelectorAll<HTMLButtonElement>('.privacy-banner button')[1].click();
+    app.querySelectorAll<HTMLButtonElement>('#privacy-preferences .actions button')[1].click();
     await navigate('/confidentialite');
     expect(app.querySelector('main h2')?.textContent).toBe('Data controller');
-    expect(app.querySelector('.privacy-banner')).toBeNull();
+    expect(app.querySelector('#privacy-preferences[open]')).toBeNull();
     expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({
       statistics: false,
       marketing: false,
     });
     expect(googleScript()).toBeNull();
     expect(metaEvents()).toEqual([]);
+  });
+
+  it('ferme la fenêtre sans consentement et conserve un choix limité depuis le pied de page', async () => {
+    await setup('', '');
+    const modal = app.querySelector<HTMLDialogElement>('#privacy-preferences')!;
+    expect(modal.open).toBe(true);
+    expect(modal.querySelector('h2')?.textContent).toContain('Votre confidentialité');
+    expect(document.activeElement).toBe(modal.querySelector('h2'));
+    modal.querySelector<HTMLButtonElement>('.dialog-tools > button')!.click();
+    expect(modal.open).toBe(false);
+    expect(consent.choice()).toBeNull();
+    await navigate('/confidentialite');
+    expect(modal.open).toBe(false);
+    const trigger = app.querySelector<HTMLButtonElement>('footer button')!;
+    trigger.focus();
+    trigger.click();
+    fixture.detectChanges();
+    const providers = modal.querySelectorAll<HTMLInputElement>('.provider-choice input');
+    expect(providers).toHaveLength(4);
+    expect(Array.from(providers, ({ checked }) => checked)).toEqual([false, false, false, false]);
+    providers[0].click();
+    providers[1].click();
+    modal.querySelector<HTMLButtonElement>('.actions button:last-child')!.click();
+    fixture.detectChanges();
+    expect(consent.choice()?.media).toEqual(['spotify', 'appleMusic']);
+    expect(consent.allowsMedia('youtube')).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    trigger.click();
+    fixture.detectChanges();
+    expect(
+      Array.from(
+        modal.querySelectorAll<HTMLInputElement>('.provider-choice input'),
+        ({ checked }) => checked,
+      ),
+    ).toEqual([true, true, false, false]);
   });
 
   it('autorise GA4 seul et compte une seule page vue par route canonique', async () => {
@@ -272,14 +324,14 @@ describe('Consentement et mesure HSS', () => {
     await setup();
     expect(metaEvents()).toEqual(['PageView', 'ViewContent']);
     expect(consent.allowsMedia('youtube')).toBe(true);
-    expect(app.querySelector('.privacy-banner')).toBeNull();
+    expect(app.querySelector('#privacy-preferences[open]')).toBeNull();
     vi.spyOn(Date, 'now').mockReturnValue(expiresAt);
     document.dispatchEvent(new Event('visibilitychange'));
     expect(consent.choice()).toBeNull();
     expect(localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
     await navigate(`/releases/${release.slug}`);
     expect(metaEvents()).toHaveLength(2);
-    expect(app.querySelector('.privacy-banner')).not.toBeNull();
+    expect(app.querySelector('#privacy-preferences[open]')).not.toBeNull();
   });
 
   it('ignore les accords persistés si aucun identifiant n’est configuré', async () => {
@@ -295,8 +347,10 @@ describe('Consentement et mesure HSS', () => {
     );
     await setup('', '');
     expect(consent.choice()).toBeNull();
-    expect(app.querySelectorAll('dialog input:disabled')).toHaveLength(2);
-    expect(app.querySelector('.privacy-banner')).not.toBeNull();
+    expect(app.querySelector('#privacy-preferences .privacy-summary')?.textContent).not.toContain(
+      'Google Analytics 4',
+    );
+    expect(app.querySelector('#privacy-preferences[open]')).not.toBeNull();
     expect(googleScript()).toBeNull();
     expect(metaEvents()).toEqual([]);
   });
@@ -317,11 +371,11 @@ describe('Consentement et mesure HSS', () => {
       await setup('', '');
       await navigate(`/releases/${release.slug}`);
       expect(app.querySelector('iframe')).toBeNull();
-      expect(app.querySelector('.privacy-banner')).not.toBeNull();
+      expect(app.querySelector('#privacy-preferences[open]')).not.toBeNull();
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('Stockage indisponible');
       });
-      app.querySelector<HTMLButtonElement>('.privacy-banner button')!.click();
+      app.querySelector<HTMLButtonElement>('#privacy-preferences .actions button')!.click();
       fixture.detectChanges();
       expect(consent.choice()).toMatchObject({
         statistics: false,
@@ -349,7 +403,7 @@ describe('Consentement et mesure HSS', () => {
     );
     await setup('', '');
     expect(consent.choice()).toBeNull();
-    expect(app.querySelector('.privacy-banner')).not.toBeNull();
+    expect(app.querySelector('#privacy-preferences[open]')).not.toBeNull();
     expect(app.querySelector('iframe')).toBeNull();
   });
 });

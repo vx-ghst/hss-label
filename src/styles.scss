@@ -31,7 +31,8 @@ body {
 html {
   scroll-padding-block-start: var(--header-height);
 }
-html:has(.gallery-dialog[open]) {
+html:has(.gallery-dialog[open]),
+html:has(#privacy-preferences[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
 }
@@ -161,8 +162,6 @@ button {
 }
 .profile-portrait {
   margin: 0;
-  border: 1px solid var(--line);
-  background: var(--media);
 }
 .profile-image {
   width: 100%;

@@ -44,7 +44,7 @@ import { OPEN_PRIVACY_PREFERENCES, PrivacyPreferences } from './shared/privacy-p
     '(auxclick)': 'analytics.outboundClick($event)',
   },
   templateUrl: './app.html',
-  styleUrl: './app.scss',
+  styleUrls: ['./app.scss', './app-footer.scss'],
 })
 export class App {
   private readonly sectionVisibility = inject(SectionVisibilityService);
@@ -61,6 +61,12 @@ export class App {
   });
   protected readonly site = site;
   protected readonly sections = this.sectionVisibility.menuSections;
+  protected readonly footerSections = computed(() =>
+    this.sectionVisibility
+      .visibleSections()
+      .filter(({ id }) => id === 'releases' || id === 'artists' || id === 'videos'),
+  );
+  protected readonly footerCity = computed(() => this.sectionVisibility.settings().site.city);
   protected readonly secondaryMenu = computed(() => {
     const menu = this.sectionVisibility.settings().secondaryMenu;
     return { ...menu, beats: { ...menu.beats, enabled: beatsReady && menu.beats.enabled } };

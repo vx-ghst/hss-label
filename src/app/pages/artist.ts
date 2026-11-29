@@ -16,6 +16,7 @@ import { ArtistLinks } from '../shared/artist-links';
 import { ArtistGallery } from '../shared/artist-gallery';
 import { CarouselDirective } from '../shared/carousel.directive';
 import { MarkdownContent } from '../shared/markdown-content';
+import { ReleaseGallery } from '../shared/release-gallery';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
@@ -25,6 +26,7 @@ import { YoutubePlayer } from '../shared/youtube-player';
     CarouselDirective,
     MarkdownContent,
     RouterLink,
+    ReleaseGallery,
     YoutubePlayer,
   ],
   template: `
@@ -58,17 +60,9 @@ import { YoutubePlayer } from '../shared/youtube-player';
           <hss-artist-gallery [photos]="gallery()" />
         }
         @if (relatedReleases().length) {
-          <section class="page-block">
-            <h2>{{ text.releases }}</h2>
-            <ul>
-              @for (release of relatedReleases(); track release.id) {
-                <li>
-                  <a class="text-link" [routerLink]="['/releases', release.slug]">{{
-                    release.title
-                  }}</a>
-                </li>
-              }
-            </ul>
+          <section class="page-block artist-release-block" aria-labelledby="artist-releases-title">
+            <h2 id="artist-releases-title">{{ text.releases }}</h2>
+            <hss-release-gallery [releases]="relatedReleases()" />
           </section>
         }
         @if (videoList.length) {

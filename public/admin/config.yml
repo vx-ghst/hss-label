@@ -693,3 +693,28 @@ collections:
             fields:
               - { name: url, label: URL BeatStars HTTPS, widget: string, required: false }
               - { name: playerId, label: Identifiant du lecteur, widget: string, required: false }
+
+  - name: music-embeds
+    label: Lecteurs Apple Music
+    files:
+      - name: apple-music-embeds
+        label: Pistes compactes Apple Music
+        file: content/settings/apple-music-embeds.json
+        format: json
+        fields:
+          - name: tracks
+            label: Pistes
+            widget: list
+            required: false
+            hint: Indiquez les identifiants officiels de l’album et de sa piste. Le lien public de la sortie reste celui défini dans sa fiche.
+            fields:
+              - name: albumId
+                label: Identifiant de l'album Apple Music
+                widget: string
+                required: true
+                pattern: ['^[0-9]+$', 'Saisissez uniquement les chiffres de l’identifiant.']
+              - name: trackId
+                label: Identifiant de la piste Apple Music
+                widget: string
+                required: true
+                pattern: ['^[0-9]+$', 'Saisissez uniquement les chiffres de l’identifiant.']

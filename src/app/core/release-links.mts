@@ -46,24 +46,35 @@ export function parseSpotifyLink(value: string, compact = false): MusicPlayerLin
   };
 }
 
-export function parseAppleMusicLink(value: string): MusicPlayerLink | undefined {
+export function parseAppleMusicLink(
+  value: string,
+  compactTracks: readonly { albumId: string; trackId: string }[] = [],
+): MusicPlayerLink | undefined {
   const url = parseHttpsUrl(value);
   if (!url || !['music.apple.com', 'embed.music.apple.com'].includes(url.hostname))
     return undefined;
   const path = url.pathname.replace(/\/$/, '');
-  const match = /^\/[a-z]{2}\/(album|song)\/(?:(?:[a-z0-9-]|%[a-f0-9]{2})+\/)?\d+$/i.exec(path);
+  const match = /^\/[a-z]{2}\/(album|song)\/(?:(?:[a-z0-9-]|%[a-f0-9]{2})+\/)?(\d+)$/i.exec(path);
   if (!match || /%(?:2f|5c)/i.test(path)) return undefined;
-  const [, type] = match;
+  const [, type, itemId] = match;
   const trackIds = url.searchParams.getAll('i');
   const trackId = trackIds[0];
   if (trackIds.length && (trackIds.length !== 1 || type !== 'album' || !/^\d+$/.test(trackId))) {
     return undefined;
   }
   const trackQuery = trackId ? `?i=${trackId}` : '';
+  const configuredTrack =
+    type === 'album' && !trackId
+      ? compactTracks.find(({ albumId }) => albumId === itemId)?.trackId
+      : undefined;
+  const embedQuery =
+    typeof configuredTrack === 'string' && /^\d+$/.test(configuredTrack)
+      ? `?i=${configuredTrack}`
+      : trackQuery;
   return {
     href: `https://music.apple.com${path}${trackQuery}`,
-    embed: `https://embed.music.apple.com${path}${trackQuery}`,
-    height: type === 'song' || trackId ? 175 : 450,
+    embed: `https://embed.music.apple.com${path}${embedQuery}`,
+    height: type === 'song' || embedQuery ? 175 : 450,
   };
 }
 

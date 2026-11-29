@@ -2,10 +2,12 @@ import {
   Component,
   computed,
   DOCUMENT,
+  effect,
   ElementRef,
   inject,
   InjectionToken,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -22,8 +24,9 @@ export const OPEN_PRIVACY_PREFERENCES = new InjectionToken<() => void>('Open pri
 
 const labels = {
   fr: {
+    title: 'Votre confidentialité',
     summary:
-      'Vous pouvez choisir les médias externes, les statistiques Google Analytics et la mesure des campagnes par Meta Pixel. Modifiez vos choix à tout moment dans les préférences de confidentialité.',
+      'Avec votre accord, HSS intègre Spotify, Apple Music, YouTube et Too.fm pour diffuser de la musique et des vidéos. Ces fournisseurs peuvent recevoir des données de connexion et utiliser des cookies ou d’autres traceurs selon leurs finalités.',
     media: 'Médias externes',
     mediaDetails:
       'Si vous les autorisez, les lecteurs visibles se chargent automatiquement. Les fournisseurs peuvent recevoir votre adresse IP, des informations sur votre connexion et votre navigateur ainsi que des données d’utilisation du lecteur. Selon le fournisseur, des cookies ou d’autres traceurs peuvent servir au fonctionnement du lecteur, à la mesure d’utilisation ou à la publicité.',
@@ -35,7 +38,6 @@ const labels = {
     marketing: 'Marketing',
     marketingDetails:
       'Meta Pixel mesure les visites et les interactions utiles aux campagnes musicales.',
-    unavailable: 'Actuellement désactivé sur ce site.',
     accept: 'Tout accepter',
     refuse: 'Tout refuser',
     customize: 'Personnaliser',
@@ -43,8 +45,9 @@ const labels = {
     close: 'Fermer',
   },
   en: {
+    title: 'Your privacy',
     summary:
-      'You can choose external media, Google Analytics statistics and campaign measurement by Meta Pixel. Change your choices at any time in Privacy preferences.',
+      'With your permission, HSS embeds Spotify, Apple Music, YouTube and Too.fm to share music and videos. These providers may receive connection data and use cookies or other trackers for their own purposes.',
     media: 'External media',
     mediaDetails:
       'If you allow them, players load automatically when visible. Providers may receive your IP address, connection and browser information, and details about how you use the player. Depending on the provider, cookies or other trackers may be used to operate the player, measure usage or show ads.',
@@ -55,7 +58,6 @@ const labels = {
     marketing: 'Marketing',
     marketingDetails:
       'Meta Pixel measures visits and interactions relevant to our music campaigns.',
-    unavailable: 'Currently disabled on this site.',
     accept: 'Accept all',
     refuse: 'Reject all',
     customize: 'Customize',
@@ -71,7 +73,7 @@ const labels = {
   styleUrl: './privacy-preferences.scss',
 })
 export class PrivacyPreferences {
-  private readonly language = inject(LanguageService);
+  protected readonly language = inject(LanguageService);
   private readonly document = inject(DOCUMENT);
   protected readonly consent = inject(PrivacyConsent);
   protected readonly text = computed(() => labels[this.language.language()]);
@@ -81,15 +83,31 @@ export class PrivacyPreferences {
   protected readonly media = signal<readonly MediaProvider[]>([]);
   protected readonly providers = mediaProviders;
   protected readonly allMedia = mediaProviderKeys;
+  protected readonly mode = signal<'notice' | 'preferences'>('notice');
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private opener: HTMLElement | null = null;
+
+  constructor() {
+    effect(() => {
+      if (!this.consent.ready()) return;
+      const choice = this.consent.choice();
+      untracked(() => {
+        if (!choice) this.openDialog('notice');
+        else if (this.mode() === 'notice' && this.dialog().nativeElement.open) {
+          this.dialog().nativeElement.close();
+        }
+      });
+    });
+  }
 
   openPreferences(): void {
     const current = this.consent.choice();
     this.statistics.set(current?.statistics ?? false);
     this.marketing.set(current?.marketing ?? false);
     this.media.set(current?.media ?? []);
-    this.dialog().nativeElement.showModal();
+    this.openDialog('preferences');
   }
 
   protected privacyUrl(provider: MediaProvider): string {
@@ -106,11 +124,28 @@ export class PrivacyPreferences {
     choice: PrivacyChoice & { media: readonly MediaProvider[] },
     dialog: HTMLDialogElement,
   ): void {
-    const hadBannerFocus = this.document.activeElement?.closest('.privacy-banner') != null;
-    if (dialog.open) dialog.close();
     this.consent.save(choice);
-    if (hadBannerFocus || this.document.activeElement?.closest('.privacy-banner')) {
-      this.document.getElementById('main-content')?.focus({ preventScroll: true });
+    dialog.close();
+  }
+
+  protected restoreFocus(): void {
+    const target = this.opener?.isConnected
+      ? this.opener
+      : this.document.getElementById('main-content');
+    target?.focus({ preventScroll: true });
+    this.opener = null;
+  }
+
+  private openDialog(mode: 'notice' | 'preferences'): void {
+    const dialog = this.dialog().nativeElement;
+    this.mode.set(mode);
+    if (!dialog.open) {
+      if (typeof dialog.showModal !== 'function') return;
+      const focused = this.document.activeElement;
+      this.opener =
+        focused instanceof HTMLElement && focused !== this.document.body ? focused : null;
+      dialog.showModal();
     }
+    this.heading().nativeElement.focus({ preventScroll: true });
   }
 }

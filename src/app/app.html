@@ -73,15 +73,60 @@
 <hss-privacy-preferences />
 <main id="main-content" tabindex="-1"><router-outlet /></main>
 <footer>
-  <span>{{ site.name }}</span>
-  <a routerLink="/mentions-legales">{{ copy().legalNotice }}</a>
-  <a routerLink="/confidentialite">{{ copy().privacy }}</a>
-  <button
-    type="button"
-    aria-haspopup="dialog"
-    aria-controls="privacy-preferences"
-    (click)="openPrivacyPreferences()"
-  >
-    {{ copy().privacyPreferences }}
-  </button>
+  <div class="footer-inner">
+    <div class="footer-columns">
+      <div class="footer-brand">
+        <a class="footer-mark" routerLink="/" fragment="home" aria-label="High School Surgery"
+          >HSS.</a
+        >
+        <p class="footer-name">High School Surgery</p>
+        <p>{{ copy().independentLabel }} · {{ footerCity() }}</p>
+      </div>
+      <nav aria-labelledby="footer-explore">
+        <h2 id="footer-explore" class="eyebrow">{{ copy().footerExplore }}</h2>
+        <ul>
+          @for (section of footerSections(); track section.id) {
+            <li>
+              <a routerLink="/" [fragment]="section.id">{{ section.menuLabel }}</a>
+            </li>
+          }
+          @if (secondaryMenu().asbl.enabled) {
+            <li>
+              <a routerLink="/asbl">{{ secondaryMenu().asbl.label }}</a>
+            </li>
+          }
+          @if (secondaryMenu().beats.enabled) {
+            <li>
+              <a routerLink="/beats">{{ secondaryMenu().beats.label }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-information">
+        <h2 id="footer-information" class="eyebrow">{{ copy().footerInformation }}</h2>
+        <ul>
+          <li>
+            <a routerLink="/mentions-legales">{{ copy().legalNotice }}</a>
+          </li>
+          <li>
+            <a routerLink="/confidentialite">{{ copy().privacy }}</a>
+          </li>
+          <li>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="privacy-preferences"
+              (click)="openPrivacyPreferences()"
+            >
+              {{ copy().privacyPreferences }}
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p>© High School Surgery ASBL</p>
+      <p>{{ footerCity() }}</p>
+    </div>
+  </div>
 </footer>

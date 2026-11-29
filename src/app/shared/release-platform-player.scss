@@ -19,6 +19,15 @@
   overflow-wrap: anywhere;
 }
 
+.align-platforms {
+  align-items: stretch;
+}
+
+.align-platforms .platform {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
 .platform:focus-within {
   border-color: var(--muted);
 }

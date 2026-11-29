@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import appleMusicEmbeds from '../../../content/settings/apple-music-embeds.json';
 import { mediaProviders } from '../core/external-media';
 import { LanguageService } from '../core/language.service';
 import { PrivacyConsent } from '../core/privacy-consent.service';
@@ -20,7 +21,12 @@ import { MediaViewport } from './media-viewport.directive';
   template: `
     @let text = copy();
     @if (platforms().length) {
-      <ul class="platforms" role="list" [attr.aria-label]="text.musicPlatforms">
+      <ul
+        class="platforms"
+        [class.align-platforms]="alignPlatformCards()"
+        role="list"
+        [attr.aria-label]="text.musicPlatforms"
+      >
         @for (platform of platforms(); track platform.key) {
           @let allowed = consent.allowsMedia(platform.key);
           @let failed = failures().includes(platform.key);
@@ -50,8 +56,8 @@ import { MediaViewport } from './media-viewport.directive';
               }
             </div>
             <div class="platform-caption">
-              @if (allowed) {
-                <p class="fallback" [attr.role]="failed ? 'status' : null">
+              @if (allowed && failed) {
+                <p class="fallback" role="status">
                   {{ text.playerFallback }}
                 </p>
               }
@@ -103,7 +109,7 @@ export class ReleasePlatformPlayer {
   protected readonly platforms = computed(() => {
     const release = this.release();
     const spotify = parseSpotifyLink(release.spotifyUrl, release.type === 'single');
-    const apple = parseAppleMusicLink(release.appleMusicUrl);
+    const apple = parseAppleMusicLink(release.appleMusicUrl, appleMusicEmbeds.tracks);
     return [
       ...(spotify ? [{ key: 'spotify' as const, ...spotify }] : []),
       ...(apple ? [{ key: 'appleMusic' as const, ...apple }] : []),
@@ -116,6 +122,16 @@ export class ReleasePlatformPlayer {
   protected readonly failures = linkedSignal({
     source: () => [this.platforms(), this.consent.choice(), this.active()],
     computation: (): MusicPlatform[] => [],
+  });
+  protected readonly alignPlatformCards = computed(() => {
+    const platforms = this.platforms();
+    // Limit the extra space below the shorter player when the cards share a row.
+    return (
+      platforms.length === 2 &&
+      Math.abs(platforms[0].height - platforms[1].height) <= 32 &&
+      this.failures().length === 0 &&
+      platforms.every(({ key }) => this.consent.allowsMedia(key))
+    );
   });
 
   protected authorize(provider: MusicPlatform, directLink: HTMLAnchorElement): void {

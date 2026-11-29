@@ -13,28 +13,25 @@ import { artistName, featuredArtists, findPublishedArtistById } from '../core/ar
 import { sections as sectionCatalog, SectionId, site } from '../core/content';
 import { LanguageService } from '../core/language.service';
 import { formatDateOnly, localizeArtist, localizeVideo } from '../core/localized-content';
-import { parseTooFmUrl } from '../core/release-links.mjs';
 import { featuredReleases } from '../core/releases';
 import { SectionVisibilityService } from '../core/section-visibility';
 import { ShowsService } from '../core/shows';
 import { featuredVideos } from '../core/videos';
 import { CarouselDirective } from '../shared/carousel.directive';
-import { ReleaseArtists } from '../shared/release-artists';
-import { ReleasePlatformPlayer } from '../shared/release-platform-player';
+import { ReleaseGallery } from '../shared/release-gallery';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
   selector: 'hss-home',
-  imports: [CarouselDirective, ReleaseArtists, ReleasePlatformPlayer, RouterLink, YoutubePlayer],
+  imports: [CarouselDirective, ReleaseGallery, RouterLink, YoutubePlayer],
   templateUrl: './home.html',
-  styleUrls: ['./home.scss', './home-releases.scss'],
+  styleUrl: './home.scss',
 })
 export class Home {
   private readonly languages = inject(LanguageService);
   private readonly sectionVisibility = inject(SectionVisibilityService);
   protected readonly copy = this.languages.copy;
   protected readonly releases = featuredReleases;
-  protected readonly tooFmUrl = parseTooFmUrl;
   protected readonly videos = computed(() =>
     featuredVideos.map((video) => localizeVideo(video, this.languages.language())),
   );

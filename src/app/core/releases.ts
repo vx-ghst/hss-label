@@ -24,8 +24,8 @@ export function findPublishedReleaseBySlug(slug: string) {
   return publishedReleases.find((release) => release.slug === slug);
 }
 
-export function releasesForArtist(id: string) {
-  return publishedReleases.filter(
+export function releasesForArtist(id: string, catalog: readonly Release[] = publishedReleases) {
+  return catalog.filter(
     (release) => release.artistIds.includes(id) || release.featuredArtistIds.includes(id),
   );
 }

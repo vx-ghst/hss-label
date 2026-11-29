@@ -30,7 +30,9 @@ describe('HSS Label', () => {
     expect(app.querySelector('a[href="/#beats"]')).toBeNull();
     expect(app.querySelector('a[href="/beats"]')).toBeNull();
     expect(app.querySelector('header a[target="_blank"]')).toBeNull();
-    expect(app.querySelectorAll('.privacy-banner .provider-links a')).toHaveLength(4);
+    expect(app.querySelectorAll('#privacy-preferences .provider-links a')).toHaveLength(4);
+    expect(app.querySelector('footer a[href="/#releases"]')).not.toBeNull();
+    expect(app.querySelector('footer a[href="/beats"]')).toBeNull();
     expect(app.querySelector('a[href="/confidentialite"]')).not.toBeNull();
     expect(app.querySelector('footer')?.textContent).not.toContain('Prototype');
   });
@@ -184,7 +186,9 @@ describe('HSS Label', () => {
     const preferences = app.querySelector<HTMLDialogElement>('#privacy-preferences')!;
     const showModal = vi.fn();
     Object.defineProperty(preferences, 'showModal', { value: showModal });
-    app.querySelector<HTMLButtonElement>('main button[aria-controls="privacy-preferences"]')!.click();
+    app
+      .querySelector<HTMLButtonElement>('main button[aria-controls="privacy-preferences"]')!
+      .click();
     expect(showModal).toHaveBeenCalledOnce();
     select('fr');
     expect(app.querySelector('main h2')?.textContent).toBe('Responsable du traitement');

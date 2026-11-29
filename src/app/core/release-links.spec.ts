@@ -49,3 +49,20 @@ it('limite les liens Too.fm et les chemins audio aux sources prises en charge', 
   expect(isLocalReleaseMedia('/media/%2e%2e/extrait.mp3')).toBe(false);
   expect(isLocalReleaseMedia('//example.org/extrait.mp3')).toBe(false);
 });
+
+it('conserve le lien officiel de l’album et utilise sa piste compacte configurée', () => {
+  const album = 'https://music.apple.com/be/album/freestyle-1-single/6829084269';
+  const tracks = [{ albumId: '6829084269', trackId: '6829084277' }];
+  expect(parseAppleMusicLink(album, tracks)).toEqual({
+    href: album,
+    embed: 'https://embed.music.apple.com/be/album/freestyle-1-single/6829084269?i=6829084277',
+    height: 175,
+  });
+  expect(parseAppleMusicLink(album + '?i=123', tracks)?.embed).toContain('?i=123');
+  expect(parseAppleMusicLink(album, [{ ...tracks[0], trackId: 'invalid' }])?.height).toBe(450);
+  expect(parseAppleMusicLink(album, [{ ...tracks[0], albumId: '123' }])?.height).toBe(450);
+  expect(
+    parseAppleMusicLink(album, JSON.parse('[{"albumId":"6829084269","trackId":6829084277}]'))
+      ?.height,
+  ).toBe(450);
+});
