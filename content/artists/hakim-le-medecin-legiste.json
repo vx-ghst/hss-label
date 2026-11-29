@@ -23,5 +23,30 @@
         "url": "https://www.qobuz.com/us-en/interpreter/hakim-le-medecin-legiste/36583578"
       }
     ]
+  },
+  "en": {
+    "id": "hakim-le-medecin-legiste",
+    "slug": "hakim-le-medecin-legiste",
+    "status": "published",
+    "name": "Hakim Le Médecin Légiste",
+    "shortBio": "Hakim Le Médecin Légiste, also known as Hakimlehak, is an independent French-language rapper based in Liège, Belgium. Rooted in boom bap and underground hip-hop, he develops his sound through tracks, freestyles and collaborations. Through his work with Highschool Surgery, he also shares his passion by leading workshops in writing rap lyrics, music composition and computer-assisted music production.",
+    "biography": "**Hakim Le Médecin Légiste**, also known as **Hakimlehak**, is an independent French-language hip-hop artist based in Liège, Belgium.\n\nRooted in hip-hop culture and the boom bap sound, he develops his craft through rap, freestyling and musical collaboration. Active in the French-language underground scene, he takes part in projects that bring together artists from Liège and Toulouse, among others.\n\nHe has worked with rappers including Baryton Makila, R.E.D.A. and Dr Reikai. He appears alongside Baryton Makila and Dr Reikai on **“Freestyle 1”**, a Highschool Surgery release announced for 27 November 2026.\n\nAlongside his own work, Hakim is committed to sharing his skills and supporting emerging talent. Through Highschool Surgery, he offers coaching sessions and workshops in writing rap lyrics, poetry, music composition and computer-assisted music production (MAO).\n\nHe also takes part in the local hip-hop scene through boom bap shows, freestyle sessions, open mics and radio appearances.\n\nThrough his music, collaborations and workshops, Hakim Le Médecin Légiste helps build an independent rap scene and make room for new forms of artistic expression.",
+    "image": "/media/uploads/2.jpg",
+    "featured": true,
+    "sortOrder": 1,
+    "links": [
+      {
+        "label": "Tiktok",
+        "url": "https://www.tiktok.com/@hakim.le.mdecin.l"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/hakim.le.medecin.legiste"
+      },
+      {
+        "label": "Qobuz",
+        "url": "https://www.qobuz.com/us-en/interpreter/hakim-le-medecin-legiste/36583578"
+      }
+    ]
   }
 }

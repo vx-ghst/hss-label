@@ -23,5 +23,30 @@
         "url": "https://www.instagram.com/drreikai/"
       }
     ]
+  },
+  "en": {
+    "id": "dr-reikai",
+    "slug": "dr-reikai",
+    "status": "published",
+    "name": "Dr Reikai",
+    "shortBio": "Dr Reikai is a beatmaker from Liège, Belgium, and a member of the Highschool Surgery collective. With a passion for sound creation and music production, he is developing his own style within a collective dedicated to independent hip-hop, experimentation and artistic collaboration.",
+    "biography": "**Dr Reikai** is an emerging beatmaker and music producer from Liège, Belgium. As a member of **Highschool Surgery**, he works in a creative community centred on hip-hop, sound and collaboration.\n\nDrawn to the possibilities of music production, Dr Reikai is shaping his artistic identity by exploring rhythms, textures and moods.\n\nHighschool Surgery gives him room to experiment, exchange ideas and develop new projects. His approach is grounded in independent music-making, with the freedom to explore and develop a sound of his own.\n\nEarly in his career, Dr Reikai is part of a new generation of beatmakers finding their voice in the studio on their own terms and looking for ways to keep their sound evolving.\n\n**A sound taking shape and productions to discover.**",
+    "image": "/media/uploads/dr-reikai-portrait.webp",
+    "featured": true,
+    "sortOrder": 3,
+    "links": [
+      {
+        "label": "TikTok",
+        "url": "https://www.tiktok.com/@dr_reikai"
+      },
+      {
+        "label": "SoundCloud",
+        "url": "https://soundcloud.com/drreikai"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/drreikai/"
+      }
+    ]
   }
 }

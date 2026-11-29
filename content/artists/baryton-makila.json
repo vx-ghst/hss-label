@@ -23,5 +23,30 @@
         "url": "https://open.spotify.com/playlist/37i9dQZF1E4wRgBgqTGJ7X"
       }
     ]
+  },
+  "en": {
+    "id": "baryton-makila",
+    "slug": "baryton-makila",
+    "status": "published",
+    "name": "Baryton Makila",
+    "shortBio": "Baryton Makila is a rapper, beatmaker and music producer from Liège, Belgium. Active in independent hip-hop, he develops his sound through rap, instrumental production and collaborations with other artists. He is part of Highschool Surgery alongside Hakim Le Médecin Légiste and Dr Reikai.",
+    "biography": "**Baryton Makila** is a rapper, beatmaker and music producer from Liège, Belgium. He has been active in the independent hip-hop scene for many years, bringing together writing, performance and music production.\n\nHis work is rooted in Belgian underground rap, spanning his own projects and collaborations with other artists. His production work can be heard on “Dans Ma Tête”, a project by Sismik l'Amazone.\n\nIn 2014, he was among the artists announced for “Malva 'N Tape Vol. 1”, a compilation dedicated to Belgian rap.\n\nHe has continued to collaborate with other artists, including on “Babylone”, a track featured on the 2024 compilation “4KFLOW, Vol. 1”.\n\nWith Highschool Surgery, Baryton Makila collaborates with Hakim Le Médecin Légiste and Dr Reikai on “Freestyle 1”, a release announced for 27 November 2026.\n\nThrough rap, beatmaking and collaboration, Baryton Makila helps develop the Liège hip-hop scene and sustain its independent culture.",
+    "image": "/media/uploads/b2.jpg",
+    "featured": true,
+    "sortOrder": 2,
+    "links": [
+      {
+        "label": "Youtube",
+        "url": "https://www.youtube.com/@barytonmakila83"
+      },
+      {
+        "label": "Soundcloud Beats",
+        "url": "https://soundcloud.com/baryton-makila"
+      },
+      {
+        "label": "Spotify",
+        "url": "https://open.spotify.com/playlist/37i9dQZF1E4wRgBgqTGJ7X"
+      }
+    ]
   }
 }
