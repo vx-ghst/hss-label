@@ -62,10 +62,19 @@ describe('HSS Label', () => {
     );
   });
 
-  it('affiche Radio Prima sur l’accueil et masque la section et le menu à son expiration', async () => {
+  it('place le Beatstore avant Radio Prima et actualise la navigation à son expiration', async () => {
+    let observePanel: (target: Element) => void;
     vi.stubGlobal(
       'IntersectionObserver',
       class {
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          if (!options?.rootMargin) return;
+          observePanel = (target) =>
+            callback(
+              [{ isIntersecting: true, target } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            );
+        }
         observe() {}
         disconnect() {}
       },
@@ -86,6 +95,20 @@ describe('HSS Label', () => {
     const app = fixture.nativeElement as HTMLElement;
     app.querySelector<HTMLButtonElement>('.menu-toggle')!.click();
     fixture.detectChanges();
+    const order = ['home', 'releases', 'videos', 'artists', 'beats', 'shows'];
+    const links = (selector: string) =>
+      Array.from(app.querySelectorAll(selector), (link) => link.getAttribute('href'));
+    expect(Array.from(app.querySelectorAll('hss-home > section'), ({ id }) => id)).toEqual(order);
+    expect(links('.section-nav a')).toEqual(order.map((id) => `#${id}`));
+    expect(links('#site-menu a[href^="/#"]')).toEqual(order.slice(1).map((id) => `/#${id}`));
+
+    observePanel!(app.querySelector('#beats')!);
+    fixture.detectChanges();
+    expect(links('.section-arrows a')).toEqual(['#artists', '#shows']);
+    observePanel!(app.querySelector('#shows')!);
+    fixture.detectChanges();
+    expect(links('.section-arrows a')).toEqual(['#beats']);
+
     const event = app.querySelector('#shows hss-show-card')!;
     expect(app.querySelector('#shows-title')?.textContent).toBe('Événements à venir');
     expect(app.querySelector('#site-menu a[href="/#shows"]')?.textContent?.trim()).toBe(
@@ -124,6 +147,8 @@ describe('HSS Label', () => {
     expect(app.querySelector('#site-menu a[href="/#shows"]')).toBeNull();
     expect(app.querySelector('#beats')).toBe(beatstore);
     expect(app.querySelector('#site-menu a[href="/#beats"]')).not.toBeNull();
+    expect(links('.section-nav a[aria-current]')).toEqual(['#beats']);
+    expect(links('.section-arrows a')).toEqual(['#artists']);
   });
 
   it('déplace le focus vers le contenu courant sans navigation ni perte du fragment', async () => {
@@ -272,7 +297,7 @@ describe('HSS Label', () => {
     await navigate('/beats');
     expect(router.url).toBe('/#beats');
     const beatstore = app.querySelector('#beats')!;
-    expect(beatstore.querySelector('h2')?.textContent).toBe('Beatstore.');
+    expect(beatstore.querySelector('h2')?.textContent).toBe('Beatstore');
     expect(
       beatstore.querySelector('a[href="https://highschoolsurgery.beatstars.com"]'),
     ).not.toBeNull();

@@ -15,8 +15,8 @@ export const sections = [
   { id: 'releases', label: 'Releases' },
   { id: 'videos', label: 'Videos' },
   { id: 'artists', label: 'Artists' },
-  { id: 'shows', label: 'Events' },
   { id: 'beats', label: 'Beatstore' },
+  { id: 'shows', label: 'Events' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];
