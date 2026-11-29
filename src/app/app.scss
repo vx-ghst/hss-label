@@ -25,13 +25,42 @@ nav {
   gap: clamp(0.8rem, 2vw, 2rem);
 }
 nav a,
-.menu-toggle {
+.menu-toggle,
+.language-switch button {
   text-decoration: none;
   text-transform: uppercase;
   font:
     650 0.76rem/1.2 ui-monospace,
     monospace;
   letter-spacing: 0.08em;
+}
+.header-controls,
+.language-switch {
+  display: flex;
+  align-items: center;
+}
+.header-controls {
+  gap: 0.5rem;
+}
+.language-switch button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.language-switch button + button {
+  border-left: 0;
+}
+.language-switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.language-switch button:focus-visible {
+  position: relative;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 nav a:hover {
   text-decoration: underline;
@@ -66,8 +95,15 @@ footer {
   translate: 0;
 }
 @media (max-width: 760px) {
+  header {
+    gap: 0.5rem;
+  }
+  .header-controls {
+    gap: 0.25rem;
+  }
   .menu-toggle {
     display: block;
+    padding-inline: 0.5rem;
   }
   nav {
     display: none;

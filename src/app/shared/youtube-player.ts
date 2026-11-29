@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { LanguageService } from '../core/language.service';
 
 @Component({
   selector: 'hss-youtube-player',
@@ -69,14 +70,19 @@ import { DomSanitizer } from '@angular/platform-browser';
       <iframe
         class="video-frame"
         [src]="source"
-        [title]="'Vidéo YouTube : ' + title()"
+        [title]="copy().videoTitle(title())"
         loading="lazy"
         referrerpolicy="strict-origin-when-cross-origin"
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen
       ></iframe>
     } @else if (validatedYoutubeId()) {
-      <button class="video-preview" type="button" (click)="play()" [attr.aria-label]="playLabel()">
+      <button
+        class="video-preview"
+        type="button"
+        (click)="play()"
+        [attr.aria-label]="copy().playVideo(title())"
+      >
         <img [src]="thumbnail()" alt="" loading="lazy" width="1280" height="720" />
         <span class="video-play" aria-hidden="true">▶</span>
       </button>
@@ -84,7 +90,7 @@ import { DomSanitizer } from '@angular/platform-browser';
       <img
         class="video-thumbnail"
         [src]="thumbnail()"
-        [alt]="'Miniature de ' + title()"
+        [alt]="copy().videoThumbnail(title())"
         loading="lazy"
         width="1280"
         height="720"
@@ -99,9 +105,9 @@ export class YoutubePlayer {
   readonly active = input(true);
 
   protected readonly playing = signal(false);
+  protected readonly copy = inject(LanguageService).copy;
   private readonly sanitizer = inject(DomSanitizer);
 
-  protected readonly playLabel = computed(() => `Lire ${this.title()} sur YouTube`);
   protected readonly validatedYoutubeId = computed(() => {
     const youtubeId = this.youtubeId();
     return youtubeId && /^[A-Za-z0-9_-]{11}$/.test(youtubeId) ? youtubeId : undefined;

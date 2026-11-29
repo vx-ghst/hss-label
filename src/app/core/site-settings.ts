@@ -1,4 +1,5 @@
 import { cmsSiteSettings } from './generated/cms-site-settings.generated';
+import { localizeText } from './localized-content';
 
 export type SiteLocale = 'fr' | 'en';
 export type SectionSettingId = 'home' | 'releases' | 'videos' | 'artists' | 'shows' | 'beats';
@@ -79,35 +80,35 @@ export const defaultSiteSettings: SiteSettings = {
       enabled: true,
       hideWhenEmpty: false,
       showInMenu: false,
-      menuLabel: 'Home',
+      menuLabel: 'Accueil',
       navigationLabel: 'Accueil',
     },
     releases: {
       enabled: true,
       hideWhenEmpty: true,
       showInMenu: true,
-      menuLabel: 'Releases',
+      menuLabel: 'Sorties',
       navigationLabel: 'Dernières sorties',
     },
     videos: {
       enabled: true,
       hideWhenEmpty: true,
       showInMenu: true,
-      menuLabel: 'Videos',
+      menuLabel: 'Vidéos',
       navigationLabel: 'Dernières vidéos',
     },
     artists: {
       enabled: true,
       hideWhenEmpty: true,
       showInMenu: true,
-      menuLabel: 'Artists',
+      menuLabel: 'Artistes',
       navigationLabel: 'Artistes',
     },
     shows: {
       enabled: true,
       hideWhenEmpty: true,
       showInMenu: true,
-      menuLabel: 'Shows',
+      menuLabel: 'Concerts',
       navigationLabel: 'Prochains concerts',
     },
     beats: {
@@ -124,7 +125,7 @@ export const defaultSiteSettings: SiteSettings = {
   },
   merch: {
     enabled: false,
-    label: 'MERCH',
+    label: 'Boutique',
     shopifyUrl: '',
   },
   beatStars: {
@@ -135,3 +136,42 @@ export const defaultSiteSettings: SiteSettings = {
 };
 
 export const siteSettings: SiteSettings = cmsSiteSettings ?? defaultSiteSettings;
+
+export function localizeSiteSettings(settings: SiteSettings, locale: SiteLocale): SiteSettings {
+  const translation = settings.translations[locale];
+  const label = (base: string, translated?: string) => localizeText(base, translated, locale).text;
+  const sectionIds = Object.keys(settings.sections) as SectionSettingId[];
+  const sections = Object.fromEntries(
+    sectionIds.map((id) => {
+      const section = settings.sections[id];
+      return [
+        id,
+        {
+          ...section,
+          menuLabel: label(section.menuLabel, translation?.sections?.[id]?.menuLabel),
+          navigationLabel: label(
+            section.navigationLabel,
+            translation?.sections?.[id]?.navigationLabel,
+          ),
+        },
+      ];
+    }),
+  ) as SectionSettingsMap;
+
+  return {
+    ...settings,
+    site: { ...settings.site, city: label(settings.site.city, translation?.city) },
+    sections,
+    secondaryMenu: {
+      asbl: {
+        ...settings.secondaryMenu.asbl,
+        label: label(settings.secondaryMenu.asbl.label, translation?.secondaryMenu?.asbl?.label),
+      },
+      beats: {
+        ...settings.secondaryMenu.beats,
+        label: label(settings.secondaryMenu.beats.label, translation?.secondaryMenu?.beats?.label),
+      },
+    },
+    merch: { ...settings.merch, label: label(settings.merch.label, translation?.merch?.label) },
+  };
+}

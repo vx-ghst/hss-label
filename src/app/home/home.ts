@@ -8,10 +8,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { artistName, featuredArtists, findPublishedArtistById } from '../core/artists';
 import { releases, sections as sectionCatalog, SectionId, site } from '../core/content';
+import { LanguageService } from '../core/language.service';
+import { formatDateOnly, localizeArtist, localizeVideo } from '../core/localized-content';
 import { SectionVisibilityService } from '../core/section-visibility';
 import { ShowsService } from '../core/shows';
 import { featuredVideos } from '../core/videos';
@@ -20,20 +21,28 @@ import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
   selector: 'hss-home',
-  imports: [CarouselDirective, DatePipe, RouterLink, YoutubePlayer],
+  imports: [CarouselDirective, RouterLink, YoutubePlayer],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
+  private readonly languages = inject(LanguageService);
+  private readonly sectionVisibility = inject(SectionVisibilityService);
+  protected readonly copy = this.languages.copy;
   protected readonly releases = releases;
-  protected readonly videos = featuredVideos;
-  protected readonly artists = featuredArtists;
+  protected readonly videos = computed(() =>
+    featuredVideos.map((video) => localizeVideo(video, this.languages.language())),
+  );
+  protected readonly artists = computed(() =>
+    featuredArtists.map((artist) => localizeArtist(artist, this.languages.language())),
+  );
   protected readonly site = site;
+  protected readonly city = computed(() => this.sectionVisibility.settings().site.city);
   protected readonly artistName = artistName;
   protected readonly artistById = findPublishedArtistById;
   protected readonly activeSection = signal<SectionId>('home');
   protected readonly shows = inject(ShowsService).upcomingShows;
-  protected readonly sections = inject(SectionVisibilityService).visibleSections;
+  protected readonly sections = this.sectionVisibility.visibleSections;
   protected readonly visibleSectionIds = computed(
     () => new Set(this.sections().map((section) => section.id)),
   );
@@ -102,7 +111,6 @@ export class Home {
   }
 
   protected formatDateOnly(value: string): string {
-    const [year, month, day] = value.split('-');
-    return `${day}.${month}.${year}`;
+    return formatDateOnly(value, this.languages.language());
   }
 }

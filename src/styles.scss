@@ -258,6 +258,10 @@ button {
   display: block;
   margin-top: 0.8rem;
 }
+.video-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .profile-video-nav {
   display: flex;
   align-items: center;

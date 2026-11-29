@@ -1,4 +1,8 @@
-<nav class="section-nav" aria-label="Sections de l’accueil">
+@let text = copy();
+@let videoList = videos();
+@let artistList = artists();
+
+<nav class="section-nav" [attr.aria-label]="text.homeSections">
   @for (section of sections(); track section.id) {
     <a
       [attr.href]="'#' + section.id"
@@ -8,18 +12,18 @@
     ></a>
   }
 </nav>
-<nav class="section-arrows" aria-label="Section précédente ou suivante">
+<nav class="section-arrows" [attr.aria-label]="text.sectionArrows">
   @if (adjacent(-1); as previous) {
-    <a [attr.href]="'#' + previous" aria-label="Section précédente">↑</a>
+    <a [attr.href]="'#' + previous" [attr.aria-label]="text.previousSection">↑</a>
   }
   @if (adjacent(1); as next) {
-    <a [attr.href]="'#' + next" aria-label="Section suivante">↓</a>
+    <a [attr.href]="'#' + next" [attr.aria-label]="text.nextSection">↓</a>
   }
 </nav>
 
 <section class="panel hero" id="home" data-section tabindex="-1" aria-labelledby="home-title">
   <div class="hero-inner">
-    <p class="eyebrow">Label indépendant · {{ site.city }}</p>
+    <p class="eyebrow">{{ text.independentLabel }} · {{ city() }}</p>
     <h1 id="home-title" [attr.aria-label]="site.name">
       <span
         >{{ site.wordmark.prefix }}<span class="school">{{ site.wordmark.outline }}</span></span
@@ -27,7 +31,7 @@
     </h1>
     @if (sectionAdjacentTo('home', 1); as nextSection) {
       <a class="hero-next" [attr.href]="'#' + nextSection"
-        >Section suivante <span aria-hidden="true">↓</span></a
+        >{{ text.nextSection }} <span aria-hidden="true">↓</span></a
       >
     }
   </div>
@@ -36,35 +40,33 @@
 @if (visibleSectionIds().has('releases')) {
   <section class="panel" id="releases" data-section tabindex="-1" aria-labelledby="releases-title">
     <div class="section-inner">
-      <h2 id="releases-title">Latest Releases</h2>
+      <h2 id="releases-title">{{ text.latestReleases }}</h2>
       <div
         class="carousel-track release-track"
         [hssCarousel]="releases.length"
         #releaseCarousel="hssCarousel"
         tabindex="0"
         role="region"
-        aria-roledescription="carrousel"
-        aria-label="Sorties. Utilisez les flèches gauche et droite."
+        [attr.aria-roledescription]="text.carousel"
+        [attr.aria-label]="text.releases + '. ' + text.carouselInstructions"
       >
         @for (release of releases; track release.title; let index = $index) {
           <article
             class="carousel-slide release-slide"
             [attr.inert]="releaseCarousel.activeIndex() === index ? null : ''"
             [attr.aria-hidden]="releaseCarousel.activeIndex() === index ? null : 'true'"
-            [attr.aria-label]="'Sortie ' + (index + 1) + ' sur ' + releases.length"
+            [attr.aria-label]="text.releasePosition(index + 1, releases.length)"
           >
             <img
               [src]="release.image"
-              [alt]="'Pochette de ' + release.title"
+              [alt]="text.cover(release.title)"
               loading="lazy"
               width="700"
               height="700"
             />
             <div class="carousel-copy">
               <h3>{{ release.title }}</h3>
-              <time [attr.datetime]="release.date">{{
-                release.date | date: 'dd.MM.yyyy' : 'UTC'
-              }}</time>
+              <time [attr.datetime]="release.date">{{ formatDateOnly(release.date) }}</time>
               <a class="text-link" [routerLink]="['/artistes', release.artistSlug]">{{
                 artistName(release.artistSlug)
               }}</a>
@@ -73,10 +75,10 @@
         }
       </div>
       @if (releaseCarousel.hasMultipleItems()) {
-        <div class="carousel-nav" role="group" aria-label="Navigation des sorties">
+        <div class="carousel-nav" role="group" [attr.aria-label]="text.releaseNavigation">
           <button
             type="button"
-            aria-label="Sortie précédente"
+            [attr.aria-label]="text.previousRelease"
             [disabled]="releaseCarousel.activeIndex() === 0"
             (click)="releaseCarousel.select(releaseCarousel.activeIndex() - 1)"
           >
@@ -86,7 +88,7 @@
             <button
               class="carousel-dot"
               type="button"
-              [attr.aria-label]="'Afficher ' + release.title"
+              [attr.aria-label]="text.showSlide(release.title)"
               [attr.aria-current]="releaseCarousel.activeIndex() === index ? 'true' : null"
               (click)="releaseCarousel.select(index)"
             >
@@ -95,7 +97,7 @@
           }
           <button
             type="button"
-            aria-label="Sortie suivante"
+            [attr.aria-label]="text.nextRelease"
             [disabled]="releaseCarousel.activeIndex() === releases.length - 1"
             (click)="releaseCarousel.select(releaseCarousel.activeIndex() + 1)"
           >
@@ -113,22 +115,22 @@
 @if (visibleSectionIds().has('videos')) {
   <section class="panel" id="videos" data-section tabindex="-1" aria-labelledby="videos-title">
     <div class="section-inner">
-      <h2 id="videos-title">Latest Videos</h2>
+      <h2 id="videos-title">{{ text.latestVideos }}</h2>
       <div
         class="carousel-track video-track"
-        [hssCarousel]="videos.length"
+        [hssCarousel]="videoList.length"
         #videoCarousel="hssCarousel"
         tabindex="0"
         role="region"
-        aria-roledescription="carrousel"
-        aria-label="Vidéos. Utilisez les flèches gauche et droite."
+        [attr.aria-roledescription]="text.carousel"
+        [attr.aria-label]="text.videos + '. ' + text.carouselInstructions"
       >
-        @for (video of videos; track video.id; let index = $index) {
+        @for (video of videoList; track video.id; let index = $index) {
           <article
             class="carousel-slide video-slide"
             [attr.inert]="videoCarousel.activeIndex() === index ? null : ''"
             [attr.aria-hidden]="videoCarousel.activeIndex() === index ? null : 'true'"
-            [attr.aria-label]="'Vidéo ' + (index + 1) + ' sur ' + videos.length"
+            [attr.aria-label]="text.videoPosition(index + 1, videoList.length)"
           >
             <hss-youtube-player
               [youtubeId]="video.youtubeId"
@@ -139,6 +141,11 @@
             <div class="carousel-copy">
               <h3>{{ video.title }}</h3>
               <time [attr.datetime]="video.date">{{ formatDateOnly(video.date) }}</time>
+              @if (video.description.text) {
+                <p class="video-description" [attr.lang]="video.description.lang">
+                  {{ video.description.text }}
+                </p>
+              }
               <p class="video-artists">
                 @for (artistId of video.artistIds; track artistId; let last = $last) {
                   @if (artistById(artistId); as artist) {
@@ -158,20 +165,20 @@
         }
       </div>
       @if (videoCarousel.hasMultipleItems()) {
-        <div class="carousel-nav" role="group" aria-label="Navigation des vidéos">
+        <div class="carousel-nav" role="group" [attr.aria-label]="text.videoNavigation">
           <button
             type="button"
-            aria-label="Vidéo précédente"
+            [attr.aria-label]="text.previousVideo"
             [disabled]="videoCarousel.activeIndex() === 0"
             (click)="videoCarousel.select(videoCarousel.activeIndex() - 1)"
           >
             ←
           </button>
-          @for (video of videos; track video.id; let index = $index) {
+          @for (video of videoList; track video.id; let index = $index) {
             <button
               class="carousel-dot"
               type="button"
-              [attr.aria-label]="'Afficher ' + video.title"
+              [attr.aria-label]="text.showSlide(video.title)"
               [attr.aria-current]="videoCarousel.activeIndex() === index ? 'true' : null"
               (click)="videoCarousel.select(index)"
             >
@@ -180,14 +187,14 @@
           }
           <button
             type="button"
-            aria-label="Vidéo suivante"
-            [disabled]="videoCarousel.activeIndex() === videos.length - 1"
+            [attr.aria-label]="text.nextVideo"
+            [disabled]="videoCarousel.activeIndex() === videoList.length - 1"
             (click)="videoCarousel.select(videoCarousel.activeIndex() + 1)"
           >
             →
           </button>
           <span class="sr-only" aria-live="polite">{{
-            videos[videoCarousel.activeIndex()].title
+            videoList[videoCarousel.activeIndex()].title
           }}</span>
         </div>
       }
@@ -198,55 +205,55 @@
 @if (visibleSectionIds().has('artists')) {
   <section class="panel" id="artists" data-section tabindex="-1" aria-labelledby="artists-title">
     <div class="section-inner">
-      <h2 id="artists-title">Artists</h2>
+      <h2 id="artists-title">{{ text.artists }}</h2>
       <div
         class="carousel-track artist-track"
-        [hssCarousel]="artists.length"
+        [hssCarousel]="artistList.length"
         #artistCarousel="hssCarousel"
         tabindex="0"
         role="region"
-        aria-roledescription="carrousel"
-        aria-label="Artistes. Utilisez les flèches gauche et droite."
+        [attr.aria-roledescription]="text.carousel"
+        [attr.aria-label]="text.artists + '. ' + text.carouselInstructions"
       >
-        @for (artist of artists; track artist.slug; let index = $index) {
+        @for (artist of artistList; track artist.slug; let index = $index) {
           <article
             class="carousel-slide artist-slide"
             [attr.inert]="artistCarousel.activeIndex() === index ? null : ''"
             [attr.aria-hidden]="artistCarousel.activeIndex() === index ? null : 'true'"
-            [attr.aria-label]="'Artiste ' + (index + 1) + ' sur ' + artists.length"
+            [attr.aria-label]="text.artistPosition(index + 1, artistList.length)"
           >
             <img
               [src]="artist.image"
-              [alt]="'Photo de ' + artist.name"
+              [alt]="text.portrait(artist.name)"
               loading="lazy"
               width="1000"
               height="720"
             />
             <div class="artist-copy">
               <h3>{{ artist.name }}</h3>
-              <p>{{ artist.shortBio }}</p>
+              <p [attr.lang]="artist.shortBio.lang">{{ artist.shortBio.text }}</p>
               <a class="button" [routerLink]="['/artistes', artist.slug]"
-                >Discover Artist <span aria-hidden="true">↗︎</span></a
+                >{{ text.discoverArtist }} <span aria-hidden="true">↗︎</span></a
               >
             </div>
           </article>
         }
       </div>
       @if (artistCarousel.hasMultipleItems()) {
-        <div class="carousel-nav" role="group" aria-label="Navigation des artistes">
+        <div class="carousel-nav" role="group" [attr.aria-label]="text.artistNavigation">
           <button
             type="button"
-            aria-label="Artiste précédent"
+            [attr.aria-label]="text.previousArtist"
             [disabled]="artistCarousel.activeIndex() === 0"
             (click)="artistCarousel.select(artistCarousel.activeIndex() - 1)"
           >
             ←
           </button>
-          @for (artist of artists; track artist.slug; let index = $index) {
+          @for (artist of artistList; track artist.slug; let index = $index) {
             <button
               class="carousel-dot"
               type="button"
-              [attr.aria-label]="'Afficher ' + artist.name"
+              [attr.aria-label]="text.showSlide(artist.name)"
               [attr.aria-current]="artistCarousel.activeIndex() === index ? 'true' : null"
               (click)="artistCarousel.select(index)"
             >
@@ -255,14 +262,14 @@
           }
           <button
             type="button"
-            aria-label="Artiste suivant"
-            [disabled]="artistCarousel.activeIndex() === artists.length - 1"
+            [attr.aria-label]="text.nextArtist"
+            [disabled]="artistCarousel.activeIndex() === artistList.length - 1"
             (click)="artistCarousel.select(artistCarousel.activeIndex() + 1)"
           >
             →
           </button>
           <span class="sr-only" aria-live="polite">{{
-            artists[artistCarousel.activeIndex()].name
+            artistList[artistCarousel.activeIndex()].name
           }}</span>
         </div>
       }
@@ -273,18 +280,18 @@
 @if (visibleSectionIds().has('shows')) {
   <section class="panel" id="shows" data-section tabindex="-1" aria-labelledby="shows-title">
     <div class="section-inner">
-      <h2 id="shows-title">Upcoming Shows</h2>
+      <h2 id="shows-title">{{ text.upcomingShows }}</h2>
       @for (show of shows(); track show.title) {
         <article class="show">
           <time [attr.datetime]="show.startsAt"
-            >{{ show.startsAt.slice(0, 10) }} ·
-            {{ show.startsAt.slice(11, 16) }} (Liège/Bruxelles)</time
+            >{{ formatDateOnly(show.startsAt.slice(0, 10)) }} ·
+            {{ show.startsAt.slice(11, 16) }} ({{ text.showTimeZone }})</time
           >
           <div>
             <h3>{{ show.title }}</h3>
             <p>{{ show.venue }}, {{ show.city }} · {{ artistName(show.artistSlug) }}</p>
           </div>
-          <p>{{ show.status }}</p>
+          <p>{{ text.showStatus[show.status] }}</p>
         </article>
       }
     </div>
@@ -300,10 +307,12 @@
     aria-labelledby="beats-title"
   >
     <div class="section-inner">
-      <p class="eyebrow">HighSchool Surgery · Instrumentals</p>
-      <h2 id="beats-title">Beats<span class="period">.</span></h2>
-      <p>Des boucles de vinyle, des breaks et des basses pour écrire et enregistrer.</p>
-      <a class="button" routerLink="/beats">Explore All Beats <span aria-hidden="true">↗︎</span></a>
+      <p class="eyebrow">HighSchool Surgery · {{ text.instrumentals }}</p>
+      <h2 id="beats-title">{{ text.beats }}<span class="period">.</span></h2>
+      <p>{{ text.beatsDescription }}</p>
+      <a class="button" routerLink="/beats"
+        >{{ text.exploreBeats }} <span aria-hidden="true">↗︎</span></a
+      >
       <a class="text-link" [href]="site.beatStarsUrl" target="_blank" rel="noopener noreferrer"
         >BeatStars</a
       >

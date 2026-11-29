@@ -1,8 +1,10 @@
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { AsblTeamMember } from '../core/asbl.model';
-import { fallbackAsblContent, resolveAsblTeam } from '../core/asbl';
+import { fallbackAsblContent, localizeAsbl } from '../core/asbl';
 import { fallbackArtists } from '../core/content';
+import { LanguageService } from '../core/language.service';
 import { AsblPage, contentPhoneHref } from './asbl';
 
 describe('AsblPage', () => {
@@ -47,13 +49,46 @@ describe('AsblPage', () => {
     expect(contentPhoneHref('+32 (0)4 000 00 00')).toBe('tel:+32040000000');
     expect(contentPhoneHref('')).toBe('');
   });
+
+  it('met à jour les titres et les rôles, et indique le français en cas de repli', () => {
+    const artistId = fallbackArtists[0].id;
+    const member = { artistId, role: 'Coaching rap', description: 'Description en français.' };
+    const fixture = TestBed.createComponent(AsblPage);
+    const languages = TestBed.inject(LanguageService);
+    const source = {
+      ...fallbackAsblContent,
+      team: [member],
+      translations: {
+        en: {
+          ...fallbackAsblContent,
+          title: 'The Nonprofit Association',
+          team: [{ artistId, role: 'Rap coach', description: '' }],
+        },
+      },
+    };
+    Object.assign(fixture.componentInstance, {
+      content: computed(() => localizeAsbl(source, languages.language(), fallbackArtists)),
+    });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.asbl-team-role')?.textContent).toBe('Coaching rap');
+
+    languages.select('en');
+    fixture.detectChanges();
+    expect(page.querySelector('h1')?.textContent).toBe('The Nonprofit Association');
+    expect(page.querySelector('#asbl-team-title')?.textContent).toBe('The Highschool Surgery team');
+    expect(page.querySelector('.asbl-team-role')?.textContent).toBe('Rap coach');
+    expect(page.querySelector('.asbl-team-member hss-markdown-content')?.getAttribute('lang')).toBe(
+      'fr',
+    );
+    languages.select('fr');
+  });
 });
 
 function renderPage(members: readonly AsblTeamMember[]): HTMLElement {
   const fixture = TestBed.createComponent(AsblPage);
   Object.assign(fixture.componentInstance, {
-    content: fallbackAsblContent,
-    team: resolveAsblTeam(members, fallbackArtists),
+    content: () => localizeAsbl({ ...fallbackAsblContent, team: members }, 'fr', fallbackArtists),
     phoneHref: '',
   });
   fixture.detectChanges();

@@ -1,61 +1,67 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { asblContent, resolveAsblTeam } from '../core/asbl';
+import { asblContent, localizeAsbl } from '../core/asbl';
+import { LanguageService } from '../core/language.service';
 import { MarkdownContent } from '../shared/markdown-content';
 
 @Component({
   imports: [MarkdownContent, RouterLink],
   template: `
+    @let page = content();
+    @let text = copy();
     <article class="page asbl-page">
-      @if (content.eyebrow) {
-        <p class="eyebrow">{{ content.eyebrow }}</p>
+      @if (page.eyebrow.text) {
+        <p class="eyebrow" [attr.lang]="page.eyebrow.lang">{{ page.eyebrow.text }}</p>
       }
-      <h1>{{ content.title }}</h1>
-      @if (content.introduction) {
-        <p class="intro">{{ content.introduction }}</p>
+      <h1 [attr.lang]="page.title.lang">{{ page.title.text }}</h1>
+      @if (page.introduction.text) {
+        <p class="intro" [attr.lang]="page.introduction.lang">{{ page.introduction.text }}</p>
       }
-      @if (content.image) {
+      @if (page.image) {
         <img
           class="asbl-main-image"
-          [src]="content.image"
-          [alt]="'Illustration de ' + content.title"
+          [src]="page.image"
+          [alt]="text.illustration(page.title.text)"
           width="1200"
           height="800"
         />
       }
-      @if (content.presentation) {
+      @if (page.presentation.text) {
         <section class="page-block asbl-markdown" aria-labelledby="asbl-presentation-title">
-          <h2 id="asbl-presentation-title">Présentation</h2>
-          <hss-markdown-content [content]="content.presentation" />
+          <h2 id="asbl-presentation-title">{{ text.presentation }}</h2>
+          <hss-markdown-content
+            [content]="page.presentation.text"
+            [attr.lang]="page.presentation.lang"
+          />
         </section>
       }
-      @if (content.missions) {
+      @if (page.missions.text) {
         <section class="page-block asbl-markdown" aria-labelledby="asbl-missions-title">
-          <h2 id="asbl-missions-title">Missions</h2>
-          <hss-markdown-content [content]="content.missions" />
+          <h2 id="asbl-missions-title">{{ text.missions }}</h2>
+          <hss-markdown-content [content]="page.missions.text" [attr.lang]="page.missions.lang" />
         </section>
       }
-      @for (activity of content.activities; track activity.title) {
+      @for (activity of page.activities.items; track activity.title) {
         <section class="page-block asbl-activity" [class.has-image]="activity.image">
           @if (activity.image) {
             <img
               [src]="activity.image"
-              [alt]="'Illustration : ' + activity.title"
+              [alt]="text.illustration(activity.title)"
               loading="lazy"
               width="800"
               height="600"
             />
           }
-          <div class="asbl-activity-copy">
+          <div class="asbl-activity-copy" [attr.lang]="page.activities.lang">
             <h2>{{ activity.title }}</h2>
             <hss-markdown-content [content]="activity.description" />
           </div>
         </section>
       }
-      @if (team.length) {
+      @if (page.team.length) {
         <section class="page-block asbl-team" aria-labelledby="asbl-team-title">
-          <h2 id="asbl-team-title">L'équipe Highschool Surgery</h2>
-          @for (member of team; track member.artistId) {
+          <h2 id="asbl-team-title">{{ text.team }}</h2>
+          @for (member of page.team; track member.artistId) {
             <article class="asbl-team-member">
               <img [src]="member.artist.image" alt="" loading="lazy" width="400" height="400" />
               <div class="asbl-team-copy">
@@ -64,25 +70,34 @@ import { MarkdownContent } from '../shared/markdown-content';
                     {{ member.artist.name }}
                   </a>
                 </h3>
-                <p class="asbl-team-role">{{ member.role }}</p>
-                <hss-markdown-content [content]="member.description" />
+                <p class="asbl-team-role" [attr.lang]="member.role.lang">{{ member.role.text }}</p>
+                <hss-markdown-content
+                  [content]="member.description.text"
+                  [attr.lang]="member.description.lang"
+                />
               </div>
             </article>
           }
         </section>
       }
-      @if (content.email || content.phone || content.externalLinks.length) {
+      @if (page.email || page.phone || page.externalLinks.items.length) {
         <section class="page-block asbl-contact" aria-labelledby="asbl-contact-title">
-          <h2 id="asbl-contact-title">Contact</h2>
+          <h2 id="asbl-contact-title">{{ text.contact }}</h2>
           <div class="asbl-contact-links">
-            @if (content.email) {
-              <a class="button" [href]="'mailto:' + content.email">{{ content.email }}</a>
+            @if (page.email) {
+              <a class="button" [href]="'mailto:' + page.email">{{ page.email }}</a>
             }
-            @if (content.phone) {
-              <a class="button" [href]="phoneHref">{{ content.phone }}</a>
+            @if (page.phone) {
+              <a class="button" [href]="phoneHref">{{ page.phone }}</a>
             }
-            @for (link of content.externalLinks; track link.url) {
-              <a class="button" [href]="link.url" target="_blank" rel="noopener noreferrer">
+            @for (link of page.externalLinks.items; track link.url) {
+              <a
+                class="button"
+                [href]="link.url"
+                [attr.lang]="page.externalLinks.lang"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {{ link.label }} <span aria-hidden="true">↗</span>
               </a>
             }
@@ -94,8 +109,9 @@ import { MarkdownContent } from '../shared/markdown-content';
   styleUrl: './asbl.scss',
 })
 export class AsblPage {
-  protected readonly content = asblContent;
-  protected readonly team = resolveAsblTeam(asblContent.team);
+  private readonly languages = inject(LanguageService);
+  protected readonly copy = this.languages.copy;
+  protected readonly content = computed(() => localizeAsbl(asblContent, this.languages.language()));
   protected readonly phoneHref = contentPhoneHref(asblContent.phone);
 }
 

@@ -1,8 +1,10 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { featuredArtists } from './artists';
 import { beats, releases, SectionDefinition, SectionId, sections } from './content';
+import { LanguageService } from './language.service';
 import {
   BeatStarsSettings,
+  localizeSiteSettings,
   MerchSettings,
   SectionSettingsMap,
   siteSettings,
@@ -101,9 +103,12 @@ export function resolveBeatStarsUrl(
 @Injectable({ providedIn: 'root' })
 export class SectionVisibilityService {
   private readonly upcomingShows = inject(ShowsService).upcomingShows;
+  private readonly language = inject(LanguageService).language;
+
+  readonly settings = computed(() => localizeSiteSettings(siteSettings, this.language()));
 
   readonly visibleSections = computed(() =>
-    resolveVisibleSections(sections, siteSettings.sections, {
+    resolveVisibleSections(sections, this.settings().sections, {
       home: true,
       releases: releases.length > 0,
       videos: featuredVideos.length > 0,
@@ -114,6 +119,6 @@ export class SectionVisibilityService {
   );
 
   readonly menuSections = computed(() =>
-    resolveMenuSections(this.visibleSections(), siteSettings.sections),
+    resolveMenuSections(this.visibleSections(), this.settings().sections),
   );
 }

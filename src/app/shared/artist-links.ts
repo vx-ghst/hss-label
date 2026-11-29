@@ -1,5 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import type { ArtistLink } from '../core/artist.model';
+import { LanguageService } from '../core/language.service';
 
 export function validExternalArtistLinks(links: readonly ArtistLink[]): readonly ArtistLink[] {
   return links.flatMap((link) => {
@@ -44,10 +45,11 @@ export function validExternalArtistLinks(links: readonly ArtistLink[]): readonly
 export class ArtistLinks {
   readonly links = input<readonly ArtistLink[]>([]);
   readonly artistName = input('');
+  private readonly copy = inject(LanguageService).copy;
 
   protected readonly linksToDisplay = computed(() => validExternalArtistLinks(this.links()));
   protected readonly ariaLabel = computed(() => {
     const name = this.artistName().trim();
-    return name ? `Liens musicaux et sociaux de ${name}` : 'Liens musicaux et sociaux';
+    return name ? this.copy().artistLinksFor(name) : this.copy().artistLinks;
   });
 }

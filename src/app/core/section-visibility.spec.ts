@@ -9,7 +9,12 @@ import {
   resolveVisibleSections,
 } from './section-visibility';
 import { sections, shows } from './content';
-import { defaultSiteSettings, SectionSettingsMap } from './site-settings';
+import {
+  defaultSiteSettings,
+  localizeSiteSettings,
+  SectionSettingsMap,
+  SiteSettings,
+} from './site-settings';
 
 const unavailable: SectionAvailability = {
   home: true,
@@ -88,6 +93,50 @@ describe('visibilité des sections', () => {
     upcomingShows.set([]);
 
     expect(visibleSections().some(({ id }) => id === 'shows')).toBe(false);
+  });
+
+  it('traduit les libellés sans modifier la visibilité, les ancres ou les URL communes', () => {
+    const settings: SiteSettings = {
+      ...defaultSiteSettings,
+      sections: {
+        ...defaultSiteSettings.sections,
+        videos: { ...defaultSiteSettings.sections.videos, hideWhenEmpty: false, showInMenu: false },
+      },
+      merch: { enabled: true, label: 'Boutique', shopifyUrl: 'https://example.myshopify.com' },
+      beatStars: { url: 'https://beatstars.com/hss', playerId: 'hss' },
+      translations: {
+        en: {
+          city: 'Liège, Belgium',
+          sections: {
+            ...defaultSiteSettings.sections,
+            releases: { menuLabel: 'Releases', navigationLabel: 'Latest releases' },
+            videos: { menuLabel: '', navigationLabel: '' },
+          },
+          secondaryMenu: { asbl: { label: 'Nonprofit' }, beats: { label: 'Beats' } },
+          merch: { label: 'Merch' },
+        },
+      },
+    };
+    const fr = localizeSiteSettings(settings, 'fr');
+    const en = localizeSiteSettings(settings, 'en');
+    const availability = { ...unavailable, releases: true };
+    const sectionsFr = resolveVisibleSections(sections, fr.sections, availability);
+    const sectionsEn = resolveVisibleSections(sections, en.sections, availability);
+
+    expect(sectionsEn.map(({ id }) => id)).toEqual(sectionsFr.map(({ id }) => id));
+    expect(sectionsEn.find(({ id }) => id === 'videos')?.navigationLabel).toBe('Dernières vidéos');
+    expect(
+      resolveMenuSections(sectionsEn, en.sections).map(({ id, menuLabel }) => [id, menuLabel]),
+    ).toEqual([['releases', 'Releases']]);
+    expect(en.secondaryMenu.asbl).toEqual({
+      enabled: fr.secondaryMenu.asbl.enabled,
+      label: 'Nonprofit',
+    });
+    expect(en.beatStars).toBe(settings.beatStars);
+    expect(resolveMerchMenuItem(en.merch)).toEqual({
+      label: 'Merch',
+      url: settings.merch.shopifyUrl,
+    });
   });
 });
 

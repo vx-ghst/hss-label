@@ -145,7 +145,7 @@ export const shows = [
     city: 'Liège',
     venue: 'Studio Nord',
     artistSlug: 'atlas-gris',
-    status: 'Annoncé',
+    status: 'Annoncé' as const,
   },
   {
     title: 'Nuit des indépendants',
@@ -153,7 +153,7 @@ export const shows = [
     city: 'Bruxelles',
     venue: 'Salle Traverse',
     artistSlug: 'nuit-civile',
-    status: 'Complet',
+    status: 'Complet' as const,
   },
 ];
 

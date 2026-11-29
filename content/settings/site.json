@@ -13,42 +13,42 @@
                                 "videos":  {
                                                "hideWhenEmpty":  true,
                                                "menuLabel":  "Videos",
-                                               "navigationLabel":  "Dernières vidéos",
+                                               "navigationLabel":  "Latest videos",
                                                "showInMenu":  true,
                                                "enabled":  true
                                            },
                                 "releases":  {
                                                  "hideWhenEmpty":  true,
                                                  "menuLabel":  "Releases",
-                                                 "navigationLabel":  "Dernières sorties",
+                                                 "navigationLabel":  "Latest releases",
                                                  "showInMenu":  true,
                                                  "enabled":  true
                                              },
                                 "shows":  {
                                               "hideWhenEmpty":  true,
                                               "menuLabel":  "Shows",
-                                              "navigationLabel":  "Concerts",
+                                              "navigationLabel":  "Upcoming shows",
                                               "showInMenu":  true,
                                               "enabled":  false
                                           },
                                 "beats":  {
                                               "hideWhenEmpty":  true,
                                               "menuLabel":  "BeatStars",
-                                              "navigationLabel":  "Instrumentales",
+                                              "navigationLabel":  "BeatStars instrumentals",
                                               "showInMenu":  true,
                                               "enabled":  false
                                           },
                                 "home":  {
                                              "hideWhenEmpty":  false,
                                              "menuLabel":  "Home",
-                                             "navigationLabel":  "Accueil",
+                                             "navigationLabel":  "Home",
                                              "showInMenu":  false,
                                              "enabled":  true
                                          },
                                 "artists":  {
                                                 "hideWhenEmpty":  true,
                                                 "menuLabel":  "Artists",
-                                                "navigationLabel":  "Artistes",
+                                                "navigationLabel":  "Artists",
                                                 "showInMenu":  true,
                                                 "enabled":  true
                                             }
@@ -60,7 +60,7 @@
                                                    "enabled":  false
                                                },
                                      "asbl":  {
-                                                  "label":  "ASBL",
+                                                  "label":  "Nonprofit",
                                                   "enabled":  true
                                               }
                                  },
@@ -85,21 +85,21 @@
                "sections":  {
                                 "videos":  {
                                                "hideWhenEmpty":  true,
-                                               "menuLabel":  "Videos",
+                                               "menuLabel":  "Vidéos",
                                                "navigationLabel":  "Dernières vidéos",
                                                "showInMenu":  true,
                                                "enabled":  true
                                            },
                                 "releases":  {
                                                  "hideWhenEmpty":  true,
-                                                 "menuLabel":  "Releases",
+                                                 "menuLabel":  "Sorties",
                                                  "navigationLabel":  "Dernières sorties",
                                                  "showInMenu":  true,
                                                  "enabled":  true
                                              },
                                 "shows":  {
                                               "hideWhenEmpty":  true,
-                                              "menuLabel":  "Shows",
+                                              "menuLabel":  "Concerts",
                                               "navigationLabel":  "Concerts",
                                               "showInMenu":  true,
                                               "enabled":  false
@@ -113,14 +113,14 @@
                                           },
                                 "home":  {
                                              "hideWhenEmpty":  false,
-                                             "menuLabel":  "Home",
+                                             "menuLabel":  "Accueil",
                                              "navigationLabel":  "Accueil",
                                              "showInMenu":  false,
                                              "enabled":  true
                                          },
                                 "artists":  {
                                                 "hideWhenEmpty":  true,
-                                                "menuLabel":  "Artists",
+                                                "menuLabel":  "Artistes",
                                                 "navigationLabel":  "Artistes",
                                                 "showInMenu":  true,
                                                 "enabled":  true
@@ -138,7 +138,7 @@
                                               }
                                  },
                "merch":  {
-                             "label":  "MERCH",
+                             "label":  "Boutique",
                              "openInNewTab":  true,
                              "shopifyUrl":  "",
                              "enabled":  false

@@ -1,5 +1,5 @@
 import type { AsblContent } from './asbl.model';
-import { fallbackAsblContent, resolveAsblContent, resolveAsblTeam } from './asbl';
+import { fallbackAsblContent, localizeAsbl, resolveAsblContent, resolveAsblTeam } from './asbl';
 import { fallbackArtists } from './content';
 
 describe('contenu ASBL', () => {
@@ -52,4 +52,42 @@ describe('resolveAsblTeam', () => {
     expect(resolveAsblTeam()).toEqual([]);
     expect(resolveAsblTeam([member(draft.id), member('absent')], source)).toEqual([]);
   });
+});
+
+it('traduit les membres par ID et conserve les données communes et les replis ASBL', () => {
+  const [first, second] = fallbackArtists;
+  const team = [first, second].map(({ id }) => ({
+    artistId: id,
+    role: 'Rôle FR',
+    description: 'Description FR',
+  }));
+  const source: AsblContent = {
+    ...fallbackAsblContent,
+    image: '/media/asbl.webp',
+    email: 'contact@example.org',
+    phone: '+32 4 000 00 00',
+    team,
+    translations: {
+      en: {
+        ...fallbackAsblContent,
+        title: 'The nonprofit',
+        activities: [],
+        team: [
+          { ...team[1], role: 'Second member', description: '' },
+          { ...team[0], role: 'First member', description: 'English bio' },
+        ],
+      },
+    },
+  };
+
+  const result = localizeAsbl(source, 'en', fallbackArtists);
+  expect(result.title).toEqual({ text: 'The nonprofit', lang: 'en' });
+  expect(result.activities).toEqual({ items: source.activities, lang: 'fr' });
+  expect(result.team.map(({ artist, role }) => [artist, role.text])).toEqual([
+    [first, 'First member'],
+    [second, 'Second member'],
+  ]);
+  expect(result.team[1].description).toEqual({ text: 'Description FR', lang: 'fr' });
+  expect(result).toMatchObject({ image: source.image, email: source.email, phone: source.phone });
+  expect(localizeAsbl(fallbackAsblContent, 'en').title.lang).toBe('fr');
 });

@@ -1,10 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { vi } from 'vitest';
 import { App } from './app';
+import { routes } from './app.routes';
+import { asblContent, localizeAsbl } from './core/asbl';
 import { publishedArtists } from './core/artists';
 import { serverRoutes } from './app.routes.server';
+import { LANGUAGE_STORAGE_KEY } from './core/language.service';
+import { siteSettings } from './core/site-settings';
 
 describe('HSS Label', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    document.documentElement.lang = 'fr';
+  });
+
   it('rend le menu principal et les liens légaux', async () => {
     await TestBed.configureTestingModule({
       imports: [App],
@@ -27,5 +38,66 @@ describe('HSS Label', () => {
     expect(await artistRoute?.getPrerenderParams?.()).toEqual(
       publishedArtists.map((artist) => ({ slug: artist.slug })),
     );
+  });
+
+  it('met à jour le menu, les pages et les titres sans changer de route ni de fragment', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const app = fixture.nativeElement as HTMLElement;
+    const select = (locale: string) => {
+      app.querySelector<HTMLButtonElement>(`.language-switch [lang="${locale}"]`)!.click();
+      fixture.detectChanges();
+    };
+    const navigate = async (url: string) => {
+      await router.navigateByUrl(url);
+      fixture.detectChanges();
+    };
+
+    await navigate('/#artists');
+    const section = app.querySelector('#artists');
+    expect(section).not.toBeNull();
+    expect(app.querySelector('#artists-title')?.textContent).toBe('Artistes');
+    app.querySelector<HTMLButtonElement>('.menu-toggle')!.click();
+    select('en');
+    expect(router.url).toBe('/#artists');
+    expect(app.querySelector('#artists')).toBe(section);
+    expect(app.querySelector('#artists-title')?.textContent).toBe('Artists');
+    expect(app.querySelector('.menu-toggle')?.getAttribute('aria-expanded')).toBe('true');
+    expect(app.querySelector('.language-switch [lang="en"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(app.querySelector('#site-menu a[href="/#artists"]')?.textContent?.trim()).toBe(
+      siteSettings.translations.en?.sections.artists.menuLabel ??
+        siteSettings.sections.artists.menuLabel,
+    );
+
+    await navigate('/asbl');
+    expect(app.querySelector('h1')?.textContent).toBe(localizeAsbl(asblContent, 'en').title.text);
+    expect(document.title).toBe('Nonprofit Association · HSS');
+    await navigate('/mentions-legales');
+    expect(app.querySelector('h1')?.textContent).toBe('Legal notice');
+    expect(document.title).toBe('Legal notice · HSS');
+    select('fr');
+    expect(router.url).toBe('/mentions-legales');
+    expect(app.querySelector('h1')?.textContent).toBe('Mentions légales');
+    expect(document.title).toBe('Mentions légales · HSS');
+    await navigate('/absent');
+    expect(app.querySelector('main a')?.getAttribute('href')).toBe('/#home');
+    select('en');
+    expect(document.title).toBe('Page not found · HSS');
+    await navigate('/artistes/absent');
+    expect(document.title).toBe('Artist not found');
   });
 });
