@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { vi } from 'vitest';
@@ -6,8 +7,10 @@ import { routes } from './app.routes';
 import { asblContent, localizeAsbl } from './core/asbl';
 import { publishedArtists } from './core/artists';
 import { serverRoutes } from './app.routes.server';
+import { cmsPublishedShows } from './core/generated/cms-shows.generated';
 import { LANGUAGE_STORAGE_KEY } from './core/language.service';
 import { featuredReleases, publishedReleases } from './core/releases';
+import { getUpcomingShows, ShowsService } from './core/shows';
 import { siteSettings } from './core/site-settings';
 
 describe('HSS Label', () => {
@@ -52,6 +55,59 @@ describe('HSS Label', () => {
     expect(await route.getPrerenderParams?.()).toEqual(
       publishedReleases.map(({ slug }) => ({ slug })),
     );
+  });
+
+  it('affiche Radio Prima sur l’accueil et masque la section et le menu à son expiration', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const radio = cmsPublishedShows.find(({ id }) => id === 'radio-prima')!;
+    const upcomingShows = signal(getUpcomingShows([radio], Date.parse(radio.startsAt) - 1));
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: ShowsService, useValue: { upcomingShows } },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    fixture.detectChanges();
+    const app = fixture.nativeElement as HTMLElement;
+    app.querySelector<HTMLButtonElement>('.menu-toggle')!.click();
+    fixture.detectChanges();
+    const event = app.querySelector('#shows hss-show-card')!;
+    expect(app.querySelector('#shows-title')?.textContent).toBe('Événements à venir');
+    expect(app.querySelector('#site-menu a[href="/#shows"]')?.textContent?.trim()).toBe(
+      'Événements',
+    );
+    expect(event.querySelector('h3')?.textContent).toBe('Passage Radio à Radio Prima');
+    expect(event.querySelector('time')?.textContent).toContain('18:00 (UTC+01:00)');
+    expect(event.textContent).toContain('Liège, Belgique');
+    expect(event.textContent).toContain('Annoncé');
+    expect(event.textContent).not.toContain('N/A');
+    expect(Array.from(event.querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      '/artistes/baryton-makila',
+      '/artistes/dr-reikai',
+      '/artistes/hakim-le-medecin-legiste',
+    ]);
+
+    app.querySelector<HTMLButtonElement>('.language-switch [lang="en"]')!.click();
+    fixture.detectChanges();
+    expect(app.querySelector('#shows-title')?.textContent).toBe('Upcoming events');
+    expect(app.querySelector('#site-menu a[href="/#shows"]')?.textContent?.trim()).toBe('Events');
+    expect(event.querySelector('h3')?.getAttribute('lang')).toBe('fr');
+    expect(event.textContent).toContain('Announced');
+
+    upcomingShows.set(getUpcomingShows([radio], Date.parse(radio.startsAt)));
+    fixture.detectChanges();
+    expect(app.querySelector('#shows')).toBeNull();
+    expect(app.querySelector('#site-menu a[href="/#shows"]')).toBeNull();
   });
 
   it('déplace le focus vers le contenu courant sans navigation ni perte du fragment', async () => {

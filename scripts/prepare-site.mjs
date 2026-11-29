@@ -6,6 +6,7 @@ import { generateCmsArtists } from './generate-cms-artists.mjs';
 import { generateCmsAsbl } from './generate-cms-asbl.mjs';
 import { generateCmsReleases } from './generate-cms-releases.mjs';
 import { generateCmsSettings } from './generate-cms-settings.mjs';
+import { generateCmsShows } from './generate-cms-shows.mjs';
 import { generateCmsVideos } from './generate-cms-videos.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -142,6 +143,7 @@ async function prepareSite() {
   const { settings } = await generateCmsSettings();
   const { content: asbl } = await generateCmsAsbl();
   const { publishedReleases } = await generateCmsReleases();
+  const { publishedShows } = await generateCmsShows();
   const media = collectMedia({
     artists: publishedArtists,
     videos: publishedVideos,
@@ -154,7 +156,8 @@ async function prepareSite() {
   console.log(
     '[CMS] ' +
       `${publishedArtists.length} artiste(s), ${publishedVideos.length} vidéo(s), ` +
-      `${publishedReleases.length} sortie(s) et ${media.size} média(s) Sveltia dans le site public.`,
+      `${publishedReleases.length} sortie(s), ${publishedShows.length} événement(s) ` +
+      `et ${media.size} média(s) Sveltia dans le site public.`,
   );
 }
 

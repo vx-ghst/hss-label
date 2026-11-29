@@ -39,17 +39,17 @@ export const cmsSiteSettings: SiteSettings | undefined = {
       "navigationLabel": "Artistes"
     },
     "shows": {
-      "enabled": false,
+      "enabled": true,
       "hideWhenEmpty": true,
       "showInMenu": true,
-      "menuLabel": "Concerts",
-      "navigationLabel": "Concerts"
+      "menuLabel": "Événements",
+      "navigationLabel": "Événements à venir"
     },
     "beats": {
-      "enabled": false,
+      "enabled": true,
       "hideWhenEmpty": true,
       "showInMenu": true,
-      "menuLabel": "BeatStars",
+      "menuLabel": "Beatstore",
       "navigationLabel": "Instrumentales"
     }
   },
@@ -69,8 +69,8 @@ export const cmsSiteSettings: SiteSettings | undefined = {
     "shopifyUrl": ""
   },
   "beatStars": {
-    "url": "",
-    "playerId": ""
+    "url": "https://highschoolsurgery.beatstars.com",
+    "playerId": "153360"
   },
   "translations": {
     "fr": {
@@ -93,11 +93,11 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Artistes"
         },
         "shows": {
-          "menuLabel": "Concerts",
-          "navigationLabel": "Concerts"
+          "menuLabel": "Événements",
+          "navigationLabel": "Événements à venir"
         },
         "beats": {
-          "menuLabel": "BeatStars",
+          "menuLabel": "Beatstore",
           "navigationLabel": "Instrumentales"
         }
       },
@@ -133,8 +133,8 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Artists"
         },
         "shows": {
-          "menuLabel": "Shows",
-          "navigationLabel": "Upcoming shows"
+          "menuLabel": "Events",
+          "navigationLabel": "Upcoming events"
         },
         "beats": {
           "menuLabel": "BeatStars",
