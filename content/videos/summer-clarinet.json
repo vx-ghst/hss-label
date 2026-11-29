@@ -1,0 +1,15 @@
+{
+    "fr":  {
+               "url":  "https://www.youtube.com/watch?v=_oSQuKpUBLs",
+               "slug":  "summer-clarinet",
+               "id":  "summer-clarinet",
+               "title":  "This Dark Boom Bap Beat with a Clarinet goes CRAZY... 🤯🔥 | \"SUMMER\" Instrumental",
+               "date":  "2026-07-08",
+               "artistIds":  [
+                                 "hakim-le-medecin-legiste"
+                             ],
+               "status":  "published",
+               "sortOrder":  1,
+               "featured":  true
+           }
+}

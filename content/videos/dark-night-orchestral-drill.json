@@ -1,0 +1,16 @@
+{
+    "fr":  {
+               "url":  "https://www.youtube.com/watch?v=3Jagz10c2dY",
+               "slug":  "dark-night-orchestral-drill",
+               "id":  "dark-night-orchestral-drill",
+               "title":  "Dark Night - Orchestral Drill Type Beat 2026 | Highschool Surgery",
+               "date":  "2026-05-14",
+               "artistIds":  [
+                                 "hakim-le-medecin-legiste",
+                                 "dr-reikai"
+                             ],
+               "status":  "published",
+               "sortOrder":  2,
+               "featured":  true
+           }
+}

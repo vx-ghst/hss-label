@@ -1,0 +1,68 @@
+{
+  "fr": {
+    "title": "L'ASBL",
+    "eyebrow": "Highschool Surgery · Liège",
+    "introduction": "« Disséquer le son, structurer la plume. »",
+    "presentation": "**Highschool Surgery ASBL** propose des cours particuliers, ateliers et formations autour de l’écriture rap, de la création musicale, du beatmaking et des pratiques de studio.",
+    "missions": "Accompagner les artistes dans l’écriture, la composition, la production et la préparation à la scène, en combinant transmission de savoir-faire et pratique artistique.",
+    "activities": [
+      {
+        "title": "Écriture et expression artistique",
+        "description": "- Écriture rap et mathématique du texte\n- Coaching artistique et scénique"
+      },
+      {
+        "title": "MAO, beatmaking et hardware",
+        "description": "- Composition musicale, tous genres\n- Composition et beatmaking : Boom Bap, Drill, Trap, Phonk, DnB, Hardcore, etc.\n- Sound design et synthèse sonore : VST et hardware"
+      },
+      {
+        "title": "Services et accompagnement",
+        "description": "- Beats sur mesure, tous genres\n- Direction artistique\n- Préparation aux prestations live\n- Accompagnement de projets\n- Enregistrement, mixage et mastering"
+      },
+      {
+        "title": "L’équipe Highschool Surgery",
+        "description": "**[Hakim Le Médecin Légiste](/artistes/hakim-le-medecin-legiste)** — Acteur historique du hip-hop engagé en Belgique (ex-Division Ruina, 2Priz2Tetes). Vingt ans d’expérience dans l’encadrement multidisciplinaire, l’écriture rap, la mathématique du texte, la MAO et le beatmaking (Ableton), la réalisation de clips, les prestations live, l’encadrement studio et la direction artistique. Spécialisation Boom Bap.\n\n**[Dr Reikai, alias R-MiT](/artistes/dr-reikai)** — Compositeur et designer sonore international ; 14 projets sortis en vinyle selon la présentation de l’équipe. Expert MAO (Renoise et Ableton), synthétiseurs, samplers et synthèse sonore VST/hardware. Beatmaking : Boom Bap, Drill, Trap, Phonk, Breakcore, DnB, IDM, Techno, Hardcore, etc.\n\n**[Baryton Makila](/artistes/baryton-makila)** — MC, beatmaker et figure historique de la scène hip-hop liégeoise. MAO et beatmaking (FL Studio), écriture rap, poésie, coaching textuel et suivi studio. Beatmaking : Boom Bap, Trap, Drill, Afro, Electro et RnB."
+      }
+    ],
+    "email": "highschoolsurgery@gmail.com",
+    "phone": "0496 08 16 26",
+    "externalLinks": [
+      {
+        "label": "Chaîne YouTube Highschool Surgery",
+        "url": "https://www.youtube.com/@HighSchoolSurgery"
+      }
+    ]
+  },
+  "en": {
+    "title": "The Nonprofit Association",
+    "eyebrow": "Highschool Surgery · Liège",
+    "introduction": "“Dissecting sound, structuring words.”",
+    "presentation": "**Highschool Surgery ASBL** offers private lessons, workshops and training in rap writing, music creation, beatmaking and studio production.",
+    "missions": "Supporting artists with writing, composition, music production and stage preparation by combining skills development with hands-on artistic practice.",
+    "activities": [
+      {
+        "title": "Writing and artistic expression",
+        "description": "- Rap writing and the mathematics of lyrics\n- Artistic and stage coaching"
+      },
+      {
+        "title": "Music production, beatmaking and hardware",
+        "description": "- Music composition across genres\n- Composition and beatmaking: Boom Bap, Drill, Trap, Phonk, DnB, Hardcore and more\n- Sound design and sound synthesis using VSTs and hardware"
+      },
+      {
+        "title": "Services and artist support",
+        "description": "- Custom beats across genres\n- Artistic direction\n- Live performance preparation\n- Project support\n- Recording, mixing and mastering"
+      },
+      {
+        "title": "The Highschool Surgery team",
+        "description": "**[Hakim Le Médecin Légiste](/artistes/hakim-le-medecin-legiste)** — A longstanding figure in socially engaged Belgian hip-hop (formerly Division Ruina, 2Priz2Tetes). Twenty years of experience in multidisciplinary coaching, rap writing, lyric structure, music production and beatmaking (Ableton), video production, live performance, studio coaching and artistic direction. Specialises in Boom Bap.\n\n**[Dr Reikai, aka R-MiT](/artistes/dr-reikai)** — International composer and sound designer; the team presentation credits him with 14 projects released on vinyl. Expertise in music production (Renoise and Ableton), synthesizers, samplers and VST/hardware sound synthesis. Beatmaking genres include Boom Bap, Drill, Trap, Phonk, Breakcore, DnB, IDM, Techno and Hardcore.\n\n**[Baryton Makila](/artistes/baryton-makila)** — MC, beatmaker and longstanding figure on the Liège hip-hop scene. Music production and beatmaking (FL Studio), rap writing, poetry, lyric coaching and studio mentoring. Beatmaking genres include Boom Bap, Trap, Drill, Afro, Electro and RnB."
+      }
+    ],
+    "email": "highschoolsurgery@gmail.com",
+    "phone": "0496 08 16 26",
+    "externalLinks": [
+      {
+        "label": "Highschool Surgery YouTube channel",
+        "url": "https://www.youtube.com/@HighSchoolSurgery"
+      }
+    ]
+  }
+}
