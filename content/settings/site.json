@@ -70,7 +70,7 @@
                              "shopifyUrl":  "",
                              "enabled":  false
                          },
-               "logo":  ""
+               "logo":  "/media/uploads/HSS_logo_recadre_pixels_intacts.png"
            },
     "fr":  {
                "beatStars":  {
@@ -143,6 +143,6 @@
                              "shopifyUrl":  "",
                              "enabled":  false
                          },
-               "logo":  ""
+               "logo":  "/media/uploads/HSS_logo_recadre_pixels_intacts.png"
            }
 }

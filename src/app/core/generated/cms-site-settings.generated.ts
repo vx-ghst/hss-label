@@ -6,7 +6,7 @@ export const cmsSiteSettings: SiteSettings | undefined = {
     "name": "HighSchool Surgery",
     "shortName": "HSS LABEL",
     "city": "Liège, Belgique",
-    "logo": "",
+    "logo": "/media/uploads/HSS_logo_recadre_pixels_intacts.png",
     "socialLinks": []
   },
   "sections": {
