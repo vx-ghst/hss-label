@@ -55,7 +55,7 @@ Angular pré-rend le HTML avec `outputMode: "static"`. Dans le navigateur, l’h
 
 Les sorties musicales et les événements proviennent des collections Sveltia **Sorties** et **Événements**.
 
-Dans Sveltia, **Réglages → Site → BeatStars** contient l’URL de la Pro Page et l’identifiant numérique `storeId` du Blaze Player. Les options de la section **Beatstore** règlent sa visibilité et son entrée de menu. Le lecteur affiche le catalogue configuré chez BeatStars après ouverture par le visiteur. Le lien vers la Pro Page fonctionne indépendamment du lecteur. Shopify reste réglable dans **Shopify / MERCH**.
+Dans Sveltia, **Réglages → Site → BeatStars** contient l’URL de la Pro Page et l’identifiant numérique `storeId` du Blaze Player. Les options de la section **Beatstore** règlent sa visibilité et son entrée de menu. Après accord pour BeatStars, le lecteur affiche automatiquement le catalogue lorsque le Beatstore devient visible. Le lien vers la Pro Page fonctionne indépendamment du lecteur. Shopify reste réglable dans **Shopify / MERCH**.
 
 Sveltia gère les entrées structurées. Les composants Angular et le SCSS définissent la mise en page, et le build prérend les pages publiques.
 

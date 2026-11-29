@@ -53,7 +53,7 @@ Les mentions légales et la politique de confidentialité sont rédigées en fra
 | YouTube | Les miniatures des vidéos actuelles sont servies localement. Le lecteur `youtube-nocookie.com` est créé après l'action de lecture. Une miniature distante saisie dans le CMS n'est pas chargée par le composant. |
 | Spotify et Apple Music | Les lecteurs intégrés sont créés à la sélection d'une plateforme. Les liens directs redirigent vers la plateforme. |
 | Too.fm | Lien direct de pré-save ou d'écoute. Si l'option de pré-save intégré est activée, le cadre est créé sur demande. Confirmer les données de campagne que HSS reçoit réellement. |
-| BeatStars | Le Blaze Player est créé après activation dans le Beatstore. Le consentement est réglable séparément et la Pro Page reste accessible par lien direct. |
+| BeatStars | Le Blaze Player se charge lorsque le Beatstore devient visible après accord pour BeatStars. Le lecteur peut aussi être autorisé depuis le Beatstore. La Pro Page reste accessible par lien direct. |
 | Lecteur HSS | Lit un MP3 hébergé avec le site quand l'utilisateur lance l'extrait. |
 
 ### Audit des lecteurs intégrés du 29 novembre 2026
