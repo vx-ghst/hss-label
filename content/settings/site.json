@@ -1,148 +1,144 @@
 {
-    "en":  {
-               "beatStars":  {
-                                 "playerId":  "",
-                                 "url":  ""
-                             },
-               "shortName":  "HSS LABEL",
-               "socialLinks":  [
-
-                               ],
-               "city":  "Liège, Belgium",
-               "sections":  {
-                                "videos":  {
-                                               "hideWhenEmpty":  true,
-                                               "menuLabel":  "Videos",
-                                               "navigationLabel":  "Latest videos",
-                                               "showInMenu":  true,
-                                               "enabled":  true
-                                           },
-                                "releases":  {
-                                                 "hideWhenEmpty":  true,
-                                                 "menuLabel":  "Releases",
-                                                 "navigationLabel":  "Latest releases",
-                                                 "showInMenu":  true,
-                                                 "enabled":  true
-                                             },
-                                "shows":  {
-                                              "hideWhenEmpty":  true,
-                                              "menuLabel":  "Shows",
-                                              "navigationLabel":  "Upcoming shows",
-                                              "showInMenu":  true,
-                                              "enabled":  false
-                                          },
-                                "beats":  {
-                                              "hideWhenEmpty":  true,
-                                              "menuLabel":  "BeatStars",
-                                              "navigationLabel":  "BeatStars instrumentals",
-                                              "showInMenu":  true,
-                                              "enabled":  false
-                                          },
-                                "home":  {
-                                             "hideWhenEmpty":  false,
-                                             "menuLabel":  "Home",
-                                             "navigationLabel":  "Home",
-                                             "showInMenu":  false,
-                                             "enabled":  true
-                                         },
-                                "artists":  {
-                                                "hideWhenEmpty":  true,
-                                                "menuLabel":  "Artists",
-                                                "navigationLabel":  "Artists",
-                                                "showInMenu":  true,
-                                                "enabled":  true
-                                            }
-                            },
-               "name":  "HighSchool Surgery",
-               "secondaryMenu":  {
-                                     "beats":  {
-                                                   "label":  "Beats",
-                                                   "enabled":  false
-                                               },
-                                     "asbl":  {
-                                                  "label":  "Nonprofit",
-                                                  "enabled":  true
-                                              }
-                                 },
-               "merch":  {
-                             "label":  "MERCH",
-                             "openInNewTab":  true,
-                             "shopifyUrl":  "",
-                             "enabled":  false
-                         },
-               "logo":  "/media/uploads/HSS_logo_recadre_pixels_intacts.png"
-           },
-    "fr":  {
-               "beatStars":  {
-                                 "playerId":  "",
-                                 "url":  ""
-                             },
-               "shortName":  "HSS LABEL",
-               "socialLinks":  [
-
-                               ],
-               "city":  "Liège, Belgique",
-               "sections":  {
-                                "videos":  {
-                                               "hideWhenEmpty":  true,
-                                               "menuLabel":  "Vidéos",
-                                               "navigationLabel":  "Dernières vidéos",
-                                               "showInMenu":  true,
-                                               "enabled":  true
-                                           },
-                                "releases":  {
-                                                 "hideWhenEmpty":  true,
-                                                 "menuLabel":  "Sorties",
-                                                 "navigationLabel":  "Dernières sorties",
-                                                 "showInMenu":  true,
-                                                 "enabled":  true
-                                             },
-                                "shows":  {
-                                              "hideWhenEmpty":  true,
-                                              "menuLabel":  "Concerts",
-                                              "navigationLabel":  "Concerts",
-                                              "showInMenu":  true,
-                                              "enabled":  false
-                                          },
-                                "beats":  {
-                                              "hideWhenEmpty":  true,
-                                              "menuLabel":  "BeatStars",
-                                              "navigationLabel":  "Instrumentales",
-                                              "showInMenu":  true,
-                                              "enabled":  false
-                                          },
-                                "home":  {
-                                             "hideWhenEmpty":  false,
-                                             "menuLabel":  "Accueil",
-                                             "navigationLabel":  "Accueil",
-                                             "showInMenu":  false,
-                                             "enabled":  true
-                                         },
-                                "artists":  {
-                                                "hideWhenEmpty":  true,
-                                                "menuLabel":  "Artistes",
-                                                "navigationLabel":  "Artistes",
-                                                "showInMenu":  true,
-                                                "enabled":  true
-                                            }
-                            },
-               "name":  "HighSchool Surgery",
-               "secondaryMenu":  {
-                                     "beats":  {
-                                                   "label":  "Beats",
-                                                   "enabled":  false
-                                               },
-                                     "asbl":  {
-                                                  "label":  "ASBL",
-                                                  "enabled":  true
-                                              }
-                                 },
-               "merch":  {
-                             "label":  "Boutique",
-                             "openInNewTab":  true,
-                             "shopifyUrl":  "",
-                             "enabled":  false
-                         },
-               "logo":  "/media/uploads/HSS_logo_recadre_pixels_intacts.png"
-           }
+  "fr": {
+    "name": "HighSchool Surgery",
+    "shortName": "HSS LABEL",
+    "city": "Liège, Belgique",
+    "logo": "/media/uploads/HSS_logo_recadre_pixels_intacts.png",
+    "socialLinks": [],
+    "sections": {
+      "home": {
+        "enabled": true,
+        "hideWhenEmpty": false,
+        "showInMenu": false,
+        "menuLabel": "Accueil",
+        "navigationLabel": "Accueil"
+      },
+      "releases": {
+        "enabled": true,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Sorties",
+        "navigationLabel": "Dernières sorties"
+      },
+      "videos": {
+        "enabled": true,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Vidéos",
+        "navigationLabel": "Dernières vidéos"
+      },
+      "artists": {
+        "enabled": true,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Artistes",
+        "navigationLabel": "Artistes"
+      },
+      "shows": {
+        "enabled": false,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Concerts",
+        "navigationLabel": "Concerts"
+      },
+      "beats": {
+        "enabled": false,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "BeatStars",
+        "navigationLabel": "Instrumentales"
+      }
+    },
+    "secondaryMenu": {
+      "asbl": {
+        "enabled": true,
+        "label": "ASBL"
+      },
+      "beats": {
+        "enabled": false,
+        "label": "Beats"
+      }
+    },
+    "merch": {
+      "enabled": false,
+      "label": "Boutique",
+      "shopifyUrl": "",
+      "openInNewTab": true
+    },
+    "beatStars": {
+      "url": "",
+      "playerId": ""
+    }
+  },
+  "en": {
+    "name": "HighSchool Surgery",
+    "shortName": "HSS LABEL",
+    "city": "Liège, Belgium",
+    "logo": "/media/uploads/HSS_logo_recadre_pixels_intacts.png",
+    "socialLinks": [],
+    "sections": {
+      "home": {
+        "enabled": true,
+        "hideWhenEmpty": false,
+        "showInMenu": false,
+        "menuLabel": "Home",
+        "navigationLabel": "Home"
+      },
+      "releases": {
+        "enabled": true,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Releases",
+        "navigationLabel": "Latest releases"
+      },
+      "videos": {
+        "enabled": true,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Videos",
+        "navigationLabel": "Latest videos"
+      },
+      "artists": {
+        "enabled": true,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Artists",
+        "navigationLabel": "Artists"
+      },
+      "shows": {
+        "enabled": false,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "Shows",
+        "navigationLabel": "Upcoming shows"
+      },
+      "beats": {
+        "enabled": false,
+        "hideWhenEmpty": true,
+        "showInMenu": true,
+        "menuLabel": "BeatStars",
+        "navigationLabel": "BeatStars instrumentals"
+      }
+    },
+    "secondaryMenu": {
+      "asbl": {
+        "enabled": true,
+        "label": "Nonprofit"
+      },
+      "beats": {
+        "enabled": false,
+        "label": "Beats"
+      }
+    },
+    "merch": {
+      "enabled": false,
+      "label": "MERCH",
+      "shopifyUrl": "",
+      "openInNewTab": true
+    },
+    "beatStars": {
+      "url": "",
+      "playerId": ""
+    }
+  }
 }
