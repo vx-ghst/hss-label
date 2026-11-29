@@ -27,10 +27,15 @@ describe('HSS Label', () => {
     fixture.detectChanges();
     const app: HTMLElement = fixture.nativeElement;
     expect(app.querySelector('header')?.textContent).toContain('HSS LABEL');
-    expect(app.querySelector('a[href="/#beats"]')).toBeNull();
+    expect(app.querySelector('#site-menu a[href="/#beats"]')?.textContent?.trim()).toBe(
+      'Beatstore',
+    );
     expect(app.querySelector('a[href="/beats"]')).toBeNull();
     expect(app.querySelector('header a[target="_blank"]')).toBeNull();
-    expect(app.querySelectorAll('#privacy-preferences .provider-links a')).toHaveLength(4);
+    expect(app.querySelectorAll('#privacy-preferences .provider-links a')).toHaveLength(5);
+    expect(
+      app.querySelector('#privacy-preferences a[href="https://www.beatstars.com/privacy-policy"]'),
+    ).not.toBeNull();
     expect(app.querySelector('footer a[href="/#releases"]')).not.toBeNull();
     expect(app.querySelector('footer a[href="/beats"]')).toBeNull();
     expect(app.querySelector('a[href="/confidentialite"]')).not.toBeNull();
@@ -198,7 +203,14 @@ describe('HSS Label', () => {
     expect(app.querySelector('h1')?.textContent).toBe('Mentions légales');
     expect(document.title).toBe('Mentions légales · HSS');
     await navigate('/beats');
-    expect(app.querySelector('main h1')?.textContent).toBe('Page introuvable');
+    expect(router.url).toBe('/#beats');
+    const beatstore = app.querySelector('#beats')!;
+    expect(beatstore.querySelector('h2')?.textContent).toBe('Beatstore.');
+    expect(
+      beatstore.querySelector('a[href="https://highschoolsurgery.beatstars.com"]'),
+    ).not.toBeNull();
+    expect(beatstore.querySelector('iframe')).toBeNull();
+    expect(beatstore.textContent).not.toMatch(/Terrain vague|Plein cadre|Bande noire/);
     expect(app.querySelector('.beat-list')).toBeNull();
     await navigate('/absent');
     expect(app.querySelector('main a')?.getAttribute('href')).toBe('/#home');

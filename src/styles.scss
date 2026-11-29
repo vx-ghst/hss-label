@@ -371,18 +371,3 @@ time {
     scroll-snap-type: x proximity;
   }
 }
-.beat-list {
-  list-style: none;
-  padding: 0;
-}
-.beat-list li {
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 1rem 0;
-}
-.beat-list span {
-  color: var(--muted);
-}

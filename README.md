@@ -2,7 +2,7 @@
 
 Pour préparer le déploiement Cloudflare Pages, consulter le [guide de prépublication](PREPUBLICATION.md).
 
-Accueil du label en six sections, trois fiches artistes fictives, pages ASBL et Beats, et deux pages légales de démonstration. L’identité typographique de l’accueil est provisoire.
+Accueil du label, fiches artistes, pages ASBL et légales, et boutique d’instrumentales BeatStars intégrée à l’accueil.
 
 ## Installer et lancer dans VS Code
 
@@ -49,11 +49,13 @@ Angular pré-rend le HTML avec `outputMode: "static"`. Dans le navigateur, l’h
 - Naviguer avec les points, les flèches et le menu. Tester aussi `/#artists` et le retour à l’accueil depuis une fiche.
 - Sur mobile, vérifier l’ouverture du menu, le scroll vertical et le balayage horizontal de la section Artists.
 - Au clavier, parcourir les contrôles avec Tab, puis utiliser les flèches gauche/droite quand le carrousel a le focus.
-- Ouvrir directement `/asbl/`, `/beats/` et chaque fiche artiste depuis le build statique.
+- Ouvrir directement `/asbl/`, `/beats/` (redirection vers le Beatstore) et chaque fiche artiste depuis le build statique.
 
 ## Périmètre
 
-Les concerts et le catalogue Beats utilisent des exemples. Les liens Shopify et BeatStars dépendent des réglages du site. Les sorties musicales proviennent de la collection Sveltia **Sorties**.
+Les sorties musicales proviennent de la collection Sveltia **Sorties**.
+
+Dans Sveltia, **Réglages → Site → BeatStars** contient l’URL de la Pro Page et l’identifiant numérique `storeId` du Blaze Player. Les options de la section **Beatstore** règlent sa visibilité et son entrée de menu. Le lecteur affiche le catalogue configuré chez BeatStars après ouverture par le visiteur. Le lien vers la Pro Page fonctionne indépendamment du lecteur. Shopify reste réglable dans **Shopify / MERCH**.
 
 Sveltia gère les entrées structurées. Les composants Angular et le SCSS définissent la mise en page, et le build prérend les pages publiques.
 

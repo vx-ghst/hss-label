@@ -1,9 +1,13 @@
 import { Routes } from '@angular/router';
 import type { LegalPageId } from './core/legal-content';
-import { beatsReady } from './core/publication';
+import { beatStarsShop, siteSettings } from './core/site-settings';
 
 export type InfoPageKey = LegalPageId | 'notFound';
-export type PageKey = InfoPageKey | 'home' | 'artist' | 'release' | 'asbl' | 'beats';
+export type PageKey = InfoPageKey | 'home' | 'artist' | 'release' | 'asbl';
+
+const beatsSection = siteSettings.sections.beats;
+const beatsRedirect =
+  beatsSection.enabled && (!beatsSection.hideWhenEmpty || beatStarsShop.player) ? '/#beats' : '/';
 
 function pageData(page: PageKey) {
   return { page };
@@ -30,15 +34,7 @@ export const routes: Routes = [
     data: pageData('asbl'),
     loadComponent: () => import('./pages/asbl').then((module) => module.AsblPage),
   },
-  ...(beatsReady
-    ? [
-        {
-          path: 'beats',
-          data: pageData('beats'),
-          loadComponent: () => import('./pages/beats').then((module) => module.BeatsPage),
-        },
-      ]
-    : []),
+  { path: 'beats', pathMatch: 'full', redirectTo: beatsRedirect },
   {
     path: 'mentions-legales',
     data: pageData('legalNotice'),

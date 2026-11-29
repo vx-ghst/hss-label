@@ -39,17 +39,17 @@ export const cmsSiteSettings: SiteSettings | undefined = {
       "navigationLabel": "Artistes"
     },
     "shows": {
-      "enabled": false,
+      "enabled": true,
       "hideWhenEmpty": true,
       "showInMenu": true,
-      "menuLabel": "Concerts",
-      "navigationLabel": "Concerts"
+      "menuLabel": "Evènements",
+      "navigationLabel": "Evènements"
     },
     "beats": {
-      "enabled": false,
+      "enabled": true,
       "hideWhenEmpty": true,
       "showInMenu": true,
-      "menuLabel": "BeatStars",
+      "menuLabel": "Beatstore",
       "navigationLabel": "Instrumentales"
     }
   },
@@ -57,10 +57,6 @@ export const cmsSiteSettings: SiteSettings | undefined = {
     "asbl": {
       "enabled": true,
       "label": "ASBL"
-    },
-    "beats": {
-      "enabled": false,
-      "label": "Beats"
     }
   },
   "merch": {
@@ -69,8 +65,8 @@ export const cmsSiteSettings: SiteSettings | undefined = {
     "shopifyUrl": ""
   },
   "beatStars": {
-    "url": "",
-    "playerId": ""
+    "url": "https://highschoolsurgery.beatstars.com",
+    "storeId": "153360"
   },
   "translations": {
     "fr": {
@@ -93,20 +89,17 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Artistes"
         },
         "shows": {
-          "menuLabel": "Concerts",
-          "navigationLabel": "Concerts"
+          "menuLabel": "Evènements",
+          "navigationLabel": "Evènements"
         },
         "beats": {
-          "menuLabel": "BeatStars",
+          "menuLabel": "Beatstore",
           "navigationLabel": "Instrumentales"
         }
       },
       "secondaryMenu": {
         "asbl": {
           "label": "ASBL"
-        },
-        "beats": {
-          "label": "Beats"
         }
       },
       "merch": {
@@ -137,16 +130,13 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Upcoming shows"
         },
         "beats": {
-          "menuLabel": "BeatStars",
-          "navigationLabel": "BeatStars instrumentals"
+          "menuLabel": "Beatstore",
+          "navigationLabel": "Instrumentals"
         }
       },
       "secondaryMenu": {
         "asbl": {
           "label": "Nonprofit"
-        },
-        "beats": {
-          "label": "Beats"
         }
       },
       "merch": {

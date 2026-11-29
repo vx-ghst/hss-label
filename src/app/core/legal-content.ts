@@ -116,13 +116,13 @@ Meta reçoit aussi les données techniques de la connexion, notamment l’adress
         },
         {
           heading: 'Lecteurs intégrés, liens et pré-saves',
-          body: `La catégorie Médias externes permet le chargement des lecteurs Spotify, Apple Music et YouTube, ainsi que du pré-save intégré Too.fm lorsqu’une sortie propose cette option. Vous pouvez autoriser chaque fournisseur dans les préférences de confidentialité ou directement depuis son emplacement. Votre choix est mémorisé sur HSS. Une fois autorisés, les lecteurs visibles se chargent automatiquement, et la lecture démarre sur votre action. YouTube utilise le mode de confidentialité avancé sur \`youtube-nocookie.com\`. Les choix Statistiques et Marketing règlent séparément les outils de mesure de HSS.
+          body: `La catégorie Médias externes permet le chargement des lecteurs Spotify, Apple Music et YouTube, du pré-save intégré Too.fm lorsqu’une sortie le propose et du catalogue BeatStars. Vous pouvez autoriser chaque fournisseur dans les préférences de confidentialité ou directement depuis son emplacement. Votre choix est mémorisé sur HSS. Les lecteurs Spotify, Apple Music et YouTube autorisés se chargent lorsqu’ils sont visibles. Le lecteur BeatStars se charge quand vous l’ouvrez dans le Beatstore. BeatStars gère l’écoute et l’achat des licences. YouTube utilise le mode de confidentialité avancé sur \`youtube-nocookie.com\`. Les choix Statistiques et Marketing règlent séparément les outils de mesure de HSS.
 
 Quand le lecteur se charge ou que vous l’utilisez, le fournisseur peut recevoir votre adresse IP, des informations techniques sur votre connexion et votre navigateur, ainsi que des données d’utilisation du lecteur. Il peut utiliser des cookies ou d’autres formes de stockage pour fournir le service, mesurer son utilisation et, selon le fournisseur, diffuser des publicités. L’accord donné sur HSS porte sur le chargement du média intégré. Consultez la politique du fournisseur pour ses autres traitements. Retirer l’accord dans les préférences retire les cadres concernés et empêche leur rechargement. Les données déjà reçues et les traceurs déjà déposés chez le fournisseur relèvent de sa politique et des réglages de votre navigateur.
 
 Les liens directs permettent d’écouter ou de regarder sur la plateforme sans activer le lecteur intégré sur HSS. Les liens externes vers Too.fm, les plateformes musicales et les réseaux sociaux ouvrent le service choisi, qui applique sa propre politique. Un clic mesuré par HSS signale une intention d’accéder au service. L’écoute, l’achat et la confirmation d’un pré-save relèvent du service externe.
 
-[Spotify](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/data/fr/apple-music/) · [Too.fm et Too Lost](https://toolost.com/privacy-policy) · [YouTube et Google](https://policies.google.com/privacy?hl=fr).`,
+[Spotify](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/data/fr/apple-music/) · [Too.fm et Too Lost](https://toolost.com/privacy-policy) · [YouTube et Google](https://policies.google.com/privacy?hl=fr) · [BeatStars](https://www.beatstars.com/privacy-policy).`,
         },
         {
           heading: 'Communications avec l’ASBL',
@@ -179,13 +179,13 @@ Meta also receives technical connection data, including your IP address. Dependi
         },
         {
           heading: 'Embedded players, links and pre-saves',
-          body: `The External media category allows Spotify, Apple Music and YouTube players to load, as well as the Too.fm pre-save embed when a release offers it. You can allow each provider in Privacy preferences or directly from the player’s placeholder. HSS remembers your choice. Once authorized, players load automatically when visible. Playback starts when you use the player’s controls. YouTube uses privacy-enhanced mode on \`youtube-nocookie.com\`. The Statistics and Marketing choices control HSS measurement tools separately.
+          body: `The External media category covers Spotify, Apple Music and YouTube players, the Too.fm pre-save embed when a release offers it, and the BeatStars catalogue. You can allow each provider in Privacy preferences or directly from the player’s placeholder. HSS remembers your choice. Allowed Spotify, Apple Music and YouTube players load when visible. The BeatStars player loads when you open it in the Beatstore. BeatStars handles playback and licence purchases. YouTube uses privacy-enhanced mode on \`youtube-nocookie.com\`. The Statistics and Marketing choices control HSS measurement tools separately.
 
 When the player loads or you use it, the provider may receive your IP address, technical connection and browser information, and details of how you use the player. The provider may use cookies or other types of storage to deliver the service, measure usage and, depending on the provider, show ads. Your choice on HSS applies to loading the embed. See the provider’s policy for its other processing. Withdrawing permission in Privacy preferences removes the relevant frames and stops them from loading again. Data already received and trackers already stored by the provider are subject to its policy and your browser settings.
 
 Direct links let you listen or watch on the platform without enabling the HSS embed. External links to Too.fm, music platforms and social networks open the service you choose, under its own privacy policy. A click measured by HSS signals an intention to access the service. Listening, purchasing and confirming a pre-save take place with the external service.
 
-[Spotify (French)](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/data/en/apple-music/) · [Too.fm and Too Lost](https://toolost.com/privacy-policy) · [YouTube and Google](https://policies.google.com/privacy?hl=en).`,
+[Spotify (French)](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/data/en/apple-music/) · [Too.fm and Too Lost](https://toolost.com/privacy-policy) · [YouTube and Google](https://policies.google.com/privacy?hl=en) · [BeatStars](https://www.beatstars.com/privacy-policy).`,
         },
         {
           heading: 'Communications with the association',

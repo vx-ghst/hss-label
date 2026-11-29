@@ -16,14 +16,16 @@ import { formatDateOnly, localizeArtist, localizeVideo } from '../core/localized
 import { featuredReleases } from '../core/releases';
 import { SectionVisibilityService } from '../core/section-visibility';
 import { ShowsService } from '../core/shows';
+import { siteSettings } from '../core/site-settings';
 import { featuredVideos } from '../core/videos';
+import { BeatStarsPlayer } from '../shared/beatstars-player';
 import { CarouselDirective } from '../shared/carousel.directive';
 import { ReleaseGallery } from '../shared/release-gallery';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
   selector: 'hss-home',
-  imports: [CarouselDirective, ReleaseGallery, RouterLink, YoutubePlayer],
+  imports: [BeatStarsPlayer, CarouselDirective, ReleaseGallery, RouterLink, YoutubePlayer],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -39,6 +41,7 @@ export class Home {
     featuredArtists.map((artist) => localizeArtist(artist, this.languages.language())),
   );
   protected readonly site = site;
+  protected readonly beatStars = siteSettings.beatStars;
   protected readonly city = computed(() => this.sectionVisibility.settings().site.city);
   protected readonly artistName = artistName;
   protected readonly artistById = findPublishedArtistById;

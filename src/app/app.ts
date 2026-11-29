@@ -24,7 +24,6 @@ import { findPublishedArtistBySlug } from './core/artists';
 import { site } from './core/content';
 import { LanguageService } from './core/language.service';
 import { MusicAnalytics } from './core/music-analytics.service';
-import { beatsReady } from './core/publication';
 import { findPublishedReleaseBySlug } from './core/releases';
 import { resolveMerchMenuItem, SectionVisibilityService } from './core/section-visibility';
 import { OPEN_PRIVACY_PREFERENCES, PrivacyPreferences } from './shared/privacy-preferences';
@@ -67,10 +66,9 @@ export class App {
       .filter(({ id }) => id === 'releases' || id === 'artists' || id === 'videos'),
   );
   protected readonly footerCity = computed(() => this.sectionVisibility.settings().site.city);
-  protected readonly secondaryMenu = computed(() => {
-    const menu = this.sectionVisibility.settings().secondaryMenu;
-    return { ...menu, beats: { ...menu.beats, enabled: beatsReady && menu.beats.enabled } };
-  });
+  protected readonly asblMenu = computed(
+    () => this.sectionVisibility.settings().secondaryMenu.asbl,
+  );
   protected readonly merch = computed(() =>
     resolveMerchMenuItem(this.sectionVisibility.settings().merch),
   );

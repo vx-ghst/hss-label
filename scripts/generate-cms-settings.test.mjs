@@ -33,6 +33,7 @@ test('charge la structure single_file et conserve les traductions FR/EN', async 
   assert.equal(result.settings.secondaryMenu.asbl.label, 'Association');
   assert.equal(result.settings.merch.shopifyUrl, 'https://shop.hss-label.be');
   assert.equal(result.settings.beatStars.url, 'https://hss-label.beatstars.com');
+  assert.equal(result.settings.beatStars.storeId, '153360');
 });
 
 test('accepte les champs facultatifs absents', async () => {
@@ -48,7 +49,45 @@ test('accepte les champs facultatifs absents', async () => {
   assert.equal(result.settings.site.logo, '');
   assert.deepEqual(result.settings.site.socialLinks, []);
   assert.equal(result.settings.merch.shopifyUrl, '');
-  assert.deepEqual(result.settings.beatStars, { url: '', playerId: '' });
+  assert.deepEqual(result.settings.beatStars, { url: '', storeId: '' });
+});
+
+test('reconnaît l’ancien champ playerId et normalise la Pro Page en FR/EN', async () => {
+  const value = settingsFile();
+  value.fr.beatStars.url = 'https://HSS-LABEL.beatstars.com/';
+  value.fr.beatStars.playerId = value.fr.beatStars.storeId;
+  delete value.fr.beatStars.storeId;
+  const result = await loadCmsSettings(await writeSettings(value));
+  assert.deepEqual(result.settings.beatStars, {
+    url: 'https://hss-label.beatstars.com',
+    storeId: '153360',
+  });
+});
+
+test('refuse les identifiants non numériques et les URL BeatStars hors Pro Page', async () => {
+  const value = settingsFile();
+  for (const storeId of ['-153360', '0', '1.5', '153360&trackId=9', '1e6', 153360]) {
+    value.fr.beatStars.storeId = storeId;
+    await assert.rejects(loadCmsSettings(await writeSettings(value)), /fr\.beatStars\.storeId/);
+  }
+  value.fr.beatStars.storeId = '153360';
+  for (const url of [
+    'http://hss-label.beatstars.com',
+    'https://hss-label.beatstars.com.evil.example',
+    'https://player.beatstars.com/?storeId=153360',
+    'https://www.beatstars.com/embed/track?id=25826286',
+    'https://hss-label.beatstars.com@evil.example',
+    'https://hss-label.beatstars.com:444/',
+  ]) {
+    value.fr.beatStars.url = url;
+    await assert.rejects(loadCmsSettings(await writeSettings(value)), /fr\.beatStars\.url/);
+  }
+});
+
+test('refuse deux identifiants différents dans les réglages FR/EN', async () => {
+  const value = settingsFile();
+  value.en.beatStars.storeId = '999999';
+  await assert.rejects(loadCmsSettings(await writeSettings(value)), /champ dupliqué "beatStars"/);
 });
 
 test('signale les champs requis manquants et les types invalides', async () => {
@@ -136,7 +175,6 @@ function locale({ name, shortName, city, logo, socialLinks, releaseLabel, asblLa
     },
     secondaryMenu: {
       asbl: { enabled: true, label: asblLabel },
-      beats: { enabled: true, label: 'Beats' },
     },
     merch: {
       enabled: true,
@@ -146,7 +184,7 @@ function locale({ name, shortName, city, logo, socialLinks, releaseLabel, asblLa
     },
     beatStars: {
       url: 'https://hss-label.beatstars.com',
-      playerId: 'hss-player-1',
+      storeId: '153360',
     },
   };
 }

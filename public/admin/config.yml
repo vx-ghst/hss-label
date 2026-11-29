@@ -595,7 +595,7 @@ collections:
                       i18n: true,
                     }
               - name: beats
-                label: BeatStars
+                label: Beatstore
                 widget: object
                 i18n: true
                 fields:
@@ -624,14 +624,14 @@ collections:
                       name: menuLabel,
                       label: Libellé du menu,
                       widget: string,
-                      default: BeatStars,
+                      default: Beatstore,
                       i18n: true,
                     }
                   - {
                       name: navigationLabel,
                       label: Libellé accessible,
                       widget: string,
-                      default: Instrumentales BeatStars,
+                      default: Instrumentales,
                       i18n: true,
                     }
           - name: secondaryMenu
@@ -652,19 +652,6 @@ collections:
                       i18n: duplicate,
                     }
                   - { name: label, label: Libellé, widget: string, default: ASBL, i18n: true }
-              - name: beats
-                label: Beats
-                widget: object
-                i18n: true
-                fields:
-                  - {
-                      name: enabled,
-                      label: Afficher,
-                      widget: boolean,
-                      default: false,
-                      i18n: duplicate,
-                    }
-                  - { name: label, label: Libellé, widget: string, default: Beats, i18n: true }
           - name: merch
             label: Shopify / MERCH
             widget: object
@@ -691,8 +678,16 @@ collections:
             widget: object
             i18n: duplicate
             fields:
-              - { name: url, label: URL BeatStars HTTPS, widget: string, required: false }
-              - { name: playerId, label: Identifiant du lecteur, widget: string, required: false }
+              - name: url
+                label: URL de la Pro Page BeatStars
+                widget: string
+                required: false
+                hint: Adresse HTTPS de la forme https://compte.beatstars.com
+              - name: storeId
+                label: Identifiant de boutique (storeId)
+                widget: string
+                required: false
+                pattern: ['^([1-9][0-9]*)?$', 'Saisissez uniquement un identifiant numérique positif.']
 
   - name: music-embeds
     label: Lecteurs Apple Music

@@ -159,15 +159,16 @@
   background: var(--surface);
 }
 .beats-panel h2 {
-  margin-bottom: 0;
-  font-size: clamp(4.25rem, 13vw, 11rem);
+  margin-bottom: 0.75rem;
+  font-size: clamp(3rem, 10vw, 8rem);
 }
-.beats-panel p + h2 + p {
-  margin-block: 1rem 1.4rem;
+.beats-panel h2,
+.beatstore-intro {
+  width: min(100%, 1024px);
+  margin-inline: auto;
 }
-.beats-panel .text-link {
-  display: inline-block;
-  margin: 0.75rem 0.5rem;
+.beatstore-intro {
+  margin-bottom: 1.25rem;
 }
 @media (min-width: 700px) {
   .artist-slide {

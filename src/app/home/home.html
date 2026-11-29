@@ -249,15 +249,9 @@
     aria-labelledby="beats-title"
   >
     <div class="section-inner">
-      <p class="eyebrow">HighSchool Surgery · {{ text.instrumentals }}</p>
       <h2 id="beats-title">{{ text.beats }}<span class="period">.</span></h2>
-      <p>{{ text.beatsDescription }}</p>
-      <a class="button" routerLink="/beats"
-        >{{ text.exploreBeats }} <span aria-hidden="true">↗︎</span></a
-      >
-      <a class="text-link" [href]="site.beatStarsUrl" target="_blank" rel="noopener noreferrer"
-        >BeatStars</a
-      >
+      <p class="beatstore-intro">{{ text.beatsDescription }}</p>
+      <hss-beatstars-player [settings]="beatStars" />
     </div>
   </section>
 }

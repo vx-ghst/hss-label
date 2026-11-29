@@ -1,3 +1,4 @@
+import { beatStarsPlayerUrl, parseBeatStarsProPage } from './beatstars-links.mjs';
 import { cmsSiteSettings } from './generated/cms-site-settings.generated';
 import { localizeText } from './localized-content';
 
@@ -27,7 +28,7 @@ export interface MerchSettings extends MenuLinkSettings {
 
 export interface BeatStarsSettings {
   readonly url: string;
-  readonly playerId: string;
+  readonly storeId: string;
 }
 
 export interface SocialLinkSettings {
@@ -50,7 +51,6 @@ export interface SiteSettingsTranslation {
   >;
   readonly secondaryMenu: {
     readonly asbl: Pick<MenuLinkSettings, 'label'>;
-    readonly beats: Pick<MenuLinkSettings, 'label'>;
   };
   readonly merch: Pick<MerchSettings, 'label'>;
 }
@@ -60,7 +60,6 @@ export interface SiteSettings {
   readonly sections: SectionSettingsMap;
   readonly secondaryMenu: {
     readonly asbl: MenuLinkSettings;
-    readonly beats: MenuLinkSettings;
   };
   readonly merch: MerchSettings;
   readonly beatStars: BeatStarsSettings;
@@ -115,13 +114,12 @@ export const defaultSiteSettings: SiteSettings = {
       enabled: true,
       hideWhenEmpty: true,
       showInMenu: true,
-      menuLabel: 'BeatStars',
-      navigationLabel: 'Instrumentales BeatStars',
+      menuLabel: 'Beatstore',
+      navigationLabel: 'Instrumentales',
     },
   },
   secondaryMenu: {
     asbl: { enabled: true, label: 'ASBL' },
-    beats: { enabled: false, label: 'Beats' },
   },
   merch: {
     enabled: false,
@@ -130,12 +128,19 @@ export const defaultSiteSettings: SiteSettings = {
   },
   beatStars: {
     url: '',
-    playerId: '',
+    storeId: '',
   },
   translations: {},
 };
 
 export const siteSettings: SiteSettings = cmsSiteSettings ?? defaultSiteSettings;
+
+export function resolveBeatStarsShop({ url, storeId }: BeatStarsSettings) {
+  const proPage = parseBeatStarsProPage(url);
+  return { proPage, player: proPage ? beatStarsPlayerUrl(storeId) : undefined };
+}
+
+export const beatStarsShop = resolveBeatStarsShop(siteSettings.beatStars);
 
 export function localizeSiteSettings(settings: SiteSettings, locale: SiteLocale): SiteSettings {
   const translation = settings.translations[locale];
@@ -166,10 +171,6 @@ export function localizeSiteSettings(settings: SiteSettings, locale: SiteLocale)
       asbl: {
         ...settings.secondaryMenu.asbl,
         label: label(settings.secondaryMenu.asbl.label, translation?.secondaryMenu?.asbl?.label),
-      },
-      beats: {
-        ...settings.secondaryMenu.beats,
-        label: label(settings.secondaryMenu.beats.label, translation?.secondaryMenu?.beats?.label),
       },
     },
     merch: { ...settings.merch, label: label(settings.merch.label, translation?.merch?.label) },
