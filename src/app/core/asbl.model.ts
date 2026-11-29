@@ -11,6 +11,12 @@ export interface AsblExternalLink {
   readonly url: string;
 }
 
+export interface AsblTeamMember {
+  readonly artistId: string;
+  readonly role: string;
+  readonly description: string;
+}
+
 export interface AsblTranslation {
   readonly title: string;
   readonly eyebrow: string;
@@ -18,6 +24,7 @@ export interface AsblTranslation {
   readonly presentation: string;
   readonly missions: string;
   readonly activities: readonly AsblActivity[];
+  readonly team?: readonly AsblTeamMember[];
   readonly externalLinks: readonly AsblExternalLink[];
 }
 

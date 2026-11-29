@@ -33,6 +33,43 @@
   min-width: 0;
 }
 
+.asbl-team h2 {
+  margin-bottom: 1.25rem;
+}
+
+.asbl-team-member {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  background: #151515;
+}
+
+.asbl-team-member + .asbl-team-member {
+  margin-top: 1rem;
+}
+
+.asbl-team-member img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.asbl-team-copy h3 {
+  margin: 0;
+  font: 800 clamp(1.5rem, 3.6vw, 2.5rem) / 1.05 var(--display);
+  overflow-wrap: anywhere;
+}
+
+.asbl-team-role {
+  margin: 0.6rem 0 1rem;
+  font-weight: 700;
+}
+
 .asbl-contact-links {
   display: flex;
   flex-wrap: wrap;
@@ -47,5 +84,15 @@
 @media (max-width: 760px) {
   .asbl-activity.has-image {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .asbl-team-member {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .asbl-team-member img {
+    max-width: 16rem;
   }
 }

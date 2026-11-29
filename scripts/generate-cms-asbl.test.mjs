@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
-import { loadCmsAsbl } from './generate-cms-asbl.mjs';
+import { generateCmsAsbl, loadCmsAsbl } from './generate-cms-asbl.mjs';
 
 const temporaryDirectories = [];
 
@@ -30,6 +30,77 @@ test('charge single_file, les traductions et plusieurs activités', async () => 
   assert.equal(result.content.translations.en.title, 'The nonprofit');
   assert.equal(result.content.translations.en.activities[1].title, 'Coaching');
   assert.equal(result.content.externalLinks[0].url, 'https://example.com');
+  assert.deepEqual(result.content.team, []);
+  assert.deepEqual(result.content.translations.fr.team, []);
+  assert.deepEqual(result.content.translations.en.team, []);
+});
+
+test('génère l’équipe dans l’ordre éditorial avec ses rôles et descriptions FR/EN', async () => {
+  const value = asblFile();
+  const ids = ['artiste-b', 'artiste-a'];
+  value.fr.team = ids.map((artistId) => teamMember(artistId));
+  value.en.team = ids.map((artistId) => ({
+    artistId,
+    role: 'Rap coach',
+    description: `**English profile** for ${artistId}.`,
+  }));
+  const contentFile = await writeAsbl(value);
+  const outputFile = join(await createTemporaryDirectory(), 'cms-asbl.generated.ts');
+  const { content } = await generateCmsAsbl({ contentFile, outputFile });
+
+  assert.deepEqual(content.team, value.fr.team);
+  assert.deepEqual(content.translations.fr.team, value.fr.team);
+  assert.deepEqual(content.translations.en.team, value.en.team);
+  const generated = await readFile(outputFile, 'utf8');
+  assert.ok(generated.includes(JSON.stringify(content, null, 2)));
+});
+
+test('accepte une équipe lorsque seule la locale FR est activée', async () => {
+  const value = asblFile();
+  delete value.en;
+  value.fr.team = [teamMember('artiste-a')];
+
+  const { content } = await loadCmsAsbl(await writeAsbl(value));
+  assert.deepEqual(content.team, value.fr.team);
+  assert.equal(content.translations.en, undefined);
+});
+
+test('valide la liste, les champs requis et les identifiants uniques des membres', async () => {
+  const invalidTeams = [
+    [null, /fr\.team doit être une liste/],
+    [[false], /fr\.team\[0\] doit être un objet/],
+    [[teamMember(' ')], /fr\.team\[0\]\.artistId est requis/],
+    [[{ ...teamMember('artiste-a'), role: 1 }], /fr\.team\[0\]\.role est requis/],
+    [[{ ...teamMember('artiste-a'), description: '' }], /fr\.team\[0\]\.description est requis/],
+    [[teamMember('artiste-a'), teamMember('artiste-a')], /fr\.team\[1\]\.artistId est en double/],
+  ];
+
+  for (const [team, error] of invalidTeams) {
+    const value = asblFile();
+    value.fr.team = team;
+    const file = await writeAsbl(value);
+    await assert.rejects(() => loadCmsAsbl(file), error);
+  }
+});
+
+test('refuse des identifiants ou un ordre différents entre FR et EN', async () => {
+  const value = asblFile();
+  value.fr.team = ['artiste-a', 'artiste-b'].map(teamMember);
+
+  for (const ids of [[], ['artiste-a', 'artiste-c'], ['artiste-b', 'artiste-a']]) {
+    value.en.team = ids.map(teamMember);
+    const file = await writeAsbl(value);
+    await assert.rejects(() => loadCmsAsbl(file), /les identifiants et l’ordre de team/);
+  }
+});
+
+test('vérifie que l’ancienne activité Équipe ne figure plus dans les contenus FR/EN', async () => {
+  const { content } = await loadCmsAsbl();
+  const oldTitles = ['L’équipe Highschool Surgery', 'The Highschool Surgery team'];
+
+  for (const locale of Object.values(content?.translations ?? {})) {
+    assert.ok(locale.activities.every(({ title }) => !oldTitles.includes(title)));
+  }
 });
 
 test('accepte les champs facultatifs absents et une liste d’activités vide', async () => {
@@ -106,6 +177,10 @@ function asblFile() {
     fr: locale({ title: 'L’ASBL', activityTitle: 'Ateliers' }),
     en: locale({ title: 'The nonprofit', activityTitle: 'Workshops' }),
   };
+}
+
+function teamMember(artistId) {
+  return { artistId, role: 'Coaching rap', description: `**Profil FR** de ${artistId}.` };
 }
 
 function locale({ title, activityTitle }) {

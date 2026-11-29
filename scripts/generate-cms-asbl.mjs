@@ -33,6 +33,15 @@ export async function loadCmsAsbl(contentFile = defaultContentFile) {
         throw buildError(contentFile, `le champ dupliqué "${field}" diffère entre fr et en`);
       }
     }
+    if (
+      english.team.length !== french.team.length ||
+      french.team.some((member, index) => member.artistId !== english.team[index].artistId)
+    ) {
+      throw buildError(
+        contentFile,
+        'les identifiants et l’ordre de team doivent correspondre entre fr et en',
+      );
+    }
   }
 
   return {
@@ -77,6 +86,7 @@ function validateLocale(value, file, locale) {
     presentation: optionalString(entry.presentation, file, `${locale}.presentation`),
     missions: optionalString(entry.missions, file, `${locale}.missions`),
     activities: validateActivities(entry.activities, file, locale),
+    team: validateTeam(entry.team, file, locale),
     email: validateEmail(entry.email, file, locale),
     phone: validatePhone(entry.phone, file, locale),
     externalLinks: validateExternalLinks(entry.externalLinks, file, locale),
@@ -99,6 +109,30 @@ function validateActivities(value, file, locale) {
         `${locale}.activities[${index}].description`,
       ),
       image: optionalString(activity.image, file, `${locale}.activities[${index}].image`),
+    };
+  });
+}
+
+function validateTeam(value, file, locale) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    throw buildError(file, `${locale}.team doit être une liste`);
+  }
+
+  const artistIds = new Set();
+  return value.map((value, index) => {
+    const path = `${locale}.team[${index}]`;
+    const member = expectObject(value, file, path);
+    const artistId = expectString(member.artistId, file, `${path}.artistId`);
+    if (artistIds.has(artistId)) {
+      throw buildError(file, `${path}.artistId est en double (${artistId})`);
+    }
+    artistIds.add(artistId);
+
+    return {
+      artistId,
+      role: expectString(member.role, file, `${path}.role`),
+      description: expectString(member.description, file, `${path}.description`),
     };
   });
 }
@@ -147,6 +181,7 @@ function localizedContent(locale) {
     presentation: locale.presentation,
     missions: locale.missions,
     activities: locale.activities,
+    team: locale.team,
     externalLinks: locale.externalLinks,
   };
 }

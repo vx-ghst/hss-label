@@ -300,6 +300,24 @@ collections:
               - { name: title, label: Titre, widget: string }
               - { name: description, label: Description, widget: markdown }
               - { name: image, label: Image, widget: image, required: false }
+          - name: team
+            label: Équipe Highschool Surgery
+            label_singular: Membre
+            widget: list
+            required: false
+            i18n: duplicate
+            summary: '{{role}}'
+            fields:
+              - name: artistId
+                label: Artiste
+                widget: relation
+                collection: artists
+                value_field: id
+                display_fields: [name]
+                search_fields: [name, slug]
+                i18n: duplicate
+              - { name: role, label: Rôle, widget: string, i18n: true }
+              - { name: description, label: Description, widget: markdown, i18n: true }
           - {
               name: email,
               label: Adresse email,

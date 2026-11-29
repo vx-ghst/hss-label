@@ -17,10 +17,23 @@
       {
         "title": "Services et accompagnement",
         "description": "- Beats sur mesure, tous genres\n- Direction artistique\n- Préparation aux prestations live\n- Accompagnement de projets\n- Enregistrement, mixage et mastering"
+      }
+    ],
+    "team": [
+      {
+        "artistId": "hakim-le-medecin-legiste",
+        "role": "Direction artistique et coaching rap",
+        "description": "Acteur historique du hip-hop engagé en Belgique (ex-Division Ruina, 2Priz2Tetes). Vingt ans d’expérience dans l’encadrement multidisciplinaire, l’écriture rap, la mathématique du texte, la MAO et le beatmaking (Ableton), la réalisation de clips, les prestations live, l’encadrement studio et la direction artistique. Spécialisation Boom Bap."
       },
       {
-        "title": "L’équipe Highschool Surgery",
-        "description": "**[Hakim Le Médecin Légiste](/artistes/hakim-le-medecin-legiste)** — Acteur historique du hip-hop engagé en Belgique (ex-Division Ruina, 2Priz2Tetes). Vingt ans d’expérience dans l’encadrement multidisciplinaire, l’écriture rap, la mathématique du texte, la MAO et le beatmaking (Ableton), la réalisation de clips, les prestations live, l’encadrement studio et la direction artistique. Spécialisation Boom Bap.\n\n**[Dr Reikai, alias R-MiT](/artistes/dr-reikai)** — Compositeur et designer sonore international ; 14 projets sortis en vinyle selon la présentation de l’équipe. Expert MAO (Renoise et Ableton), synthétiseurs, samplers et synthèse sonore VST/hardware. Beatmaking : Boom Bap, Drill, Trap, Phonk, Breakcore, DnB, IDM, Techno, Hardcore, etc.\n\n**[Baryton Makila](/artistes/baryton-makila)** — MC, beatmaker et figure historique de la scène hip-hop liégeoise. MAO et beatmaking (FL Studio), écriture rap, poésie, coaching textuel et suivi studio. Beatmaking : Boom Bap, Trap, Drill, Afro, Electro et RnB."
+        "artistId": "dr-reikai",
+        "role": "Composition et design sonore",
+        "description": "Alias R-MiT. Compositeur et designer sonore international ; 14 projets sortis en vinyle selon la présentation de l’équipe. Expert MAO (Renoise et Ableton), synthétiseurs, samplers et synthèse sonore VST/hardware. Beatmaking : Boom Bap, Drill, Trap, Phonk, Breakcore, DnB, IDM, Techno, Hardcore, etc."
+      },
+      {
+        "artistId": "baryton-makila",
+        "role": "Beatmaking et coaching d’écriture",
+        "description": "MC, beatmaker et figure historique de la scène hip-hop liégeoise. MAO et beatmaking (FL Studio), écriture rap, poésie, coaching textuel et suivi studio. Beatmaking : Boom Bap, Trap, Drill, Afro, Electro et RnB."
       }
     ],
     "email": "highschoolsurgery@gmail.com",
@@ -50,10 +63,23 @@
       {
         "title": "Services and artist support",
         "description": "- Custom beats across genres\n- Artistic direction\n- Live performance preparation\n- Project support\n- Recording, mixing and mastering"
+      }
+    ],
+    "team": [
+      {
+        "artistId": "hakim-le-medecin-legiste",
+        "role": "Artistic direction and rap coaching",
+        "description": "A longstanding figure in socially engaged Belgian hip-hop (formerly Division Ruina, 2Priz2Tetes). Twenty years of experience in multidisciplinary coaching, rap writing, lyric structure, music production and beatmaking (Ableton), video production, live performance, studio coaching and artistic direction. Specialises in Boom Bap."
       },
       {
-        "title": "The Highschool Surgery team",
-        "description": "**[Hakim Le Médecin Légiste](/artistes/hakim-le-medecin-legiste)** — A longstanding figure in socially engaged Belgian hip-hop (formerly Division Ruina, 2Priz2Tetes). Twenty years of experience in multidisciplinary coaching, rap writing, lyric structure, music production and beatmaking (Ableton), video production, live performance, studio coaching and artistic direction. Specialises in Boom Bap.\n\n**[Dr Reikai, aka R-MiT](/artistes/dr-reikai)** — International composer and sound designer; the team presentation credits him with 14 projects released on vinyl. Expertise in music production (Renoise and Ableton), synthesizers, samplers and VST/hardware sound synthesis. Beatmaking genres include Boom Bap, Drill, Trap, Phonk, Breakcore, DnB, IDM, Techno and Hardcore.\n\n**[Baryton Makila](/artistes/baryton-makila)** — MC, beatmaker and longstanding figure on the Liège hip-hop scene. Music production and beatmaking (FL Studio), rap writing, poetry, lyric coaching and studio mentoring. Beatmaking genres include Boom Bap, Trap, Drill, Afro, Electro and RnB."
+        "artistId": "dr-reikai",
+        "role": "Composition and sound design",
+        "description": "Also known as R-MiT. International composer and sound designer; the team presentation credits him with 14 projects released on vinyl. Expertise in music production (Renoise and Ableton), synthesizers, samplers and VST/hardware sound synthesis. Beatmaking genres include Boom Bap, Drill, Trap, Phonk, Breakcore, DnB, IDM, Techno and Hardcore."
+      },
+      {
+        "artistId": "baryton-makila",
+        "role": "Beatmaking and lyric coaching",
+        "description": "MC, beatmaker and longstanding figure on the Liège hip-hop scene. Music production and beatmaking (FL Studio), rap writing, poetry, lyric coaching and studio mentoring. Beatmaking genres include Boom Bap, Trap, Drill, Afro, Electro and RnB."
       }
     ],
     "email": "highschoolsurgery@gmail.com",

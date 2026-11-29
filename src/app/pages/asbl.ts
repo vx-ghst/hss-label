@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { asblContent } from '../core/asbl';
+import { RouterLink } from '@angular/router';
+import { asblContent, resolveAsblTeam } from '../core/asbl';
 import { MarkdownContent } from '../shared/markdown-content';
 
 @Component({
-  imports: [MarkdownContent],
+  imports: [MarkdownContent, RouterLink],
   template: `
     <article class="page asbl-page">
       @if (content.eyebrow) {
@@ -51,6 +52,25 @@ import { MarkdownContent } from '../shared/markdown-content';
           </div>
         </section>
       }
+      @if (team.length) {
+        <section class="page-block asbl-team" aria-labelledby="asbl-team-title">
+          <h2 id="asbl-team-title">L'équipe Highschool Surgery</h2>
+          @for (member of team; track member.artistId) {
+            <article class="asbl-team-member">
+              <img [src]="member.artist.image" alt="" loading="lazy" width="400" height="400" />
+              <div class="asbl-team-copy">
+                <h3>
+                  <a class="text-link" [routerLink]="['/artistes', member.artist.slug]">
+                    {{ member.artist.name }}
+                  </a>
+                </h3>
+                <p class="asbl-team-role">{{ member.role }}</p>
+                <hss-markdown-content [content]="member.description" />
+              </div>
+            </article>
+          }
+        </section>
+      }
       @if (content.email || content.phone || content.externalLinks.length) {
         <section class="page-block asbl-contact" aria-labelledby="asbl-contact-title">
           <h2 id="asbl-contact-title">Contact</h2>
@@ -75,6 +95,7 @@ import { MarkdownContent } from '../shared/markdown-content';
 })
 export class AsblPage {
   protected readonly content = asblContent;
+  protected readonly team = resolveAsblTeam(asblContent.team);
   protected readonly phoneHref = contentPhoneHref(asblContent.phone);
 }
 

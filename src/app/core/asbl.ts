@@ -1,4 +1,6 @@
-import type { AsblContent } from './asbl.model';
+import type { Artist } from './artist.model';
+import { findPublishedArtistById } from './artists';
+import type { AsblContent, AsblTeamMember } from './asbl.model';
 import { cmsAsblContent } from './generated/cms-asbl.generated';
 
 export const fallbackAsblContent: AsblContent = {
@@ -28,6 +30,7 @@ export const fallbackAsblContent: AsblContent = {
       image: '',
     },
   ],
+  team: [],
   email: '',
   phone: '',
   externalLinks: [],
@@ -36,6 +39,16 @@ export const fallbackAsblContent: AsblContent = {
 
 export function resolveAsblContent(content: AsblContent | undefined): AsblContent {
   return content ?? fallbackAsblContent;
+}
+
+export function resolveAsblTeam(
+  members: readonly AsblTeamMember[] = [],
+  source?: readonly Artist[],
+) {
+  return members.flatMap((member) => {
+    const artist = findPublishedArtistById(member.artistId, source);
+    return artist?.status === 'published' ? [{ ...member, artist }] : [];
+  });
 }
 
 export const asblContent = resolveAsblContent(cmsAsblContent);
