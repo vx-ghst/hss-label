@@ -120,14 +120,26 @@ describe('HSS Label', () => {
     expect(menu.getAttribute('aria-expanded')).toBe('false');
     expect(app.querySelector('h1')?.textContent).toBe(localizeAsbl(asblContent, 'en').title.text);
     expect(document.title).toBe('Nonprofit Association · HSS');
-    await navigate('/mentions-legales');
+    app.querySelector<HTMLAnchorElement>('footer a[href="/mentions-legales"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
     expect(app.querySelector('h1')?.textContent).toBe('Legal notice');
     expect(document.title).toBe('Legal notice · HSS');
-    expect(app.querySelector('main p')?.textContent).toContain(
-      'The legal notice is awaiting approval.',
-    );
-    await navigate('/confidentialite');
-    expect(app.querySelector('main h2')?.textContent).toContain('Draft privacy policy');
+    expect(app.querySelector('main h2')?.textContent).toBe('Site publisher');
+    expect(app.querySelector('main')?.textContent).toContain('BE 1034.926.949');
+    expect(app.querySelector('main time')?.getAttribute('datetime')).toBe('2026-11-29');
+    app.querySelector<HTMLAnchorElement>('main a[href="/confidentialite"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(app.querySelector('main h2')?.textContent).toBe('Data controller');
+    expect(app.querySelector('main a[href="mailto:highschoolsurgery@gmail.com"]')).not.toBeNull();
+    const preferences = app.querySelector<HTMLDialogElement>('#privacy-preferences')!;
+    const showModal = vi.fn();
+    Object.defineProperty(preferences, 'showModal', { value: showModal });
+    app.querySelector<HTMLButtonElement>('main button[aria-controls="privacy-preferences"]')!.click();
+    expect(showModal).toHaveBeenCalledOnce();
+    select('fr');
+    expect(app.querySelector('main h2')?.textContent).toBe('Responsable du traitement');
     await navigate('/mentions-legales');
     select('fr');
     expect(router.url).toBe('/mentions-legales');

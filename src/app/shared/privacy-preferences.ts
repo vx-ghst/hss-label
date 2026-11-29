@@ -4,12 +4,15 @@ import {
   DOCUMENT,
   ElementRef,
   inject,
+  InjectionToken,
   signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
 import { PrivacyConsent, type PrivacyChoice } from '../core/privacy-consent.service';
+
+export const OPEN_PRIVACY_PREFERENCES = new InjectionToken<() => void>('Open privacy preferences');
 
 const labels = {
   fr: {

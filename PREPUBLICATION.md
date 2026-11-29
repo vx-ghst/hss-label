@@ -30,28 +30,34 @@ Sveltia enregistre les fichiers dans `public/media/uploads` avec des URL sous `/
 
 ## Pages légales à valider
 
-Les quatre documents peuvent être complétés indépendamment dans `src/app/core/legal-content.ts`. Les rubriques utilisent du Markdown. Les politiques de confidentialité FR et EN sont des projets en cours de validation. Les mentions légales restent à compléter. **La publication reste bloquée jusqu'à validation des textes.**
+Les mentions légales et la politique de confidentialité sont rédigées en français et en anglais dans `src/app/core/legal-content.ts`. Les textes utilisent l’identité de High School Surgery ASBL et les coordonnées communiquées par HSS. Ils sont prêts à être soumis à la personne chargée de la validation juridique. Valider également les pratiques ci-dessous avant la publication et l’activation des mesures facultatives.
 
-### Informations à demander à l'ASBL
+### Informations à confirmer par HSS
 
-- Dénomination légale complète, forme juridique, adresse du siège, numéro BCE, informations de registre et de TVA si applicables, et coordonnées de contact à publier.
-- Identité et qualité de la personne ou de l'entité responsable de la publication, coordonnées à publier, identités du prestataire d'hébergement et du responsable du traitement à confirmer.
-- Pour les données reçues via les contacts, les services d'écoute ou les pré-saves, préciser ce que HSS reçoit effectivement, les finalités, la base applicable, les destinataires, les durées de conservation, les éventuels transferts et garanties, ainsi que le point de contact pour les droits et le recours auprès de l'autorité compétente. Indiquer le DPO si applicable.
-- Confirmer les réglages Cloudflare, journaux et mesure d'audience comprise, ainsi que les conditions de traitement et de publication des contenus via Sveltia, GitHub et le service OAuth. Faire valider les versions FR et EN par la personne habilitée.
+- Vérifier les identifiants légaux communiqués sur un extrait BCE à jour, l’usage du numéro de TVA et le suivi effectif de la boîte de contact pour les demandes RGPD. Confirmer l’éventuelle désignation d’un DPO si la situation de l’ASBL l’exige.
+- Vérifier les réglages Cloudflare Pages sur le domaine public. Relever les journaux disponibles, leur accès et leur durée, les éventuels traceurs de sécurité, Web Analytics et les scripts ajoutés dans le tableau de bord. Confirmer l’accord Cloudflare applicable et ses sous-traitants.
+- Confirmer l’accès à la boîte Gmail et les règles de conservation ou de suppression des demandes. Confirmer la provenance, la base légale, les autorisations et les critères de retrait des données éditoriales publiées, ainsi que les conditions d’accès à Sveltia, GitHub et au relais OAuth.
+- Dans GA4, vérifier la durée utilisateur et événement, la réinitialisation à chaque activité, la mesure améliorée, les signaux Google, les destinations liées et les données visibles dans les rapports. Dans Meta, vérifier la réception des événements, la conservation, les usages du compte et les rôles contractuels, notamment la responsabilité conjointe si l’avenant Meta s’applique.
+- Pour Cloudflare, Google et Meta, confirmer les entités destinataires, les pays, le fondement de chaque transfert et le moyen de communiquer les garanties. Vérifier les données effectivement reçues par HSS via les plateformes musicales et Too.fm, y compris dans leurs tableaux de bord.
 
-[Informations à mentionner sur un site professionnel en Belgique](https://news.economie.fgov.be/203681-informations-obligatoires-sur-le-site-web-de-votre-entreprise/) · [RGPD, article 13](https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=fr)
+[Code des sociétés et des associations, article 2:20](https://www.ejustice.just.fgov.be/eli/loi/2019/03/23/2019A40586/justel) · [Informations à mentionner sur un site professionnel en Belgique](https://news.economie.fgov.be/203681-informations-obligatoires-sur-le-site-web-de-votre-entreprise/) · [RGPD, articles 12 à 22](https://eur-lex.europa.eu/legal-content/FR/TXT/PDF/?uri=CELEX%3A32016R0679)
 
 ### Services observés dans le code
 
 | Service | Comportement à décrire et à vérifier sur le domaine cible |
 | --- | --- |
 | Langue | Le choix FR/EN est conservé localement dans le navigateur sous `hss-language`. |
+| Consentement | `hss-privacy-consent-v1` mémorise les catégories, le périmètre de la configuration et l’échéance. La durée par défaut est de 180 jours. Le dialogue est accessible depuis le pied de page et depuis la politique. |
 | Cloudflare Pages | Héberge les pages statiques. Confirmer les journaux et les scripts ou fonctionnalités de mesure que Cloudflare pourrait ajouter au site. |
 | Sveltia, GitHub, OAuth et unpkg | Réservés à l'administration. Le chargement de Sveltia est déclenché par l'accès à /admin/. |
 | YouTube | Les miniatures des vidéos actuelles sont servies localement. Le lecteur `youtube-nocookie.com` est créé après l'action de lecture. Une miniature distante saisie dans le CMS n'est pas chargée par le composant. |
 | Spotify et Apple Music | Les lecteurs intégrés sont créés à la sélection d'une plateforme. Les liens directs redirigent vers la plateforme. |
 | Too.fm | Lien direct de pré-save ou d'écoute. Si l'option de pré-save intégré est activée, le cadre est créé sur demande. Confirmer les données de campagne que HSS reçoit réellement. |
 | Lecteur HSS | Lit un MP3 hébergé avec le site quand l'utilisateur lance l'extrait. |
+
+### Traceurs des lecteurs intégrés
+
+Au commit `11356be`, les boutons ouvrent les cadres Spotify, Apple Music, YouTube et, si l’option est configurée, Too.fm. Les choix Statistiques et Marketing de HSS n’interviennent pas dans leur chargement. Le clic de lecture actuel ne fournit pas d’information préalable sur les éventuels traceurs facultatifs du fournisseur. Le domaine `youtube-nocookie.com` ne suffit pas à établir l’absence de tout traceur. Mesurer le réseau et le stockage de chaque lecteur sur le domaine cible, puis documenter le fournisseur, les finalités, les données et les durées. Si un lecteur utilise des traceurs non nécessaires, bloquer son chargement jusqu’à un choix explicite et informé pour ce service, avec un lien direct utilisable en cas de refus. [Cookies et autres traceurs, APD](https://www.autoriteprotectiondonnees.be/cookies-et-autres-traceurs) · [Mode de confidentialité YouTube](https://support.google.com/youtube/answer/171780?hl=fr)
 
 ## Activation de GA4 et Meta Pixel
 

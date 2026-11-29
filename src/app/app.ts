@@ -27,11 +27,17 @@ import { MusicAnalytics } from './core/music-analytics.service';
 import { beatsReady } from './core/publication';
 import { findPublishedReleaseBySlug } from './core/releases';
 import { resolveMerchMenuItem, SectionVisibilityService } from './core/section-visibility';
-import { PrivacyPreferences } from './shared/privacy-preferences';
+import { OPEN_PRIVACY_PREFERENCES, PrivacyPreferences } from './shared/privacy-preferences';
 
 @Component({
   selector: 'app-root',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, PrivacyPreferences],
+  providers: [
+    {
+      provide: OPEN_PRIVACY_PREFERENCES,
+      useFactory: () => inject(App).openPrivacyPreferences,
+    },
+  ],
   host: {
     '(document:click)': 'dismissMenuOnOutsideClick($event)',
     '(click)': 'analytics.outboundClick($event)',
@@ -64,6 +70,8 @@ export class App {
     matrixParams: 'ignored',
   };
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
+  private readonly privacyPreferences = viewChild.required(PrivacyPreferences);
+  protected readonly openPrivacyPreferences = () => this.privacyPreferences().openPreferences();
   private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
   private readonly viewport = inject(ViewportScroller);
   private readonly document = inject(DOCUMENT);

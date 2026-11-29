@@ -70,7 +70,7 @@
     </button>
   </div>
 </header>
-<hss-privacy-preferences #privacy />
+<hss-privacy-preferences />
 <main id="main-content" tabindex="-1"><router-outlet /></main>
 <footer>
   <span>{{ site.name }}</span>
@@ -80,7 +80,7 @@
     type="button"
     aria-haspopup="dialog"
     aria-controls="privacy-preferences"
-    (click)="privacy.openPreferences()"
+    (click)="openPrivacyPreferences()"
   >
     {{ copy().privacyPreferences }}
   </button>

@@ -96,7 +96,7 @@ describe('Consentement et mesure HSS', () => {
     expect(app.querySelector('footer button')?.textContent).toContain('Privacy preferences');
     app.querySelectorAll<HTMLButtonElement>('.privacy-banner button')[1].click();
     await navigate('/confidentialite');
-    expect(app.querySelector('main')?.textContent).toContain('Draft privacy policy');
+    expect(app.querySelector('main h2')?.textContent).toBe('Data controller');
     expect(app.querySelector('.privacy-banner')).toBeNull();
     expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({
       statistics: false,
