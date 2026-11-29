@@ -1,22 +1,26 @@
 {
   "fr": {
-    "title": "L'ASBL",
+    "title": "Notre devise",
     "eyebrow": "Highschool Surgery · Liège",
     "introduction": "« Disséquer le son, structurer la plume. »",
+    "image": "",
     "presentation": "**Highschool Surgery ASBL** propose des cours particuliers, ateliers et formations autour de l’écriture rap, de la création musicale, du beatmaking et des pratiques de studio.",
     "missions": "Accompagner les artistes dans l’écriture, la composition, la production et la préparation à la scène, en combinant transmission de savoir-faire et pratique artistique.",
     "activities": [
       {
         "title": "Écriture et expression artistique",
-        "description": "- Écriture rap et mathématique du texte\n- Coaching artistique et scénique"
+        "description": "- Écriture rap et mathématique du texte\n- Coaching artistique et scénique",
+        "image": ""
       },
       {
         "title": "MAO, beatmaking et hardware",
-        "description": "- Composition musicale, tous genres\n- Composition et beatmaking : Boom Bap, Drill, Trap, Phonk, DnB, Hardcore, etc.\n- Sound design et synthèse sonore : VST et hardware"
+        "description": "- Composition musicale, tous genres\n- Composition et beatmaking : Boom Bap, Drill, Trap, Phonk, DnB, Hardcore, etc.\n- Sound design et synthèse sonore : VST et hardware",
+        "image": ""
       },
       {
         "title": "Services et accompagnement",
-        "description": "- Beats sur mesure, tous genres\n- Direction artistique\n- Préparation aux prestations live\n- Accompagnement de projets\n- Enregistrement, mixage et mastering"
+        "description": "- Beats sur mesure, tous genres\n- Direction artistique\n- Préparation aux prestations live\n- Accompagnement de projets\n- Enregistrement, mixage et mastering",
+        "image": ""
       }
     ],
     "team": [
@@ -49,6 +53,7 @@
     "title": "The Nonprofit Association",
     "eyebrow": "Highschool Surgery · Liège",
     "introduction": "“Dissecting sound, structuring words.”",
+    "image": "",
     "presentation": "**Highschool Surgery ASBL** offers private lessons, workshops and training in rap writing, music creation, beatmaking and studio production.",
     "missions": "Supporting artists with writing, composition, music production and stage preparation by combining skills development with hands-on artistic practice.",
     "activities": [
