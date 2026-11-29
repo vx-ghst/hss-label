@@ -42,7 +42,7 @@ Ouvrir [http://localhost:8080](http://localhost:8080) puis essayer directement [
 | `src/app/app.routes.server.ts` | Slugs artistes transmis à Angular au build pour générer les fichiers HTML.         |
 | `src/styles.scss`              | Palette, typographie, focus et styles partagés.                                    |
 
-Angular pré-rend le HTML avec `outputMode: "static"`. Dans le navigateur, l’hydratation active les interactions et les appels liés au DOM démarrent après le rendu. Le carrousel s’appuie sur le défilement natif pour le swipe et sur des boutons et les flèches clavier pour changer d’artiste. Sur mobile, la page défile librement à la verticale. Les dates de concert sont comparées à la date du rendu et les concerts passés sont masqués. Une reconstruction actualise aussi les fichiers HTML statiques.
+Angular pré-rend le HTML avec `outputMode: "static"`. Dans le navigateur, l’hydratation active les interactions et les appels liés au DOM démarrent après le rendu. Le carrousel s’appuie sur le défilement natif pour le swipe et sur des boutons et les flèches clavier pour changer d’artiste. Sur mobile, la page défile librement à la verticale. Les événements publiés apparaissent jusqu’à leur heure de début. Le navigateur actualise la liste après l’hydratation puis à chaque début d’événement. Une reconstruction actualise aussi les fichiers HTML statiques.
 
 ## Vérifier le prototype
 
@@ -53,7 +53,7 @@ Angular pré-rend le HTML avec `outputMode: "static"`. Dans le navigateur, l’h
 
 ## Périmètre
 
-Les sorties musicales proviennent de la collection Sveltia **Sorties**.
+Les sorties musicales et les événements proviennent des collections Sveltia **Sorties** et **Événements**.
 
 Dans Sveltia, **Réglages → Site → BeatStars** contient l’URL de la Pro Page et l’identifiant numérique `storeId` du Blaze Player. Les options de la section **Beatstore** règlent sa visibilité et son entrée de menu. Le lecteur affiche le catalogue configuré chez BeatStars après ouverture par le visiteur. Le lien vers la Pro Page fonctionne indépendamment du lecteur. Shopify reste réglable dans **Shopify / MERCH**.
 

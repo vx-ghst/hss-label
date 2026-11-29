@@ -223,18 +223,8 @@
   <section class="panel" id="shows" data-section tabindex="-1" aria-labelledby="shows-title">
     <div class="section-inner">
       <h2 id="shows-title">{{ text.upcomingShows }}</h2>
-      @for (show of shows(); track show.title) {
-        <article class="show">
-          <time [attr.datetime]="show.startsAt"
-            >{{ formatDateOnly(show.startsAt.slice(0, 10)) }} ·
-            {{ show.startsAt.slice(11, 16) }} ({{ text.showTimeZone }})</time
-          >
-          <div>
-            <h3>{{ show.title }}</h3>
-            <p>{{ show.venue }}, {{ show.city }} · {{ artistName(show.artistSlug) }}</p>
-          </div>
-          <p>{{ text.showStatus[show.status] }}</p>
-        </article>
+      @for (show of shows(); track show.id) {
+        <hss-show-card [show]="show" [showArtists]="true" />
       }
     </div>
   </section>

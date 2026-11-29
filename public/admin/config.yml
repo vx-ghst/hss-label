@@ -233,8 +233,8 @@ collections:
         }
 
   - name: shows
-    label: Concerts
-    label_singular: Concert
+    label: Événements
+    label_singular: Événement
     description: Événements datés avec fuseau horaire explicite.
     folder: content/shows
     format: json
@@ -259,17 +259,17 @@ collections:
       - name: startsAt
         label: Début
         widget: datetime
-        input_timezone: Europe/Paris
+        input_timezone: Europe/Brussels
         output_utc: false
         i18n: duplicate
       - name: endsAt
         label: Fin
         widget: datetime
-        input_timezone: Europe/Paris
+        input_timezone: Europe/Brussels
         output_utc: false
         required: false
         i18n: duplicate
-      - { name: venue, label: Salle, widget: string, i18n: duplicate }
+      - { name: venue, label: Lieu, widget: string, required: false, i18n: duplicate }
       - { name: city, label: Ville, widget: string, i18n: duplicate }
       - { name: country, label: Pays, widget: string, default: Belgique, i18n: duplicate }
       - name: artistIds
@@ -555,7 +555,7 @@ collections:
                       i18n: true,
                     }
               - name: shows
-                label: Upcoming Shows
+                label: Événements à venir
                 widget: object
                 i18n: true
                 fields:
@@ -584,14 +584,14 @@ collections:
                       name: menuLabel,
                       label: Libellé du menu,
                       widget: string,
-                      default: Shows,
+                      default: Événements,
                       i18n: true,
                     }
                   - {
                       name: navigationLabel,
                       label: Libellé accessible,
                       widget: string,
-                      default: Prochains concerts,
+                      default: Événements à venir,
                       i18n: true,
                     }
               - name: beats

@@ -11,12 +11,14 @@ import {
 import { showsReady } from '../core/publication';
 import { releasesForArtist } from '../core/releases';
 import { ShowsService } from '../core/shows';
+import { siteSettings } from '../core/site-settings';
 import { videosForArtist } from '../core/videos';
 import { ArtistLinks } from '../shared/artist-links';
 import { ArtistGallery } from '../shared/artist-gallery';
 import { CarouselDirective } from '../shared/carousel.directive';
 import { MarkdownContent } from '../shared/markdown-content';
 import { ReleaseGallery } from '../shared/release-gallery';
+import { ShowCard } from '../shared/show-card';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
@@ -27,11 +29,13 @@ import { YoutubePlayer } from '../shared/youtube-player';
     MarkdownContent,
     RouterLink,
     ReleaseGallery,
+    ShowCard,
     YoutubePlayer,
   ],
   template: `
     @let text = copy();
     @let videoList = relatedVideos();
+    @let showList = relatedShows();
     @if (artist(); as profile) {
       <article class="page">
         <a class="text-link" routerLink="/" fragment="artists"
@@ -140,19 +144,12 @@ import { YoutubePlayer } from '../shared/youtube-player';
             }
           </section>
         }
-        @if (relatedShows().length) {
-          <section class="page-block">
-            <h2>{{ text.shows }}</h2>
-            <ul>
-              @for (show of relatedShows(); track show.title) {
-                <li>
-                  <time [attr.datetime]="show.startsAt">{{
-                    formatDateOnly(show.startsAt.slice(0, 10))
-                  }}</time>
-                  · {{ show.title }} · {{ show.city }}
-                </li>
-              }
-            </ul>
+        @if (showList.length) {
+          <section class="page-block" aria-labelledby="artist-shows-title">
+            <h2 id="artist-shows-title">{{ text.upcomingShows }}</h2>
+            @for (show of showList; track show.id) {
+              <hss-show-card [show]="show" />
+            }
           </section>
         }
       </article>
@@ -167,7 +164,7 @@ import { YoutubePlayer } from '../shared/youtube-player';
 export class ArtistPage {
   readonly slug = input.required<string>();
   private readonly languages = inject(LanguageService);
-  private readonly shows = showsReady ? inject(ShowsService).upcomingShows : () => [];
+  private readonly shows = inject(ShowsService).upcomingShows;
   private readonly profile = computed(() => findPublishedArtistBySlug(this.slug()));
   protected readonly gallery = computed(() => {
     const profile = this.profile();
@@ -187,9 +184,11 @@ export class ArtistPage {
     const language = this.languages.language();
     return id ? videosForArtist(id).map((video) => localizeVideo(video, language)) : [];
   });
-  protected readonly relatedShows = computed(() =>
-    this.shows().filter((show) => show.artistSlug === this.slug()),
-  );
+  protected readonly relatedShows = computed(() => {
+    const id = this.profile()?.id;
+    if (!id || !showsReady || !siteSettings.sections.shows.enabled) return [];
+    return this.shows().filter((show) => show.artistIds.includes(id));
+  });
 
   protected formatDateOnly(value: string): string {
     return formatDateOnly(value, this.languages.language());

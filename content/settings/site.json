@@ -38,8 +38,8 @@
         "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
-        "menuLabel": "Evènements",
-        "navigationLabel": "Evènements"
+        "menuLabel": "Événements",
+        "navigationLabel": "Événements à venir"
       },
       "beats": {
         "enabled": true,
@@ -105,8 +105,8 @@
         "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
-        "menuLabel": "Shows",
-        "navigationLabel": "Upcoming shows"
+        "menuLabel": "Events",
+        "navigationLabel": "Upcoming events"
       },
       "beats": {
         "enabled": true,

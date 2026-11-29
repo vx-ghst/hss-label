@@ -42,8 +42,8 @@ export const cmsSiteSettings: SiteSettings | undefined = {
       "enabled": true,
       "hideWhenEmpty": true,
       "showInMenu": true,
-      "menuLabel": "Evènements",
-      "navigationLabel": "Evènements"
+      "menuLabel": "Événements",
+      "navigationLabel": "Événements à venir"
     },
     "beats": {
       "enabled": true,
@@ -89,8 +89,8 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Artistes"
         },
         "shows": {
-          "menuLabel": "Evènements",
-          "navigationLabel": "Evènements"
+          "menuLabel": "Événements",
+          "navigationLabel": "Événements à venir"
         },
         "beats": {
           "menuLabel": "Beatstore",
@@ -126,8 +126,8 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Artists"
         },
         "shows": {
-          "menuLabel": "Shows",
-          "navigationLabel": "Upcoming shows"
+          "menuLabel": "Events",
+          "navigationLabel": "Upcoming events"
         },
         "beats": {
           "menuLabel": "Beatstore",

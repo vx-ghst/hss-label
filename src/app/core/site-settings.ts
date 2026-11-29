@@ -107,8 +107,8 @@ export const defaultSiteSettings: SiteSettings = {
       enabled: true,
       hideWhenEmpty: true,
       showInMenu: true,
-      menuLabel: 'Concerts',
-      navigationLabel: 'Prochains concerts',
+      menuLabel: 'Événements',
+      navigationLabel: 'Événements à venir',
     },
     beats: {
       enabled: true,

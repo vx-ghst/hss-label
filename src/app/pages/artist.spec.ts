@@ -14,8 +14,32 @@ beforeEach(() => {
 
 afterEach(() => {
   localStorage.removeItem(CONSENT_STORAGE_KEY);
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+it.each(['hakim-le-medecin-legiste', 'baryton-makila', 'dr-reikai'])(
+  'affiche le passage Radio Prima sur la fiche %s',
+  (slug) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-29T22:00:00+01:00'));
+    const fixture = TestBed.createComponent(ArtistPage);
+    fixture.componentRef.setInput('slug', slug);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const shows = root.querySelector('section[aria-labelledby="artist-shows-title"]');
+    const event = shows?.querySelector('hss-show-card');
+    expect(shows?.querySelector('h2')?.textContent).toBe('Événements à venir');
+    expect(event?.querySelector('h3')?.textContent).toBe('Passage Radio à Radio Prima');
+    expect(event?.querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-12-14T18:00:00+01:00',
+    );
+    expect(event?.querySelector('time')?.textContent).toContain('18:00 (UTC+01:00)');
+    expect(event?.textContent).toContain('Liège, Belgique');
+    expect(event?.textContent).toContain('Annoncé');
+    expect(event?.textContent).not.toContain('N/A');
+    expect(event?.querySelector('a')).toBeNull();
+  },
+);
 
 function applyMediaConsent() {
   TestBed.inject(PrivacyConsent).save({

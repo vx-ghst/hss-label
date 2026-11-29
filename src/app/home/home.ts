@@ -21,11 +21,19 @@ import { featuredVideos } from '../core/videos';
 import { BeatStarsPlayer } from '../shared/beatstars-player';
 import { CarouselDirective } from '../shared/carousel.directive';
 import { ReleaseGallery } from '../shared/release-gallery';
+import { ShowCard } from '../shared/show-card';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
   selector: 'hss-home',
-  imports: [BeatStarsPlayer, CarouselDirective, ReleaseGallery, RouterLink, YoutubePlayer],
+  imports: [
+    BeatStarsPlayer,
+    CarouselDirective,
+    ReleaseGallery,
+    RouterLink,
+    ShowCard,
+    YoutubePlayer,
+  ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

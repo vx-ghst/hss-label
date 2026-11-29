@@ -8,7 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { makeStateKey, TransferState } from '@angular/core';
-import { Show, shows } from './content';
+import { cmsPublishedShows } from './generated/cms-shows.generated';
+import type { Show } from './show.model';
 
 const MAX_TIMEOUT_DELAY = 2_147_483_647;
 
@@ -37,7 +38,7 @@ export class ShowsService {
       this.transferState.set(SHOWS_REFERENCE_TIME, referenceTime);
     }
 
-    this.currentShows.set(getUpcomingShows(shows, referenceTime));
+    this.currentShows.set(getUpcomingShows(cmsPublishedShows, referenceTime));
 
     afterNextRender(() => this.refreshAndSchedule());
     this.destroyRef.onDestroy(() => this.clearRefreshTimer());
@@ -47,7 +48,7 @@ export class ShowsService {
     this.clearRefreshTimer();
 
     const referenceTime = Date.now();
-    const upcomingShows = getUpcomingShows(shows, referenceTime);
+    const upcomingShows = getUpcomingShows(cmsPublishedShows, referenceTime);
     this.currentShows.set(upcomingShows);
 
     const nextStart = upcomingShows[0] ? Date.parse(upcomingShows[0].startsAt) : Number.NaN;

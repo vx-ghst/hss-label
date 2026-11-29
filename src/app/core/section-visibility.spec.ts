@@ -1,11 +1,10 @@
-import { computed, signal } from '@angular/core';
 import {
   SectionAvailability,
   resolveMenuSections,
   resolveMerchMenuItem,
   resolveVisibleSections,
 } from './section-visibility';
-import { sections, shows } from './content';
+import { sections } from './content';
 import {
   defaultSiteSettings,
   localizeSiteSettings,
@@ -78,19 +77,25 @@ describe('visibilité des sections', () => {
     expect(menu.map(({ id, menuLabel }) => [id, menuLabel])).toEqual([['releases', 'Nouveautés']]);
   });
 
-  it('retire Shows de la navigation lorsque le dernier concert futur expire', () => {
-    const upcomingShows = signal<readonly (typeof shows)[number][]>([shows[0]]);
-    const visibleSections = computed(() =>
-      resolveVisibleSections(sections, defaultSiteSettings.sections, {
+  it('applique les réglages de la section Événements au DOM et au menu', () => {
+    const resolve = (overrides: Partial<SectionSettingsMap['shows']>, upcoming: boolean) => {
+      const settings = {
+        ...defaultSiteSettings.sections,
+        shows: { ...defaultSiteSettings.sections.shows, ...overrides },
+      };
+      const visible = resolveVisibleSections(sections, settings, {
         ...unavailable,
-        shows: upcomingShows().length > 0,
-      }),
-    );
-    expect(visibleSections().some(({ id }) => id === 'shows')).toBe(true);
+        shows: upcoming,
+      });
+      const menu = resolveMenuSections(visible, settings);
+      return [visible.some(({ id }) => id === 'shows'), menu.some(({ id }) => id === 'shows')];
+    };
 
-    upcomingShows.set([]);
-
-    expect(visibleSections().some(({ id }) => id === 'shows')).toBe(false);
+    expect(resolve({}, true)).toEqual([true, true]);
+    expect(resolve({}, false)).toEqual([false, false]);
+    expect(resolve({ enabled: false }, true)).toEqual([false, false]);
+    expect(resolve({ hideWhenEmpty: false }, false)).toEqual([true, true]);
+    expect(resolve({ showInMenu: false }, true)).toEqual([true, false]);
   });
 
   it('traduit les libellés sans modifier la visibilité, les ancres ou les URL communes', () => {

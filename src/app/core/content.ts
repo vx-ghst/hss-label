@@ -15,7 +15,7 @@ export const sections = [
   { id: 'releases', label: 'Releases' },
   { id: 'videos', label: 'Videos' },
   { id: 'artists', label: 'Artists' },
-  { id: 'shows', label: 'Shows' },
+  { id: 'shows', label: 'Events' },
   { id: 'beats', label: 'Beatstore' },
 ] as const;
 
@@ -113,24 +113,3 @@ export const fallbackVideos: readonly Video[] = [
     translations: { fr: { description: '' } },
   },
 ];
-
-export const shows = [
-  {
-    title: 'HSS Sessions',
-    startsAt: '2026-12-19T20:00:00+01:00',
-    city: 'Liège',
-    venue: 'Studio Nord',
-    artistSlug: 'atlas-gris',
-    status: 'Annoncé' as const,
-  },
-  {
-    title: 'Nuit des indépendants',
-    startsAt: '2027-01-16T21:00:00+01:00',
-    city: 'Bruxelles',
-    venue: 'Salle Traverse',
-    artistSlug: 'nuit-civile',
-    status: 'Complet' as const,
-  },
-];
-
-export type Show = (typeof shows)[number];
