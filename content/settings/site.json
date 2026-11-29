@@ -42,10 +42,10 @@
         "navigationLabel": "Événements à venir"
       },
       "beats": {
-        "enabled": false,
+        "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
-        "menuLabel": "BeatStars",
+        "menuLabel": "Beatstore",
         "navigationLabel": "Instrumentales"
       }
     },
@@ -66,8 +66,8 @@
       "openInNewTab": true
     },
     "beatStars": {
-      "url": "",
-      "playerId": ""
+      "url": "https://highschoolsurgery.beatstars.com",
+      "playerId": "153360"
     }
   },
   "en": {
@@ -113,7 +113,7 @@
         "navigationLabel": "Upcoming events"
       },
       "beats": {
-        "enabled": false,
+        "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
         "menuLabel": "BeatStars",
@@ -137,8 +137,8 @@
       "openInNewTab": true
     },
     "beatStars": {
-      "url": "",
-      "playerId": ""
+      "url": "https://highschoolsurgery.beatstars.com",
+      "playerId": "153360"
     }
   }
 }
