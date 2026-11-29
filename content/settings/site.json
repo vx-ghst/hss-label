@@ -35,11 +35,11 @@
         "navigationLabel": "Artistes"
       },
       "shows": {
-        "enabled": false,
+        "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
-        "menuLabel": "Concerts",
-        "navigationLabel": "Concerts"
+        "menuLabel": "Evènements",
+        "navigationLabel": "Evènements"
       },
       "beats": {
         "enabled": false,
@@ -106,7 +106,7 @@
         "navigationLabel": "Artists"
       },
       "shows": {
-        "enabled": false,
+        "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
         "menuLabel": "Shows",
