@@ -59,7 +59,10 @@ import { MediaViewport } from './media-viewport.directive';
     .video-actions a {
       display: inline-flex;
       align-items: center;
+      gap: 0.3em;
       min-block-size: 44px;
+      font-size: 0.875rem;
+      text-underline-offset: 0.2em;
     }
     .video-activation {
       background: transparent;
@@ -99,8 +102,8 @@ import { MediaViewport } from './media-viewport.directive';
       <div class="video-controls">
         @if (validatedYoutubeId() && !allowed) {
           <hss-embed-privacy-notice provider="youtube" [noticeId]="noticeId()" />
-        } @else if (validatedYoutubeId()) {
-          <p [attr.role]="failed() ? 'status' : null">{{ text.playerFallback }}</p>
+        } @else if (failed()) {
+          <p role="status">{{ text.playerFallback }}</p>
         }
         <div class="video-actions">
           @if (validatedYoutubeId() && !allowed) {

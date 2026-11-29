@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { mediaProviderKeys } from '../core/external-media';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from '../core/language.service';
 import { CONSENT_STORAGE_KEY, PrivacyConsent } from '../core/privacy-consent.service';
 import { VisibleMediaObserver } from './media-viewport.testing';
@@ -30,6 +31,7 @@ describe('YoutubePlayer', () => {
     const consent = TestBed.inject(PrivacyConsent);
     expect(element.querySelector('iframe')).toBeNull();
     expect(element.querySelector('img')?.getAttribute('src')).toBe('/media/test.webp');
+    expect(element.querySelector('.video-controls > p')).toBeNull();
     expect(
       element.querySelector('a[href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"]'),
     ).not.toBeNull();
@@ -51,10 +53,26 @@ describe('YoutubePlayer', () => {
     expect(iframe.getAttribute('allow')).not.toContain('autoplay');
     expect(consent.choice()?.media).toEqual(['youtube']);
     expect(element.querySelector('.video-activation')).toBeNull();
+    expect(element.querySelector('.video-controls > p')).toBeNull();
     consent.save({ statistics: false, marketing: false });
     fixture.detectChanges();
     expect(element.querySelector('iframe')).toBeNull();
     expect(element.querySelector('img')).not.toBeNull();
+  });
+
+  it('garde uniquement le lien direct sous le lecteur après un accord complet', () => {
+    const { fixture, element } = setup();
+    TestBed.inject(PrivacyConsent).save({
+      statistics: true,
+      marketing: true,
+      media: mediaProviderKeys,
+    });
+    fixture.detectChanges();
+
+    const controls = element.querySelector('.video-controls')!;
+    expect(element.querySelector('iframe')).not.toBeNull();
+    expect(controls.querySelector('p, button, hss-embed-privacy-notice')).toBeNull();
+    expect(controls.querySelector('a')?.textContent?.trim()).toContain('Ouvrir dans YouTube');
   });
 
   it('affiche la miniature locale sans bouton pour un identifiant YouTube invalide', () => {
@@ -72,12 +90,22 @@ describe('YoutubePlayer', () => {
     element.querySelector('button')?.click();
     fixture.detectChanges();
     expect(element.querySelector('iframe')?.src).toContain('youtube-nocookie.com');
+    expect(element.querySelector('.video-controls > p')).toBeNull();
 
     element.querySelector('iframe')?.dispatchEvent(new Event('error'));
     fixture.detectChanges();
     expect(element.querySelector('iframe')).toBeNull();
-    expect(element.querySelector('[role="status"]')).not.toBeNull();
+    expect(element.querySelector('[role="status"]')?.textContent).toContain(
+      'utilisez le lien direct',
+    );
     expect(element.querySelector('a[href^="https://www.youtube.com/watch"]')).not.toBeNull();
+
+    fixture.componentRef.setInput('active', false);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('active', true);
+    fixture.detectChanges();
+    expect(element.querySelector('iframe')).not.toBeNull();
+    expect(element.querySelector('.video-controls > p')).toBeNull();
   });
 
   it('démonte le lecteur inactif ou hors écran et recharge le lecteur autorisé à son retour', () => {
