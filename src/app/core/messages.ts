@@ -30,12 +30,27 @@ const fr = {
   backReleases: 'Retour aux sorties',
   noReleases: 'Aucune sortie à afficher.',
   presave: 'Pré-save',
-  showPresave: 'Afficher le pré-save intégré',
-  hidePresave: 'Masquer le pré-save intégré',
+  showPresave: 'Activer le pré-save intégré Too.fm',
+  hidePresave: 'Fermer le pré-save intégré Too.fm',
   listenNow: 'Écouter maintenant',
   allPlatforms: 'Toutes les plateformes',
   musicPlatforms: 'Plateforme d’écoute',
   availableOn: (name: string) => `Disponible sur ${name}`,
+  activatePlayer: (provider: string) => `Activer le lecteur ${provider}`,
+  closePlayer: (provider: string) => `Fermer le lecteur ${provider}`,
+  providerPrivacy: (provider: string) => `Confidentialité de ${provider}`,
+  embedConnection: (provider: string) =>
+    `L’activation transmet votre adresse IP et des données de connexion à ${provider}.`,
+  embedTrackers: {
+    spotify:
+      'Spotify peut utiliser des cookies et d’autres traceurs pour le fonctionnement du lecteur, la mesure et la publicité.',
+    appleMusic:
+      'Apple peut utiliser des cookies et d’autres traceurs pour fournir Apple Music et mesurer son utilisation.',
+    youtube:
+      'Même en mode de confidentialité avancé, YouTube peut utiliser des cookies et d’autres traceurs pour la lecture, la mesure et la publicité.',
+    tooFm:
+      'Too.fm peut utiliser des cookies et d’autres traceurs pour le pré-save et la mesure de son utilisation.',
+  },
   openIn: (name: string) => `Ouvrir dans ${name}`,
   playerFallback: 'Si le lecteur ne s’affiche pas, utilisez le lien direct.',
   previewHeading: 'Extraits promotionnels',
@@ -80,7 +95,7 @@ const fr = {
   artistLinks: 'Liens musicaux et sociaux',
   artistLinksFor: (name: string) => `Liens musicaux et sociaux de ${name}`,
   videoTitle: (title: string) => `Vidéo YouTube : ${title}`,
-  playVideo: (title: string) => `Lire ${title} sur YouTube`,
+  playVideo: 'Lire sur YouTube',
   videoThumbnail: (title: string) => `Miniature de ${title}`,
   showStatus: { Annoncé: 'Annoncé', Complet: 'Complet' },
   showTimeZone: 'Liège/Bruxelles',
@@ -132,12 +147,26 @@ export const messages = {
     backReleases: 'Back to releases',
     noReleases: 'No releases to display.',
     presave: 'Pre-save',
-    showPresave: 'Show embedded pre-save',
-    hidePresave: 'Hide embedded pre-save',
+    showPresave: 'Enable the Too.fm pre-save embed',
+    hidePresave: 'Close the Too.fm pre-save embed',
     listenNow: 'Listen now',
     allPlatforms: 'All platforms',
     musicPlatforms: 'Listening platform',
     availableOn: (name) => `Available on ${name}`,
+    activatePlayer: (provider) => `Enable the ${provider} player`,
+    closePlayer: (provider) => `Close the ${provider} player`,
+    providerPrivacy: (provider) => `${provider} privacy policy`,
+    embedConnection: (provider) =>
+      `Opening this player sends your IP address and connection details to ${provider}.`,
+    embedTrackers: {
+      spotify:
+        'Spotify may use cookies and other trackers to operate the player, measure usage and show ads.',
+      appleMusic:
+        'Apple may use cookies and other trackers to provide Apple Music and measure usage.',
+      youtube:
+        'Even in privacy-enhanced mode, YouTube may use cookies and other trackers for playback, measurement and ads.',
+      tooFm: 'Too.fm may use cookies and other trackers to provide and measure pre-saves.',
+    },
     openIn: (name) => `Open in ${name}`,
     playerFallback: 'If the player does not appear, use the direct link.',
     previewHeading: 'Promotional previews',
@@ -182,7 +211,7 @@ export const messages = {
     artistLinks: 'Music and social links',
     artistLinksFor: (name) => `Music and social links for ${name}`,
     videoTitle: (title) => `YouTube video: ${title}`,
-    playVideo: (title) => `Play ${title} on YouTube`,
+    playVideo: 'Play on YouTube',
     videoThumbnail: (title) => `Thumbnail for ${title}`,
     showStatus: { Annoncé: 'Announced', Complet: 'Sold out' },
     showTimeZone: 'Liège/Brussels',

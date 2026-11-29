@@ -2,137 +2,131 @@ import {
   afterNextRender,
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LanguageService } from '../core/language.service';
+import { EmbedPrivacyNotice } from './embed-privacy-notice';
 
 @Component({
   selector: 'hss-youtube-player',
   host: { class: 'video-media' },
+  imports: [EmbedPrivacyNotice],
   styles: `
     :host {
       display: block;
       width: 100%;
       min-width: 0;
-      aspect-ratio: 16 / 9;
       align-self: center;
+    }
+    .video-surface {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      min-block-size: 200px;
       overflow: hidden;
       background:
         radial-gradient(ellipse at 50% 110%, #252525, transparent 72%),
         repeating-linear-gradient(135deg, #111 0 14px, #181818 14px 15px);
     }
-    .video-preview {
-      position: relative;
-      display: block;
-      width: 100%;
-      height: 100%;
-      padding: 0;
-      border: 0;
-      color: var(--ink);
-      background: transparent;
-      cursor: pointer;
-    }
-    .video-preview img,
     .video-thumbnail,
     .video-frame {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
     }
-    .video-preview img,
     .video-thumbnail {
       object-fit: cover;
-      aspect-ratio: 16 / 9;
     }
-    .video-frame {
-      display: block;
+    .video-controls {
+      padding: 0.85rem;
     }
-    .video-play {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      display: grid;
-      place-items: center;
-      width: clamp(3.25rem, 6.5vw, 4.75rem);
-      aspect-ratio: 1;
-      border: 1px solid currentColor;
-      border-radius: 50%;
-      background: rgb(8 8 8 / 78%);
-      translate: -50% -50%;
-      transition: background 160ms ease;
+    .video-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 1rem;
+      margin-block-start: 0.65rem;
     }
-    .video-preview:hover .video-play {
-      color: var(--bg);
-      background: var(--ink);
+    .video-actions a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
     }
-    .video-preview:focus-visible {
-      outline-offset: -4px;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .video-play {
-        transition: none;
-      }
+    .video-activation {
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
     }
   `,
   template: `
-    @if (playing() && active() && embedUrl(); as source) {
-      <iframe
-        class="video-frame"
-        [src]="source"
-        [title]="copy().videoTitle(title())"
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-      ></iframe>
-    } @else if (validatedYoutubeId()) {
-      <button
-        class="video-preview"
-        type="button"
-        (click)="play()"
-        [attr.aria-label]="copy().playVideo(title())"
-      >
-        @if (showThumbnail()) {
-          <img
-            #poster
-            [src]="thumbnail()"
-            alt=""
-            loading="lazy"
-            width="1280"
-            height="720"
-            (error)="hideThumbnail()"
-          />
+    @let text = copy();
+    <div class="video-surface" [id]="noticeId() + '-player'">
+      @if (embedUrl(); as source) {
+        <iframe
+          class="video-frame"
+          [src]="source"
+          [title]="text.videoTitle(title())"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      } @else if (showThumbnail()) {
+        <img
+          #poster
+          class="video-thumbnail"
+          [src]="thumbnail()"
+          [alt]="text.videoThumbnail(title())"
+          loading="lazy"
+          width="1280"
+          height="720"
+          (error)="hideThumbnail()"
+        />
+      }
+    </div>
+    @if (watchUrl(); as url) {
+      <div class="video-controls">
+        @if (validatedYoutubeId()) {
+          <hss-embed-privacy-notice provider="youtube" [noticeId]="noticeId()" />
         }
-        <span class="video-play" aria-hidden="true">▶</span>
-      </button>
-    } @else if (showThumbnail()) {
-      <img
-        #poster
-        class="video-thumbnail"
-        [src]="thumbnail()"
-        [alt]="copy().videoThumbnail(title())"
-        loading="lazy"
-        width="1280"
-        height="720"
-        (error)="hideThumbnail()"
-      />
+        <div class="video-actions">
+          @if (validatedYoutubeId()) {
+            <button
+              class="button video-activation"
+              type="button"
+              (click)="togglePlayer()"
+              [attr.aria-expanded]="playing()"
+              [attr.aria-describedby]="noticeId()"
+              [attr.aria-controls]="noticeId() + '-player'"
+            >
+              {{ playing() ? text.closePlayer('YouTube') : text.playVideo }}
+            </button>
+          }
+          <a class="text-link" [href]="url" target="_blank" rel="noopener noreferrer"
+            >{{ text.openIn('YouTube') }} <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </div>
     }
   `,
 })
 export class YoutubePlayer {
   readonly youtubeId = input<string | undefined>();
+  readonly youtubeUrl = input<string | undefined>();
+  readonly contentKey = input.required<string>();
   readonly thumbnail = input.required<string>();
   readonly title = input.required<string>();
   readonly active = input(true);
 
-  protected readonly playing = signal(false);
   protected readonly copy = inject(LanguageService).copy;
+  protected readonly noticeId = computed(() => `embed-privacy-youtube-${this.contentKey()}`);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly poster = viewChild<ElementRef<HTMLImageElement>>('poster');
   private readonly failedThumbnail = signal<string | undefined>(undefined);
@@ -143,6 +137,16 @@ export class YoutubePlayer {
   protected readonly validatedYoutubeId = computed(() => {
     const youtubeId = this.youtubeId();
     return youtubeId && /^[A-Za-z0-9_-]{11}$/.test(youtubeId) ? youtubeId : undefined;
+  });
+
+  protected readonly watchUrl = computed(() => {
+    const id = this.validatedYoutubeId();
+    return this.youtubeUrl() || (id ? `https://www.youtube.com/watch?v=${id}` : undefined);
+  });
+
+  protected readonly playing = linkedSignal({
+    source: () => [this.contentKey(), this.validatedYoutubeId(), this.active()],
+    computation: () => false,
   });
   protected readonly embedUrl = computed(() => {
     const youtubeId = this.validatedYoutubeId();
@@ -158,16 +162,13 @@ export class YoutubePlayer {
       const poster = this.poster()?.nativeElement;
       if (poster?.complete && !poster.naturalWidth) this.hideThumbnail();
     });
-    effect(() => {
-      if (!this.active()) this.playing.set(false);
-    });
   }
 
   protected hideThumbnail(): void {
     this.failedThumbnail.set(this.thumbnail());
   }
 
-  protected play(): void {
-    this.playing.set(true);
+  protected togglePlayer(): void {
+    if (this.active() && this.validatedYoutubeId()) this.playing.update((value) => !value);
   }
 }

@@ -218,6 +218,39 @@ describe('Consentement et mesure HSS', () => {
     expect(gaWindow[optOut]).toBe(true);
   });
 
+  it('garde les lecteurs bloqués avec chaque choix global et permet leur activation après refus', async () => {
+    await setup();
+    await navigate(`/releases/${release.slug}`);
+    const controls = app.querySelector('hss-release-platform-player')!;
+    const spotify = controls.querySelector<HTMLButtonElement>('.platform button')!;
+    expect(controls.querySelector('iframe')).toBeNull();
+    expect(controls.querySelector('a[href^="https://open.spotify.com/"]')).not.toBeNull();
+
+    consent.save({ statistics: true, marketing: false });
+    fixture.detectChanges();
+    expect(controls.querySelector('iframe')).toBeNull();
+    googleScript()?.dispatchEvent(new Event('load'));
+    consent.save({ statistics: false, marketing: true });
+    fixture.detectChanges();
+    expect(controls.querySelector('iframe')).toBeNull();
+
+    consent.save({ statistics: false, marketing: false });
+    const googleBefore = googleEvents().length;
+    const metaBefore = metaEvents().length;
+    spotify.click();
+    fixture.detectChanges();
+    expect(controls.querySelector('iframe')?.src).toContain('https://open.spotify.com/embed/');
+    expect(googleEvents()).toHaveLength(googleBefore);
+    expect(metaEvents()).toHaveLength(metaBefore);
+
+    await navigate('/confidentialite');
+    expect(app.querySelector('iframe')).toBeNull();
+    await navigate(`/releases/${release.slug}`);
+    expect(app.querySelector('iframe')).toBeNull();
+    expect(googleEvents()).toHaveLength(googleBefore);
+    expect(metaEvents()).toHaveLength(metaBefore);
+  });
+
   it('restaure les choix valides et les désactive à expiration', async () => {
     const expiresAt = Date.now() + 60_000;
     localStorage.setItem(

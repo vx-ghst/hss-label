@@ -92,20 +92,14 @@ import { YoutubePlayer } from '../shared/youtube-player';
                 >
                   <hss-youtube-player
                     [youtubeId]="video.youtubeId"
+                    [youtubeUrl]="video.youtubeUrl"
+                    [contentKey]="profile.slug + '-' + video.id"
                     [thumbnail]="video.thumbnail"
                     [title]="video.title"
                     [active]="videoCarousel.activeIndex() === index"
                   />
                   <div class="video-copy">
-                    <h3>
-                      @if (video.youtubeUrl) {
-                        <a [href]="video.youtubeUrl" target="_blank" rel="noopener noreferrer">{{
-                          video.title
-                        }}</a>
-                      } @else {
-                        {{ video.title }}
-                      }
-                    </h3>
+                    <h3>{{ video.title }}</h3>
                     <time [attr.datetime]="video.date">{{ formatDateOnly(video.date) }}</time>
                     @if (video.description.text) {
                       <p class="video-description" [attr.lang]="video.description.lang">

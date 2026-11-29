@@ -1,21 +1,37 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LanguageService } from '../core/language.service';
-import { parseAppleMusicLink, parseSpotifyLink, type MusicPlatform } from '../core/release-links.mjs';
+import {
+  parseAppleMusicLink,
+  parseSpotifyLink,
+  type MusicPlatform,
+} from '../core/release-links.mjs';
 import type { Release } from '../core/release.model';
+import { EmbedPrivacyNotice } from './embed-privacy-notice';
 
 @Component({
   selector: 'hss-release-platform-player',
+  imports: [EmbedPrivacyNotice],
   styles: `
     :host {
       display: block;
     }
-    .platforms,
-    .direct-links {
+    .platforms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 1rem;
+    }
+    .platform {
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .platform-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.7rem 1rem;
+      margin-top: 0.65rem;
     }
     .platforms button {
       background: transparent;
@@ -23,14 +39,11 @@ import type { Release } from '../core/release.model';
       cursor: pointer;
     }
     .platforms button:hover,
-    .platforms button[aria-pressed='true'] {
+    .platforms button[aria-expanded='true'] {
       background: var(--ink);
       color: var(--bg);
     }
-    .direct-links {
-      margin-top: 0.65rem;
-    }
-    .direct-links a {
+    .platform-actions a {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
@@ -52,22 +65,29 @@ import type { Release } from '../core/release.model';
     @if (platforms().length) {
       <div class="platforms" role="group" [attr.aria-label]="copy().musicPlatforms">
         @for (platform of platforms(); track platform.key) {
-          <button
-            type="button"
-            class="button"
-            [attr.aria-pressed]="selected() === platform.key"
-            [attr.aria-label]="copy().availableOn(platform.label)"
-            (click)="choose(platform.key)"
-          >
-            {{ platform.label }}
-          </button>
-        }
-      </div>
-      <div class="direct-links">
-        @for (platform of platforms(); track platform.key) {
-          <a class="text-link" [href]="platform.href" target="_blank" rel="noopener noreferrer"
-            >{{ copy().openIn(platform.label) }} <span aria-hidden="true">↗</span></a
-          >
+          @let expanded = selected() === platform.key && !failed();
+          @let noticeId = 'embed-privacy-' + platform.key;
+          <div class="platform">
+            <hss-embed-privacy-notice [provider]="platform.key" [noticeId]="noticeId" />
+            <div class="platform-actions">
+              <button
+                type="button"
+                class="button"
+                [attr.aria-expanded]="expanded"
+                [attr.aria-describedby]="noticeId"
+                (click)="choose(platform.key)"
+              >
+                {{
+                  expanded
+                    ? copy().closePlayer(platform.label)
+                    : copy().activatePlayer(platform.label)
+                }}
+              </button>
+              <a class="text-link" [href]="platform.href" target="_blank" rel="noopener noreferrer"
+                >{{ copy().openIn(platform.label) }} <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
         }
       </div>
       @if (activePlatform(); as platform) {

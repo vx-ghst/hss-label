@@ -55,6 +55,10 @@
   cursor: pointer;
 }
 
+hss-embed-privacy-notice + .release-actions {
+  margin-block-start: 0.65rem;
+}
+
 .presave-embed {
   display: block;
   width: min(100%, 30rem);

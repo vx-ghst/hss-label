@@ -6,12 +6,19 @@ import { formatDateOnly } from '../core/localized-content';
 import { MusicAnalytics } from '../core/music-analytics.service';
 import { parseTooFmUrl } from '../core/release-links.mjs';
 import { findPublishedReleaseBySlug, releaseDescription } from '../core/releases';
+import { EmbedPrivacyNotice } from '../shared/embed-privacy-notice';
 import { ReleaseArtists } from '../shared/release-artists';
 import { ReleasePlatformPlayer } from '../shared/release-platform-player';
 import { ReleasePreviewPlayer } from '../shared/release-preview-player';
 
 @Component({
-  imports: [ReleaseArtists, ReleasePlatformPlayer, ReleasePreviewPlayer, RouterLink],
+  imports: [
+    EmbedPrivacyNotice,
+    ReleaseArtists,
+    ReleasePlatformPlayer,
+    ReleasePreviewPlayer,
+    RouterLink,
+  ],
   styleUrl: './release.scss',
   template: `
     @let text = copy();
@@ -62,6 +69,9 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
           }
           @if (presaveUrl(); as url) {
             <div class="page-block">
+              @if (entry.embedPresave) {
+                <hss-embed-privacy-notice provider="tooFm" noticeId="embed-privacy-presave" />
+              }
               <div class="release-actions">
                 <a
                   class="button"
@@ -76,6 +86,7 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
                     class="text-link presave-toggle"
                     type="button"
                     [attr.aria-expanded]="showPresave()"
+                    aria-describedby="embed-privacy-presave"
                     (click)="togglePresave()"
                   >
                     {{ showPresave() ? text.hidePresave : text.showPresave }}

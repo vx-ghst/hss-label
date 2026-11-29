@@ -116,11 +116,13 @@ Meta reçoit aussi les données techniques de la connexion, notamment l’adress
         },
         {
           heading: 'Lecteurs intégrés, liens et pré-saves',
-          body: `Les lecteurs Spotify, Apple Music et YouTube se chargent lorsque vous choisissez de les ouvrir. YouTube utilise le domaine \`youtube-nocookie.com\`. Un cadre de pré-save Too.fm peut aussi s’ouvrir à la demande lorsqu’une sortie à venir propose cette option. Le chargement du cadre envoie une requête au fournisseur, qui peut recevoir votre adresse IP et des informations de navigation, et utiliser ses propres traceurs. Les réglages Statistiques et Marketing de HSS gèrent ses outils de mesure. Les lecteurs disposent de leur propre fonctionnement. Vous pouvez utiliser un lien direct si vous préférez ouvrir le service hors du site HSS.
+          body: `Les lecteurs Spotify, Apple Music et YouTube sont bloqués à l’ouverture de la page. Le site affiche une miniature locale ou un espace neutre, ainsi qu’une information sur le fournisseur et un lien vers sa politique. Le bouton d’activation autorise le chargement de ce lecteur pour la consultation en cours. YouTube utilise le mode de confidentialité avancé sur \`youtube-nocookie.com\`. Le cadre de pré-save Too.fm suit le même principe lorsqu’une sortie à venir propose cette option. Les choix Statistiques et Marketing règlent séparément les outils de mesure de HSS.
 
-Les liens sortants, notamment vers Too.fm, les plateformes musicales et les réseaux sociaux, ouvrent le service choisi. Les fournisseurs appliquent leurs propres règles de confidentialité. Un clic mesuré par HSS signale une intention d’accéder au service. L’écoute, l’achat et la confirmation d’un pré-save relèvent du service externe.
+Lorsque vous activez un lecteur, le navigateur contacte son fournisseur. Celui-ci reçoit votre adresse IP et des informations techniques de connexion. Il peut utiliser des cookies ou d’autres formes de stockage pour fournir le service, mesurer son utilisation et, selon le fournisseur, diffuser des publicités. Fermer le lecteur ou quitter la page retire le cadre intégré. Les données et traceurs déjà reçus ou déposés par le fournisseur relèvent de sa politique et des réglages de votre navigateur.
 
-[Spotify](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/fr-ww/) · [Too.fm et Too Lost](https://toolost.com/privacy-policy) · [YouTube et Google](https://policies.google.com/privacy?hl=fr).`,
+Les liens directs permettent d’écouter ou de regarder sur la plateforme sans activer le lecteur intégré sur HSS. Les liens externes vers Too.fm, les plateformes musicales et les réseaux sociaux ouvrent le service choisi, qui applique sa propre politique. Un clic mesuré par HSS signale une intention d’accéder au service. L’écoute, l’achat et la confirmation d’un pré-save relèvent du service externe.
+
+[Spotify](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/data/fr/apple-music/) · [Too.fm et Too Lost](https://toolost.com/privacy-policy) · [YouTube et Google](https://policies.google.com/privacy?hl=fr).`,
         },
         {
           heading: 'Communications avec l’ASBL',
@@ -177,11 +179,13 @@ Meta also receives technical connection data, including your IP address. Dependi
         },
         {
           heading: 'Embedded players, links and pre-saves',
-          body: `Spotify, Apple Music and YouTube players load when you choose to open them. YouTube uses the \`youtube-nocookie.com\` domain. A Too.fm pre-save frame can also load on request when that option is offered for an upcoming release. Loading a frame sends a request to the provider, which may receive your IP address and browsing information and use its own trackers. The HSS Statistics and Marketing settings apply to its measurement tools. Players operate separately. You can use a direct link if you prefer to open the service outside the HSS site.
+          body: `Spotify, Apple Music and YouTube players are blocked when the page opens. The site displays a local thumbnail or neutral placeholder, an explanation about the provider and a link to its policy. The activation button allows that player to load for the current visit to the page. YouTube uses privacy-enhanced mode on \`youtube-nocookie.com\`. The Too.fm pre-save frame works the same way when offered for an upcoming release. The Statistics and Marketing choices control HSS measurement tools separately.
 
-External links, including those to Too.fm, music platforms and social networks, open the service you choose. Providers apply their own privacy policies. A click measured by HSS signals an intention to access the service. Listening, purchasing and confirming a pre-save take place with the external service.
+When you enable a player, your browser contacts the provider, which receives your IP address and technical connection details. The provider may use cookies or other types of storage to deliver the service, measure usage and, depending on the provider, show ads. Closing the player or leaving the page removes the frame. Data already received and trackers already stored by the provider are subject to its policy and your browser settings.
 
-[Spotify (French)](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/) · [Too.fm and Too Lost](https://toolost.com/privacy-policy) · [YouTube and Google](https://policies.google.com/privacy?hl=en).`,
+Direct links let you listen or watch on the platform without enabling the HSS embed. External links to Too.fm, music platforms and social networks open the service you choose, under its own privacy policy. A click measured by HSS signals an intention to access the service. Listening, purchasing and confirming a pre-save take place with the external service.
+
+[Spotify (French)](https://www.spotify.com/be-fr/legal/privacy-policy/) · [Apple Music](https://www.apple.com/legal/privacy/data/en/apple-music/) · [Too.fm and Too Lost](https://toolost.com/privacy-policy) · [YouTube and Google](https://policies.google.com/privacy?hl=en).`,
         },
         {
           heading: 'Communications with the association',

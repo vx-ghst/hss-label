@@ -13,12 +13,20 @@ describe('lecteurs de sorties', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('iframe')).toBeNull();
-    expect(Array.from(root.querySelectorAll('a'), (link) => link.href)).toEqual([
-      spotifyUrl,
-      appleMusicUrl,
-    ]);
+    expect(
+      Array.from(
+        root.querySelectorAll<HTMLAnchorElement>('.platform-actions a'),
+        (link) => link.href,
+      ),
+    ).toEqual([spotifyUrl, appleMusicUrl]);
 
     const [spotify, apple] = root.querySelectorAll('button');
+    expect(spotify.textContent?.trim()).toBe('Activer le lecteur Spotify');
+    expect(apple.textContent?.trim()).toBe('Activer le lecteur Apple Music');
+    expect(root.querySelector('#embed-privacy-spotify')?.textContent).toContain('cookies');
+    expect(root.querySelector('#embed-privacy-appleMusic a')?.getAttribute('href')).toContain(
+      '/apple-music/',
+    );
     spotify.click();
     fixture.detectChanges();
     expect(new URL(root.querySelector('iframe')!.src).hostname).toBe('open.spotify.com');
@@ -29,7 +37,13 @@ describe('lecteurs de sorties', () => {
     root.querySelector('iframe')!.dispatchEvent(new Event('error'));
     fixture.detectChanges();
     expect(root.querySelector('iframe')).toBeNull();
-    expect(root.querySelectorAll('a')).toHaveLength(2);
+    expect(root.querySelectorAll('.platform-actions a')).toHaveLength(2);
+    apple.click();
+    fixture.detectChanges();
+    expect(root.querySelector('iframe')).not.toBeNull();
+    apple.click();
+    fixture.detectChanges();
+    expect(root.querySelector('iframe')).toBeNull();
   });
 
   it('masque les plateformes non configurées ou invalides', () => {
