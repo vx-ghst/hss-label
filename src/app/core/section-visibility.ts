@@ -2,6 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { featuredArtists } from './artists';
 import { beats, SectionDefinition, SectionId, sections } from './content';
 import { LanguageService } from './language.service';
+import { beatsReady, showsReady } from './publication';
 import { featuredReleases } from './releases';
 import {
   BeatStarsSettings,
@@ -109,7 +110,7 @@ export class SectionVisibilityService {
   readonly settings = computed(() => localizeSiteSettings(siteSettings, this.language()));
 
   readonly visibleSections = computed(() =>
-    resolveVisibleSections(sections, this.settings().sections, {
+    resolveVisibleSections(publicSections, this.settings().sections, {
       home: true,
       releases: featuredReleases.length > 0,
       videos: featuredVideos.length > 0,
@@ -123,3 +124,9 @@ export class SectionVisibilityService {
     resolveMenuSections(this.visibleSections(), this.settings().sections),
   );
 }
+
+const publicSections = sections.filter(({ id }) => {
+  if (id === 'beats') return beatsReady;
+  if (id === 'shows') return showsReady;
+  return true;
+});

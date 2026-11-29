@@ -136,7 +136,9 @@ export class YoutubePlayer {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly poster = viewChild<ElementRef<HTMLImageElement>>('poster');
   private readonly failedThumbnail = signal<string | undefined>(undefined);
-  protected readonly showThumbnail = computed(() => this.failedThumbnail() !== this.thumbnail());
+  protected readonly showThumbnail = computed(
+    () => this.thumbnail().startsWith('/media/') && this.failedThumbnail() !== this.thumbnail(),
+  );
 
   protected readonly validatedYoutubeId = computed(() => {
     const youtubeId = this.youtubeId();

@@ -23,6 +23,7 @@ import type { PageKey } from './app.routes';
 import { findPublishedArtistBySlug } from './core/artists';
 import { site } from './core/content';
 import { LanguageService } from './core/language.service';
+import { beatsReady } from './core/publication';
 import { findPublishedReleaseBySlug } from './core/releases';
 import { resolveMerchMenuItem, SectionVisibilityService } from './core/section-visibility';
 
@@ -41,9 +42,10 @@ export class App {
   protected readonly copy = this.languages.copy;
   protected readonly site = site;
   protected readonly sections = this.sectionVisibility.menuSections;
-  protected readonly secondaryMenu = computed(
-    () => this.sectionVisibility.settings().secondaryMenu,
-  );
+  protected readonly secondaryMenu = computed(() => {
+    const menu = this.sectionVisibility.settings().secondaryMenu;
+    return { ...menu, beats: { ...menu.beats, enabled: beatsReady && menu.beats.enabled } };
+  });
   protected readonly merch = computed(() =>
     resolveMerchMenuItem(this.sectionVisibility.settings().merch),
   );

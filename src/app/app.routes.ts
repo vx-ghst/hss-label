@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
+import type { LegalPageId } from './core/legal-content';
+import { beatsReady } from './core/publication';
 
-export type InfoPageKey = 'legalNotice' | 'privacy' | 'notFound';
+export type InfoPageKey = LegalPageId | 'notFound';
 export type PageKey = InfoPageKey | 'home' | 'artist' | 'release' | 'asbl' | 'beats';
 
 function pageData(page: PageKey) {
@@ -28,11 +30,15 @@ export const routes: Routes = [
     data: pageData('asbl'),
     loadComponent: () => import('./pages/asbl').then((module) => module.AsblPage),
   },
-  {
-    path: 'beats',
-    data: pageData('beats'),
-    loadComponent: () => import('./pages/beats').then((module) => module.BeatsPage),
-  },
+  ...(beatsReady
+    ? [
+        {
+          path: 'beats',
+          data: pageData('beats'),
+          loadComponent: () => import('./pages/beats').then((module) => module.BeatsPage),
+        },
+      ]
+    : []),
   {
     path: 'mentions-legales',
     data: pageData('legalNotice'),

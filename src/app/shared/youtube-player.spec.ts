@@ -34,6 +34,21 @@ describe('YoutubePlayer', () => {
     expect(element.querySelector('iframe')).toBeNull();
   });
 
+  it('écarte une miniature distante tout en gardant le bouton de lecture', async () => {
+    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
+    const fixture = TestBed.createComponent(YoutubePlayer);
+    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
+    fixture.componentRef.setInput('thumbnail', 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+    fixture.componentRef.setInput('title', 'Aperçu');
+    fixture.detectChanges();
+
+    const player: HTMLElement = fixture.nativeElement;
+    expect(player.querySelector('img, iframe')).toBeNull();
+    player.querySelector('button')?.click();
+    fixture.detectChanges();
+    expect(player.querySelector('iframe')?.src).toContain('youtube-nocookie.com');
+  });
+
   it('refuse un identifiant injecté invalide avant de construire l’URL du lecteur', async () => {
     await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
     const fixture = TestBed.createComponent(YoutubePlayer);

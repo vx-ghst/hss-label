@@ -22,12 +22,19 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "index": { "input": ".angular/hss-build/index.html" },
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["media/**"]
+              },
+              {
+                "glob": "**/*",
+                "input": ".angular/hss-build/media",
+                "output": "/media/"
               }
             ],
             "styles": [

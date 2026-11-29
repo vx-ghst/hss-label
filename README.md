@@ -1,5 +1,7 @@
 # HighSchool Surgery · Prototype J1
 
+Pour préparer le déploiement Cloudflare Pages, consulter le [guide de prépublication](PREPUBLICATION.md).
+
 Accueil du label en six sections, trois fiches artistes fictives, pages ASBL et Beats, et deux pages légales de démonstration. L’identité typographique de l’accueil est provisoire.
 
 ## Installer et lancer dans VS Code

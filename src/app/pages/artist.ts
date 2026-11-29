@@ -8,6 +8,7 @@ import {
   localizeArtistGallery,
   localizeVideo,
 } from '../core/localized-content';
+import { showsReady } from '../core/publication';
 import { releasesForArtist } from '../core/releases';
 import { ShowsService } from '../core/shows';
 import { videosForArtist } from '../core/videos';
@@ -178,7 +179,7 @@ import { YoutubePlayer } from '../shared/youtube-player';
 export class ArtistPage {
   readonly slug = input.required<string>();
   private readonly languages = inject(LanguageService);
-  private readonly shows = inject(ShowsService).upcomingShows;
+  private readonly shows = showsReady ? inject(ShowsService).upcomingShows : () => [];
   private readonly profile = computed(() => findPublishedArtistBySlug(this.slug()));
   protected readonly gallery = computed(() => {
     const profile = this.profile();

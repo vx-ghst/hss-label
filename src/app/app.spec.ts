@@ -30,6 +30,7 @@ describe('HSS Label', () => {
     expect(app.querySelector('a[href="/beats"]')).toBeNull();
     expect(app.querySelector('a[target="_blank"]')).toBeNull();
     expect(app.querySelector('a[href="/confidentialite"]')).not.toBeNull();
+    expect(app.querySelector('footer')?.textContent).not.toContain('Prototype');
   });
 
   it('prérend une route pour chaque artiste publié', async () => {
@@ -122,10 +123,21 @@ describe('HSS Label', () => {
     await navigate('/mentions-legales');
     expect(app.querySelector('h1')?.textContent).toBe('Legal notice');
     expect(document.title).toBe('Legal notice · HSS');
+    expect(app.querySelector('main p')?.textContent).toContain(
+      'The legal notice is awaiting approval.',
+    );
+    await navigate('/confidentialite');
+    expect(app.querySelector('main p')?.textContent).toContain(
+      'The privacy policy is awaiting approval.',
+    );
+    await navigate('/mentions-legales');
     select('fr');
     expect(router.url).toBe('/mentions-legales');
     expect(app.querySelector('h1')?.textContent).toBe('Mentions légales');
     expect(document.title).toBe('Mentions légales · HSS');
+    await navigate('/beats');
+    expect(app.querySelector('main h1')?.textContent).toBe('Page introuvable');
+    expect(app.querySelector('.beat-list')).toBeNull();
     await navigate('/absent');
     expect(app.querySelector('main a')?.getAttribute('href')).toBe('/#home');
     select('en');
