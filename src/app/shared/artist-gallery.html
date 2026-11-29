@@ -1,0 +1,136 @@
+@let items = photos();
+@let text = copy();
+@if (items.length) {
+  <section class="page-block gallery" [attr.aria-label]="text.photoGallery">
+    <h2>{{ text.photoGallery }}</h2>
+    <div
+      class="carousel-track gallery-track"
+      [hssCarousel]="items.length"
+      #track="hssCarousel"
+      [attr.tabindex]="track.hasMultipleItems() ? 0 : null"
+      [attr.role]="track.hasMultipleItems() ? 'region' : null"
+      [attr.aria-roledescription]="track.hasMultipleItems() ? text.carousel : null"
+      [attr.aria-label]="
+        track.hasMultipleItems() ? text.photoGallery + '. ' + text.carouselInstructions : null
+      "
+    >
+      @for (photo of items; track $index; let index = $index) {
+        <figure
+          class="gallery-slide"
+          [attr.inert]="track.activeIndex() === index ? null : ''"
+          [attr.aria-hidden]="track.activeIndex() === index ? null : 'true'"
+        >
+          <button type="button" class="photo-button" #opener (click)="openPhoto(index, opener)">
+            <img
+              [src]="photo.image"
+              [alt]="photo.alt.text"
+              [attr.lang]="photo.alt.lang"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="sr-only">{{ text.enlargePhoto }}</span>
+            <span class="enlarge-icon" aria-hidden="true">⤢</span>
+          </button>
+          @if (photo.caption.text) {
+            <figcaption [attr.lang]="photo.caption.lang">{{ photo.caption.text }}</figcaption>
+          }
+        </figure>
+      }
+    </div>
+    @if (track.hasMultipleItems()) {
+      <div class="gallery-controls" role="group" [attr.aria-label]="text.photoGallery">
+        <button
+          type="button"
+          class="gallery-button"
+          [attr.aria-label]="text.previousPhoto"
+          [attr.aria-disabled]="track.activeIndex() === 0"
+          (click)="track.select(track.activeIndex() - 1)"
+        >
+          ←
+        </button>
+        <span aria-live="polite">{{
+          text.photoPosition(track.activeIndex() + 1, items.length)
+        }}</span>
+        <button
+          type="button"
+          class="gallery-button"
+          [attr.aria-label]="text.nextPhoto"
+          [attr.aria-disabled]="track.activeIndex() === items.length - 1"
+          (click)="track.select(track.activeIndex() + 1)"
+        >
+          →
+        </button>
+      </div>
+    }
+  </section>
+
+  <dialog
+    #viewer
+    class="gallery-dialog"
+    aria-modal="true"
+    [attr.aria-label]="text.photoViewer"
+    (cancel)="cancelViewer($event)"
+    (close)="restoreFocus()"
+    (keydown)="handleViewerKeys($event)"
+  >
+    <div class="viewer-header">
+      <button
+        #closeButton
+        type="button"
+        class="gallery-button viewer-close"
+        [attr.aria-label]="text.closePhotoViewer"
+        (click)="closeViewer()"
+      >
+        ×
+      </button>
+    </div>
+    @if (viewerPhoto(); as photo) {
+      <figure class="viewer-figure">
+        <div
+          class="viewer-image"
+          (touchstart)="startTouch($event)"
+          (touchend)="endTouch($event)"
+          (touchcancel)="clearTouch()"
+        >
+          <img
+            [src]="photo.image"
+            [alt]="photo.alt.text"
+            [attr.lang]="photo.alt.lang"
+            decoding="async"
+          />
+        </div>
+        @if (photo.caption.text) {
+          <figcaption [attr.lang]="photo.caption.lang">{{ photo.caption.text }}</figcaption>
+        }
+      </figure>
+      @if (items.length > 1) {
+        @let index = viewerIndex() ?? 0;
+        <div
+          class="gallery-controls viewer-controls"
+          role="group"
+          [attr.aria-label]="text.photoViewer"
+        >
+          <button
+            type="button"
+            class="gallery-button"
+            [attr.aria-label]="text.previousPhoto"
+            [attr.aria-disabled]="index === 0"
+            (click)="stepViewer(-1)"
+          >
+            ←
+          </button>
+          <span aria-live="polite">{{ text.photoPosition(index + 1, items.length) }}</span>
+          <button
+            type="button"
+            class="gallery-button"
+            [attr.aria-label]="text.nextPhoto"
+            [attr.aria-disabled]="index === items.length - 1"
+            (click)="stepViewer(1)"
+          >
+            →
+          </button>
+        </div>
+      }
+    }
+  </dialog>
+}

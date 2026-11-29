@@ -31,6 +31,10 @@ body {
 html {
   scroll-padding-block-start: var(--header-height);
 }
+html:has(.gallery-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 h1,
 h2,
 h3,

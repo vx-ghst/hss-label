@@ -11,6 +11,16 @@ export interface ArtistTranslation {
   readonly biography: string;
 }
 
+export interface ArtistPhotoText {
+  readonly alt: string;
+  readonly caption: string;
+}
+
+export interface ArtistPhoto extends ArtistPhotoText {
+  readonly image: string;
+  readonly translations: Readonly<Partial<Record<ArtistLocale, ArtistPhotoText>>>;
+}
+
 export interface Artist {
   readonly id: string;
   readonly slug: string;
@@ -19,6 +29,7 @@ export interface Artist {
   readonly shortBio: string;
   readonly biography: string;
   readonly image: string;
+  readonly gallery?: readonly ArtistPhoto[];
   readonly links: readonly ArtistLink[];
   readonly featured: boolean;
   readonly sortOrder: number;

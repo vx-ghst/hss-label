@@ -27,6 +27,16 @@ export function localizeArtist(artist: Artist, locale: SiteLocale) {
   };
 }
 
+export function localizeArtistGallery(artist: Pick<Artist, 'gallery'>, locale: SiteLocale) {
+  return (artist.gallery ?? []).map(({ image, alt, caption, translations }) => ({
+    image,
+    alt: localizeText(alt, translations[locale]?.alt, locale),
+    caption: localizeText(caption, translations[locale]?.caption, locale),
+  }));
+}
+
+export type LocalizedArtistPhoto = ReturnType<typeof localizeArtistGallery>[number];
+
 export function localizeVideo(video: Video, locale: SiteLocale) {
   return {
     ...video,

@@ -2,17 +2,30 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { findPublishedArtistBySlug } from '../core/artists';
 import { LanguageService } from '../core/language.service';
-import { formatDateOnly, localizeArtist, localizeVideo } from '../core/localized-content';
+import {
+  formatDateOnly,
+  localizeArtist,
+  localizeArtistGallery,
+  localizeVideo,
+} from '../core/localized-content';
 import { releasesForArtist } from '../core/releases';
 import { ShowsService } from '../core/shows';
 import { videosForArtist } from '../core/videos';
 import { ArtistLinks } from '../shared/artist-links';
+import { ArtistGallery } from '../shared/artist-gallery';
 import { CarouselDirective } from '../shared/carousel.directive';
 import { MarkdownContent } from '../shared/markdown-content';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
-  imports: [ArtistLinks, CarouselDirective, MarkdownContent, RouterLink, YoutubePlayer],
+  imports: [
+    ArtistGallery,
+    ArtistLinks,
+    CarouselDirective,
+    MarkdownContent,
+    RouterLink,
+    YoutubePlayer,
+  ],
   template: `
     @let text = copy();
     @let videoList = relatedVideos();
@@ -40,6 +53,9 @@ import { YoutubePlayer } from '../shared/youtube-player';
             <hss-artist-links [links]="profile.links" [artistName]="profile.name" />
           </div>
         </div>
+        @if (gallery().length) {
+          <hss-artist-gallery [photos]="gallery()" />
+        }
         @if (relatedReleases().length) {
           <section class="page-block">
             <h2>{{ text.releases }}</h2>
@@ -164,6 +180,10 @@ export class ArtistPage {
   private readonly languages = inject(LanguageService);
   private readonly shows = inject(ShowsService).upcomingShows;
   private readonly profile = computed(() => findPublishedArtistBySlug(this.slug()));
+  protected readonly gallery = computed(() => {
+    const profile = this.profile();
+    return profile ? localizeArtistGallery(profile, this.languages.language()) : [];
+  });
   protected readonly copy = this.languages.copy;
   protected readonly artist = computed(() => {
     const profile = this.profile();

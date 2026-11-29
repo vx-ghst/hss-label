@@ -43,6 +43,24 @@ collections:
       - { name: shortBio, label: Biographie courte, widget: text, i18n: true }
       - { name: biography, label: Biographie, widget: text, i18n: true }
       - { name: image, label: Photo, widget: image, i18n: duplicate }
+      - name: gallery
+        label: Galerie photo
+        label_singular: Photo
+        widget: list
+        required: false
+        hint: Ajoutez et réordonnez les photos dans la version française, puis traduisez leurs textes.
+        i18n: duplicate
+        summary: '{{alt}}'
+        thumbnail: image
+        fields:
+          - { name: image, label: Image, widget: image, i18n: duplicate }
+          - name: alt
+            label: Texte alternatif
+            hint: Décrivez ce que montre la photo. Le texte français est utilisé si l’anglais est vide.
+            widget: string
+            required: [fr]
+            i18n: true
+          - { name: caption, label: Légende, widget: string, required: false, i18n: true }
       - { name: featured, label: Mis en avant, widget: boolean, default: true, i18n: duplicate }
       - {
           name: sortOrder,
