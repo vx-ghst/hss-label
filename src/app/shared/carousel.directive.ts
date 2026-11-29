@@ -13,7 +13,8 @@ import {
   selector: '[hssCarousel]',
   exportAs: 'hssCarousel',
   host: {
-    '(scroll)': 'trackActiveItem()',
+    // A smooth scroll passes through intermediate slides; commit the index only once it settles.
+    '(scrollend)': 'trackActiveItem()',
     '(keydown)': 'handleKeys($event)',
   },
 })

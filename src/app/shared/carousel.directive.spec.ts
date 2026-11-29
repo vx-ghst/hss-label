@@ -65,7 +65,14 @@ describe('CarouselDirective', () => {
 
     track.scrollLeft = 200;
     track.dispatchEvent(new Event('scroll'));
+    // An in-progress smooth scroll must not overwrite the selected index.
+    expect(host.carousel().activeIndex()).toBe(1);
+    track.dispatchEvent(new Event('scrollend'));
     expect(host.carousel().activeIndex()).toBe(2);
+
+    track.scrollLeft = 0;
+    track.dispatchEvent(new Event('scrollend'));
+    expect(host.carousel().activeIndex()).toBe(0);
   });
 
   it('ne détourne pas les flèches clavier utilisées depuis un lien interne', () => {
