@@ -3,6 +3,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { vi } from 'vitest';
 import { App } from '../app';
 import { routes } from '../app.routes';
+import { VisibleMediaObserver } from '../shared/media-viewport.testing';
 import { ANALYTICS_SETTINGS } from './analytics-settings';
 import { publishedArtists } from './artists';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from './language.service';
@@ -79,6 +80,7 @@ describe('Consentement et mesure HSS', () => {
     localStorage.removeItem(LANGUAGE_STORAGE_KEY);
     document.documentElement.lang = 'fr';
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('ne charge aucun suivi avant choix ou après un refus, en FR et EN', async () => {
@@ -218,7 +220,8 @@ describe('Consentement et mesure HSS', () => {
     expect(gaWindow[optOut]).toBe(true);
   });
 
-  it('garde les lecteurs bloqués avec chaque choix global et permet leur activation après refus', async () => {
+  it('sépare les lecteurs des catégories de mesure et restaure leur autorisation sur une autre route', async () => {
+    vi.stubGlobal('IntersectionObserver', VisibleMediaObserver);
     await setup();
     await navigate(`/releases/${release.slug}`);
     const controls = app.querySelector('hss-release-platform-player')!;
@@ -246,6 +249,9 @@ describe('Consentement et mesure HSS', () => {
     await navigate('/confidentialite');
     expect(app.querySelector('iframe')).toBeNull();
     await navigate(`/releases/${release.slug}`);
+    expect(app.querySelector('iframe')?.src).toContain('https://open.spotify.com/embed/');
+    consent.save({ statistics: false, marketing: false });
+    fixture.detectChanges();
     expect(app.querySelector('iframe')).toBeNull();
     expect(googleEvents()).toHaveLength(googleBefore);
     expect(metaEvents()).toHaveLength(metaBefore);
@@ -259,11 +265,13 @@ describe('Consentement et mesure HSS', () => {
         scope: `${ga4Id}:${metaId}`,
         statistics: false,
         marketing: true,
+        media: ['youtube'],
         expiresAt,
       }),
     );
     await setup();
     expect(metaEvents()).toEqual(['PageView', 'ViewContent']);
+    expect(consent.allowsMedia('youtube')).toBe(true);
     expect(app.querySelector('.privacy-banner')).toBeNull();
     vi.spyOn(Date, 'now').mockReturnValue(expiresAt);
     document.dispatchEvent(new Event('visibilitychange'));
@@ -281,14 +289,67 @@ describe('Consentement et mesure HSS', () => {
         scope: `${ga4Id}:${metaId}`,
         statistics: true,
         marketing: true,
+        media: ['spotify'],
         expiresAt: Date.now() + 60_000,
       }),
     );
     await setup('', '');
     expect(consent.choice()).toBeNull();
     expect(app.querySelectorAll('dialog input:disabled')).toHaveLength(2);
-    expect(app.querySelector('.privacy-banner')).toBeNull();
+    expect(app.querySelector('.privacy-banner')).not.toBeNull();
     expect(googleScript()).toBeNull();
     expect(metaEvents()).toEqual([]);
+  });
+
+  it('redemande les choix après un ancien accord et gère les médias sans identifiants ni stockage', async () => {
+    const legacyKey = 'hss-privacy-consent-v1';
+    localStorage.setItem(
+      legacyKey,
+      JSON.stringify({
+        scope: ':',
+        statistics: true,
+        marketing: true,
+        expiresAt: Date.now() + 60_000,
+      }),
+    );
+    try {
+      vi.stubGlobal('IntersectionObserver', VisibleMediaObserver);
+      await setup('', '');
+      await navigate(`/releases/${release.slug}`);
+      expect(app.querySelector('iframe')).toBeNull();
+      expect(app.querySelector('.privacy-banner')).not.toBeNull();
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('Stockage indisponible');
+      });
+      app.querySelector<HTMLButtonElement>('.privacy-banner button')!.click();
+      fixture.detectChanges();
+      expect(consent.choice()).toMatchObject({
+        statistics: false,
+        marketing: false,
+        media: ['spotify', 'appleMusic', 'youtube', 'tooFm'],
+      });
+      expect(app.querySelectorAll('hss-release-platform-player iframe')).toHaveLength(2);
+      expect(googleScript()).toBeNull();
+      expect(metaEvents()).toEqual([]);
+    } finally {
+      localStorage.removeItem(legacyKey);
+    }
+  });
+
+  it('ignore un enregistrement de médias mal formé', async () => {
+    localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify({
+        scope: ':',
+        statistics: false,
+        marketing: false,
+        media: ['spotify', 'unknown'],
+        expiresAt: Date.now() + 60_000,
+      }),
+    );
+    await setup('', '');
+    expect(consent.choice()).toBeNull();
+    expect(app.querySelector('.privacy-banner')).not.toBeNull();
+    expect(app.querySelector('iframe')).toBeNull();
   });
 });

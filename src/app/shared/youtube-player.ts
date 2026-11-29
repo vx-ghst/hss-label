@@ -11,12 +11,14 @@ import {
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LanguageService } from '../core/language.service';
+import { PrivacyConsent } from '../core/privacy-consent.service';
 import { EmbedPrivacyNotice } from './embed-privacy-notice';
+import { MediaViewport } from './media-viewport.directive';
 
 @Component({
   selector: 'hss-youtube-player',
   host: { class: 'video-media' },
-  imports: [EmbedPrivacyNotice],
+  imports: [EmbedPrivacyNotice, MediaViewport],
   styles: `
     :host {
       display: block;
@@ -67,16 +69,18 @@ import { EmbedPrivacyNotice } from './embed-privacy-notice';
   `,
   template: `
     @let text = copy();
-    <div class="video-surface" [id]="noticeId() + '-player'">
-      @if (embedUrl(); as source) {
+    @let allowed = consent.allowsMedia('youtube');
+    @let source = embedUrl();
+    <div class="video-surface" hssMediaViewport #viewport="hssMediaViewport">
+      @if (source && active() && allowed && viewport.visible() && !failed()) {
         <iframe
           class="video-frame"
           [src]="source"
           [title]="text.videoTitle(title())"
-          loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
-          allow="autoplay; encrypted-media; picture-in-picture"
+          allow="encrypted-media; picture-in-picture"
           allowfullscreen
+          (error)="failed.set(true)"
         ></iframe>
       } @else if (showThumbnail()) {
         <img
@@ -93,23 +97,23 @@ import { EmbedPrivacyNotice } from './embed-privacy-notice';
     </div>
     @if (watchUrl(); as url) {
       <div class="video-controls">
-        @if (validatedYoutubeId()) {
+        @if (validatedYoutubeId() && !allowed) {
           <hss-embed-privacy-notice provider="youtube" [noticeId]="noticeId()" />
+        } @else if (validatedYoutubeId()) {
+          <p [attr.role]="failed() ? 'status' : null">{{ text.playerFallback }}</p>
         }
         <div class="video-actions">
-          @if (validatedYoutubeId()) {
+          @if (validatedYoutubeId() && !allowed) {
             <button
               class="button video-activation"
               type="button"
-              (click)="togglePlayer()"
-              [attr.aria-expanded]="playing()"
+              (click)="authorize(directLink)"
               [attr.aria-describedby]="noticeId()"
-              [attr.aria-controls]="noticeId() + '-player'"
             >
-              {{ playing() ? text.closePlayer('YouTube') : text.playVideo }}
+              {{ text.activatePlayer('YouTube') }}
             </button>
           }
-          <a class="text-link" [href]="url" target="_blank" rel="noopener noreferrer"
+          <a #directLink class="text-link" [href]="url" target="_blank" rel="noopener noreferrer"
             >{{ text.openIn('YouTube') }} <span aria-hidden="true">↗</span></a
           >
         </div>
@@ -126,6 +130,7 @@ export class YoutubePlayer {
   readonly active = input(true);
 
   protected readonly copy = inject(LanguageService).copy;
+  protected readonly consent = inject(PrivacyConsent);
   protected readonly noticeId = computed(() => `embed-privacy-youtube-${this.contentKey()}`);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly poster = viewChild<ElementRef<HTMLImageElement>>('poster');
@@ -144,16 +149,16 @@ export class YoutubePlayer {
     return this.youtubeUrl() || (id ? `https://www.youtube.com/watch?v=${id}` : undefined);
   });
 
-  protected readonly playing = linkedSignal({
-    source: () => [this.contentKey(), this.validatedYoutubeId(), this.active()],
+  protected readonly failed = linkedSignal({
+    source: () => [this.validatedYoutubeId(), this.active(), this.consent.allowsMedia('youtube')],
     computation: () => false,
   });
   protected readonly embedUrl = computed(() => {
     const youtubeId = this.validatedYoutubeId();
-    if (!youtubeId || !this.playing() || !this.active()) return undefined;
+    if (!youtubeId) return undefined;
 
     return this.sanitizer.bypassSecurityTrustResourceUrl(
-      `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`,
+      `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=0&rel=0`,
     );
   });
 
@@ -168,7 +173,8 @@ export class YoutubePlayer {
     this.failedThumbnail.set(this.thumbnail());
   }
 
-  protected togglePlayer(): void {
-    if (this.active() && this.validatedYoutubeId()) this.playing.update((value) => !value);
+  protected authorize(directLink: HTMLAnchorElement): void {
+    this.consent.allowMedia('youtube');
+    directLink.focus({ preventScroll: true });
   }
 }

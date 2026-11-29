@@ -29,7 +29,8 @@ describe('HSS Label', () => {
     expect(app.querySelector('header')?.textContent).toContain('HSS LABEL');
     expect(app.querySelector('a[href="/#beats"]')).toBeNull();
     expect(app.querySelector('a[href="/beats"]')).toBeNull();
-    expect(app.querySelector('a[target="_blank"]')).toBeNull();
+    expect(app.querySelector('header a[target="_blank"]')).toBeNull();
+    expect(app.querySelectorAll('.privacy-banner .provider-links a')).toHaveLength(4);
     expect(app.querySelector('a[href="/confidentialite"]')).not.toBeNull();
     expect(app.querySelector('footer')?.textContent).not.toContain('Prototype');
   });

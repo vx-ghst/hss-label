@@ -1,23 +1,33 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { LANGUAGE_STORAGE_KEY, LanguageService } from '../core/language.service';
+import { CONSENT_STORAGE_KEY, PrivacyConsent } from '../core/privacy-consent.service';
+import { VisibleMediaObserver } from './media-viewport.testing';
 import { YoutubePlayer } from './youtube-player';
 
 describe('YoutubePlayer', () => {
+  beforeEach(() => vi.stubGlobal('IntersectionObserver', VisibleMediaObserver));
+
   afterEach(() => {
+    localStorage.removeItem(CONSENT_STORAGE_KEY);
     localStorage.removeItem(LANGUAGE_STORAGE_KEY);
     document.documentElement.lang = 'fr';
+    vi.unstubAllGlobals();
   });
 
-  it('ne charge le lecteur qu’après une action de l’utilisateur', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
+  function setup(youtubeId = 'dQw4w9WgXcQ', thumbnail = '/media/test.webp') {
     const fixture = TestBed.createComponent(YoutubePlayer);
     fixture.componentRef.setInput('contentKey', 'home-test');
-    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
-    fixture.componentRef.setInput('thumbnail', '/media/test.webp');
+    fixture.componentRef.setInput('youtubeId', youtubeId);
+    fixture.componentRef.setInput('thumbnail', thumbnail);
     fixture.componentRef.setInput('title', 'Vidéo test');
     fixture.detectChanges();
+    return { fixture, element: fixture.nativeElement as HTMLElement };
+  }
 
-    const element = fixture.nativeElement as HTMLElement;
+  it('autorise uniquement YouTube avec une action éclairée et laisse Play au visiteur', () => {
+    const { fixture, element } = setup();
+    const consent = TestBed.inject(PrivacyConsent);
     expect(element.querySelector('iframe')).toBeNull();
     expect(element.querySelector('img')?.getAttribute('src')).toBe('/media/test.webp');
     expect(
@@ -25,9 +35,9 @@ describe('YoutubePlayer', () => {
     ).not.toBeNull();
 
     const trigger = element.querySelector<HTMLButtonElement>('.video-activation')!;
-    expect(trigger.textContent?.trim()).toBe('Lire sur YouTube');
+    expect(trigger.textContent?.trim()).toBe('Autoriser le lecteur YouTube');
     expect(
-      element.querySelector(`#${trigger.getAttribute('aria-describedby')}`)?.textContent,
+      element.querySelector('#' + trigger.getAttribute('aria-describedby'))?.textContent,
     ).toContain('adresse IP');
     expect(element.querySelector('hss-embed-privacy-notice a')?.getAttribute('href')).toBe(
       'https://policies.google.com/privacy?hl=fr',
@@ -35,122 +45,77 @@ describe('YoutubePlayer', () => {
     trigger.click();
     fixture.detectChanges();
 
-    const iframe = element.querySelector('iframe') as HTMLIFrameElement;
-    expect(iframe.src).toContain('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+    const iframe = element.querySelector('iframe')!;
+    expect(iframe.src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=0&rel=0');
     expect(iframe.title).toContain('Vidéo test');
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    trigger.click();
+    expect(iframe.getAttribute('allow')).not.toContain('autoplay');
+    expect(consent.choice()?.media).toEqual(['youtube']);
+    expect(element.querySelector('.video-activation')).toBeNull();
+    consent.save({ statistics: false, marketing: false });
     fixture.detectChanges();
     expect(element.querySelector('iframe')).toBeNull();
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('img')).not.toBeNull();
   });
 
-  it('affiche seulement la miniature lorsqu’aucun identifiant YouTube n’est disponible', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
-    const fixture = TestBed.createComponent(YoutubePlayer);
-    fixture.componentRef.setInput('contentKey', 'home-fallback');
-    fixture.componentRef.setInput('thumbnail', '/media/fallback.webp');
-    fixture.componentRef.setInput('title', 'Aperçu');
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement as HTMLElement;
+  it('affiche la miniature locale sans bouton pour un identifiant YouTube invalide', () => {
+    const { element } = setup('bad?autoplay=1');
     expect(element.querySelector('.video-thumbnail')).not.toBeNull();
-    expect(element.querySelector('button')).toBeNull();
-    expect(element.querySelector('iframe')).toBeNull();
+    expect(element.querySelector('button, iframe')).toBeNull();
   });
 
-  it('écarte une miniature distante tout en gardant le bouton de lecture', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
-    const fixture = TestBed.createComponent(YoutubePlayer);
-    fixture.componentRef.setInput('contentKey', 'home-distant');
-    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
-    fixture.componentRef.setInput('thumbnail', 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
-    fixture.componentRef.setInput('title', 'Aperçu');
-    fixture.detectChanges();
-
-    const player: HTMLElement = fixture.nativeElement;
-    expect(player.querySelector('img, iframe')).toBeNull();
-    player.querySelector('button')?.click();
-    fixture.detectChanges();
-    expect(player.querySelector('iframe')?.src).toContain('youtube-nocookie.com');
-  });
-
-  it('refuse un identifiant injecté invalide avant de construire l’URL du lecteur', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
-    const fixture = TestBed.createComponent(YoutubePlayer);
-    fixture.componentRef.setInput('contentKey', 'home-invalid');
-    fixture.componentRef.setInput('youtubeId', 'bad?autoplay=1');
-    fixture.componentRef.setInput('thumbnail', '/media/fallback.webp');
-    fixture.componentRef.setInput('title', 'Aperçu');
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('button')).toBeNull();
-    expect(element.querySelector('iframe')).toBeNull();
-  });
-
-  it('garde la lecture disponible lorsque la miniature échoue', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
-    const fixture = TestBed.createComponent(YoutubePlayer);
-    fixture.componentRef.setInput('contentKey', 'home-missing');
-    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
-    fixture.componentRef.setInput('thumbnail', '/media/absente.webp');
-    fixture.componentRef.setInput('title', 'Vidéo test');
-    fixture.detectChanges();
-
-    const element = fixture.nativeElement as HTMLElement;
-    element.querySelector('img')?.dispatchEvent(new Event('error'));
-    fixture.detectChanges();
-    expect(element.querySelector('img')).toBeNull();
-
+  it('écarte une miniature distante, puis charge le lecteur autorisé même sans image', () => {
+    const { fixture, element } = setup(
+      'dQw4w9WgXcQ',
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    );
+    expect(element.querySelector('img, iframe')).toBeNull();
     element.querySelector('button')?.click();
     fixture.detectChanges();
-    expect(element.querySelector('iframe')?.src).toContain(
-      'https://www.youtube-nocookie.com/embed/',
-    );
+    expect(element.querySelector('iframe')?.src).toContain('youtube-nocookie.com');
+
+    element.querySelector('iframe')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(element.querySelector('iframe')).toBeNull();
+    expect(element.querySelector('[role="status"]')).not.toBeNull();
+    expect(element.querySelector('a[href^="https://www.youtube.com/watch"]')).not.toBeNull();
   });
 
-  it('retire le lecteur lorsqu’une autre diapositive devient active', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
-    const fixture = TestBed.createComponent(YoutubePlayer);
-    fixture.componentRef.setInput('contentKey', 'home-active');
-    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
-    fixture.componentRef.setInput('thumbnail', '/media/test.webp');
-    fixture.componentRef.setInput('title', 'Vidéo test');
+  it('démonte le lecteur inactif ou hors écran et recharge le lecteur autorisé à son retour', () => {
+    const { fixture, element } = setup();
+    TestBed.inject(PrivacyConsent).save({
+      statistics: false,
+      marketing: false,
+      media: ['youtube'],
+    });
+    const surface = element.querySelector('.video-surface')!;
+    VisibleMediaObserver.setVisible(surface, false);
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.video-activation') as HTMLButtonElement).click();
+    expect(element.querySelector('iframe')).toBeNull();
+    VisibleMediaObserver.setVisible(surface, true);
     fixture.detectChanges();
+    expect(element.querySelector('iframe')).not.toBeNull();
 
     fixture.componentRef.setInput('active', false);
     fixture.detectChanges();
-
-    expect((fixture.nativeElement as HTMLElement).querySelector('iframe')).toBeNull();
+    expect(element.querySelector('iframe')).toBeNull();
     fixture.componentRef.setInput('active', true);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('iframe')).toBeNull();
+    expect(element.querySelector('iframe')).not.toBeNull();
   });
 
-  it('traduit l’activation et referme le même clip sur une autre fiche artiste', async () => {
-    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
-    const fixture = TestBed.createComponent(YoutubePlayer);
-    fixture.componentRef.setInput('contentKey', 'artist-one-test');
-    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
-    fixture.componentRef.setInput('thumbnail', '/media/test.webp');
-    fixture.componentRef.setInput('title', 'Video');
+  it('traduit les informations et réutilise l’autorisation sur une autre fiche artiste', () => {
+    const { fixture, element } = setup();
     TestBed.inject(LanguageService).select('en');
     fixture.detectChanges();
-    const element: HTMLElement = fixture.nativeElement;
     const trigger = element.querySelector<HTMLButtonElement>('.video-activation')!;
-    expect(trigger.textContent?.trim()).toBe('Play on YouTube');
+    expect(trigger.textContent?.trim()).toBe('Allow the YouTube player');
     expect(element.querySelector('hss-embed-privacy-notice a')?.getAttribute('href')).toBe(
       'https://policies.google.com/privacy?hl=en',
     );
     trigger.click();
     fixture.detectChanges();
-    expect(element.querySelector('iframe')).not.toBeNull();
     fixture.componentRef.setInput('contentKey', 'artist-two-test');
     fixture.detectChanges();
-    expect(element.querySelector('iframe')).toBeNull();
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(element.querySelector('iframe')).not.toBeNull();
   });
 });

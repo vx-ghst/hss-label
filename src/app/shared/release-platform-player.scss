@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  min-width: 0;
+  --card-inset: clamp(0.7rem, 2vw, 1.2rem);
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: clamp(0.75rem, 1.5vw, 1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.platform:focus-within {
+  border-color: var(--muted);
+}
+
+.platform-name {
+  padding: 0.75rem var(--card-inset);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.platform-slot {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  margin: 0.75rem var(--card-inset);
+}
+
+.platform-slot img {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  background: var(--media);
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  color-scheme: dark;
+}
+
+[data-platform='spotify'] iframe {
+  border-radius: 12px;
+}
+
+.platform-caption {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem var(--card-inset);
+  border-top: 1px solid var(--line);
+}
+
+.platform-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+}
+
+.platform-actions .button {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.platform-actions .button:hover,
+.platform-actions .button:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.platform-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+}
+
+.fallback {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 420px) {
+  /* Apple Music's native layout needs 290px before it fits without scrolling. */
+  [data-platform='appleMusic'] .platform-slot:has(> iframe) {
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .platform {
+    transition: border-color 140ms ease;
+  }
+}

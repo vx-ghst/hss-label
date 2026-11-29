@@ -1,5 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { CONSENT_STORAGE_KEY, PrivacyConsent } from '../core/privacy-consent.service';
+import { VisibleMediaObserver } from '../shared/media-viewport.testing';
 import { provideRouter } from '@angular/router';
 import type { Release } from '../core/release.model';
 import { releaseDescription, resolveReleases } from '../core/releases';
@@ -43,6 +46,7 @@ it('garde le catalogue public trié et accepte le repli FR sans traduction EN', 
 });
 
 it('distingue le pré-save du mode disponible quelle que soit la date', () => {
+  vi.stubGlobal('IntersectionObserver', VisibleMediaObserver);
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(ReleasePage);
   fixture.componentRef.setInput('slug', 'essai');
@@ -54,7 +58,16 @@ it('distingue le pré-save du mode disponible quelle que soit la date', () => {
   expect(root.querySelector('a[href="https://too.fm/une-sortie"]')).not.toBeNull();
   expect(root.querySelector('iframe, audio')).toBeNull();
 
+  TestBed.inject(PrivacyConsent).save({ statistics: false, marketing: false, media: ['tooFm'] });
+  fixture.detectChanges();
+  fixture.detectChanges();
+  expect(root.querySelector('iframe')?.src).toBe('https://too.fm/une-sortie');
+  expect(root.querySelector('.presave-toggle')).toBeNull();
+  TestBed.inject(PrivacyConsent).save({ statistics: false, marketing: false, media: [] });
+  fixture.detectChanges();
+  expect(root.querySelector('iframe')).toBeNull();
   root.querySelector<HTMLButtonElement>('.presave-toggle')!.click();
+  fixture.detectChanges();
   fixture.detectChanges();
   expect(root.querySelector('iframe')?.src).toBe('https://too.fm/une-sortie');
   release.set({ ...entry, releaseState: 'available', listenUrl: 'https://too.fm/une-sortie' });
@@ -64,4 +77,9 @@ it('distingue le pré-save du mode disponible quelle que soit la date', () => {
     'Toutes les plateformes',
   );
   expect(root.querySelector('.release-kicker')?.textContent).toContain('Disponible');
+});
+
+afterEach(() => {
+  localStorage.removeItem(CONSENT_STORAGE_KEY);
+  vi.unstubAllGlobals();
 });

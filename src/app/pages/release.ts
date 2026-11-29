@@ -3,10 +3,11 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
 import { formatDateOnly } from '../core/localized-content';
-import { MusicAnalytics } from '../core/music-analytics.service';
+import { PrivacyConsent } from '../core/privacy-consent.service';
 import { parseTooFmUrl } from '../core/release-links.mjs';
 import { findPublishedReleaseBySlug, releaseDescription } from '../core/releases';
 import { EmbedPrivacyNotice } from '../shared/embed-privacy-notice';
+import { MediaViewport } from '../shared/media-viewport.directive';
 import { ReleaseArtists } from '../shared/release-artists';
 import { ReleasePlatformPlayer } from '../shared/release-platform-player';
 import { ReleasePreviewPlayer } from '../shared/release-preview-player';
@@ -14,6 +15,7 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
 @Component({
   imports: [
     EmbedPrivacyNotice,
+    MediaViewport,
     ReleaseArtists,
     ReleasePlatformPlayer,
     ReleasePreviewPlayer,
@@ -69,11 +71,13 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
           }
           @if (presaveUrl(); as url) {
             <div class="page-block">
-              @if (entry.embedPresave) {
+              @let allowed = consent.allowsMedia('tooFm');
+              @if (entry.embedPresave && !allowed) {
                 <hss-embed-privacy-notice provider="tooFm" noticeId="embed-privacy-presave" />
               }
               <div class="release-actions">
                 <a
+                  #presaveLink
                   class="button"
                   [href]="url"
                   data-presave
@@ -81,28 +85,32 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
                   rel="noopener noreferrer"
                   >{{ text.presave }} <span aria-hidden="true">↗</span></a
                 >
-                @if (entry.embedPresave) {
+                @if (entry.embedPresave && !allowed) {
                   <button
                     class="text-link presave-toggle"
                     type="button"
-                    [attr.aria-expanded]="showPresave()"
                     aria-describedby="embed-privacy-presave"
-                    (click)="togglePresave()"
+                    (click)="authorizePresave(presaveLink)"
                   >
-                    {{ showPresave() ? text.hidePresave : text.showPresave }}
+                    {{ text.showPresave }}
                   </button>
                 }
               </div>
-              @if (presaveEmbed(); as source) {
-                <iframe
-                  class="presave-embed"
-                  [src]="source"
-                  [title]="text.presave"
-                  loading="lazy"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                  (error)="showPresave.set(false)"
-                ></iframe>
-                <p>{{ text.playerFallback }}</p>
+              @if (allowed && presaveEmbed(); as source) {
+                @if (!presaveFailed()) {
+                  <div class="presave-slot" hssMediaViewport #viewport="hssMediaViewport">
+                    @if (viewport.visible()) {
+                      <iframe
+                        class="presave-embed"
+                        [src]="source"
+                        [title]="text.presave + ' · Too.fm · ' + entry.title"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        (error)="presaveFailed.set(true)"
+                      ></iframe>
+                    }
+                  </div>
+                }
+                <p [attr.role]="presaveFailed() ? 'status' : null">{{ text.playerFallback }}</p>
               }
             </div>
           }
@@ -136,7 +144,7 @@ export class ReleasePage {
   readonly slug = input.required<string>();
   private readonly language = inject(LanguageService);
   private readonly sanitizer = inject(DomSanitizer);
-  private readonly analytics = inject(MusicAnalytics);
+  protected readonly consent = inject(PrivacyConsent);
   protected readonly copy = this.language.copy;
   protected readonly release = computed(() => findPublishedReleaseBySlug(this.slug()));
   protected readonly description = computed(() => {
@@ -145,10 +153,13 @@ export class ReleasePage {
   });
   protected readonly presaveUrl = computed(() => parseTooFmUrl(this.release()?.presaveUrl ?? ''));
   protected readonly listenUrl = computed(() => parseTooFmUrl(this.release()?.listenUrl ?? ''));
-  protected readonly showPresave = linkedSignal({ source: this.release, computation: () => false });
+  protected readonly presaveFailed = linkedSignal({
+    source: () => [this.release(), this.consent.allowsMedia('tooFm')],
+    computation: () => false,
+  });
   protected readonly presaveEmbed = computed(() => {
     const url = this.presaveUrl();
-    if (!this.release()?.embedPresave || !this.showPresave() || !url) return undefined;
+    if (!this.release()?.embedPresave || !url) return undefined;
     const { origin, pathname } = new URL(url);
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${origin}${pathname}`);
   });
@@ -157,9 +168,8 @@ export class ReleasePage {
     return formatDateOnly(date, this.language.language());
   }
 
-  protected togglePresave(): void {
-    const visible = !this.showPresave();
-    this.showPresave.set(visible);
-    if (visible) this.analytics.presaveClick('embed');
+  protected authorizePresave(link: HTMLAnchorElement): void {
+    this.consent.allowMedia('tooFm');
+    link.focus({ preventScroll: true });
   }
 }

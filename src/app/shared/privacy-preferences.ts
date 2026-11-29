@@ -9,6 +9,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import {
+  mediaPrivacyUrl,
+  mediaProviderKeys,
+  mediaProviders,
+  type MediaProvider,
+} from '../core/external-media';
 import { LanguageService } from '../core/language.service';
 import { PrivacyConsent, type PrivacyChoice } from '../core/privacy-consent.service';
 
@@ -17,7 +23,10 @@ export const OPEN_PRIVACY_PREFERENCES = new InjectionToken<() => void>('Open pri
 const labels = {
   fr: {
     summary:
-      'Avec votre accord, Google Analytics mesure les visites et Meta Pixel mesure les performances de nos campagnes musicales. Vous pouvez changer vos choix à tout moment.',
+      'Vous pouvez choisir les médias externes, les statistiques Google Analytics et la mesure des campagnes par Meta Pixel. Modifiez vos choix à tout moment dans les préférences de confidentialité.',
+    media: 'Médias externes',
+    mediaDetails:
+      'Si vous les autorisez, les lecteurs visibles se chargent automatiquement. Les fournisseurs peuvent recevoir votre adresse IP, des informations sur votre connexion et votre navigateur ainsi que des données d’utilisation du lecteur. Selon le fournisseur, des cookies ou d’autres traceurs peuvent servir au fonctionnement du lecteur, à la mesure d’utilisation ou à la publicité.',
     essential: 'Strictement nécessaire',
     essentialDetails: 'Toujours actif. Le site mémorise vos choix de langue et de confidentialité.',
     statistics: 'Statistiques',
@@ -35,7 +44,10 @@ const labels = {
   },
   en: {
     summary:
-      'With your permission, Google Analytics measures visits and Meta Pixel measures how our music campaigns perform. You can change your choices at any time.',
+      'You can choose external media, Google Analytics statistics and campaign measurement by Meta Pixel. Change your choices at any time in Privacy preferences.',
+    media: 'External media',
+    mediaDetails:
+      'If you allow them, players load automatically when visible. Providers may receive your IP address, connection and browser information, and details about how you use the player. Depending on the provider, cookies or other trackers may be used to operate the player, measure usage or show ads.',
     essential: 'Strictly necessary',
     essentialDetails: 'Always on. The site remembers your language and privacy choices.',
     statistics: 'Statistics',
@@ -66,8 +78,9 @@ export class PrivacyPreferences {
   protected readonly siteCopy = this.language.copy;
   protected readonly statistics = signal(false);
   protected readonly marketing = signal(false);
-  protected readonly configured =
-    this.consent.availability.statistics || this.consent.availability.marketing;
+  protected readonly media = signal<readonly MediaProvider[]>([]);
+  protected readonly providers = mediaProviders;
+  protected readonly allMedia = mediaProviderKeys;
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -75,10 +88,24 @@ export class PrivacyPreferences {
     const current = this.consent.choice();
     this.statistics.set(current?.statistics ?? false);
     this.marketing.set(current?.marketing ?? false);
+    this.media.set(current?.media ?? []);
     this.dialog().nativeElement.showModal();
   }
 
-  protected save(choice: PrivacyChoice, dialog: HTMLDialogElement): void {
+  protected privacyUrl(provider: MediaProvider): string {
+    return mediaPrivacyUrl(provider, this.language.language());
+  }
+
+  protected setMedia(provider: MediaProvider, allowed: boolean): void {
+    this.media.update((current) =>
+      this.allMedia.filter((key) => (key === provider ? allowed : current.includes(key))),
+    );
+  }
+
+  protected save(
+    choice: PrivacyChoice & { media: readonly MediaProvider[] },
+    dialog: HTMLDialogElement,
+  ): void {
     const hadBannerFocus = this.document.activeElement?.closest('.privacy-banner') != null;
     if (dialog.open) dialog.close();
     this.consent.save(choice);

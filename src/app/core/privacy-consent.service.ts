@@ -11,8 +11,9 @@ import {
 } from '@angular/core';
 import { BehaviorSubject, fromEvent, merge } from 'rxjs';
 import { ANALYTICS_SETTINGS } from './analytics-settings';
+import { mediaProviderKeys, type MediaProvider } from './external-media';
 
-export const CONSENT_STORAGE_KEY = 'hss-privacy-consent-v1';
+export const CONSENT_STORAGE_KEY = 'hss-privacy-consent-v2';
 const DAY_MS = 86_400_000;
 
 export interface PrivacyChoice {
@@ -21,6 +22,7 @@ export interface PrivacyChoice {
 }
 
 interface StoredChoice extends PrivacyChoice {
+  readonly media: readonly MediaProvider[];
   readonly scope: string;
   readonly expiresAt: number;
 }
@@ -66,16 +68,37 @@ export class PrivacyConsent {
     inject(DestroyRef).onDestroy(() => browser.clearTimeout(this.expiryTimer));
   }
 
-  save(choice: PrivacyChoice): void {
+  save({
+    statistics,
+    marketing,
+    media = [],
+  }: PrivacyChoice & { media?: readonly MediaProvider[] }): void {
     if (!this.browser || !this.ready()) return;
-    const record = {
-      statistics: this.availability.statistics && choice.statistics,
-      marketing: this.availability.marketing && choice.marketing,
+    this.persist({
+      statistics: this.availability.statistics && statistics,
+      marketing: this.availability.marketing && marketing,
+      media: mediaProviderKeys.filter((provider) => media.includes(provider)),
       scope: this.scope,
       expiresAt: Date.now() + this.lifetime,
-    };
+    });
+  }
+
+  allowsMedia(provider: MediaProvider): boolean {
+    return this.choice()?.media.includes(provider) ?? false;
+  }
+
+  allowMedia(provider: MediaProvider): void {
+    if (!this.browser || !this.ready()) return;
+    this.expire();
+    const current = this.storedChoice.value;
+    if (current?.media.includes(provider)) return;
+    if (current) this.persist({ ...current, media: [...current.media, provider] });
+    else this.save({ statistics: false, marketing: false, media: [provider] });
+  }
+
+  private persist(record: StoredChoice): void {
     try {
-      this.browser.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
+      this.browser?.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
     } catch {
       // Use the in-memory choice when browser storage is unavailable.
     }
@@ -103,6 +126,9 @@ export class PrivacyConsent {
       record?.scope === this.scope &&
       typeof record.statistics === 'boolean' &&
       typeof record.marketing === 'boolean' &&
+      Array.isArray(record.media) &&
+      record.media.every((provider) => mediaProviderKeys.includes(provider)) &&
+      new Set(record.media).size === record.media.length &&
       typeof expiresAt === 'number' &&
       Number.isFinite(expiresAt) &&
       expiresAt > now &&
@@ -112,6 +138,7 @@ export class PrivacyConsent {
         scope: this.scope,
         statistics: this.availability.statistics && record.statistics,
         marketing: this.availability.marketing && record.marketing,
+        media: record.media,
         expiresAt,
       });
     } else {

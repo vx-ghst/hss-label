@@ -8,6 +8,8 @@ import {
 const spotifyId = '4zKj7Q8J3R9lj8MqWmSqCa';
 
 it('construit uniquement des lecteurs Spotify et Apple Music à partir de chemins autorisés', () => {
+  expect(parseSpotifyLink(`https://open.spotify.com/album/${spotifyId}`)?.height).toBe(352);
+  expect(parseSpotifyLink(`https://open.spotify.com/album/${spotifyId}`, true)?.height).toBe(152);
   expect(
     parseSpotifyLink(`https://open.spotify.com/intl-fr/track/${spotifyId}?si=tracking`),
   ).toEqual({

@@ -58,56 +58,65 @@
           @for (release of releases; track release.id; let index = $index) {
             <article
               class="carousel-slide release-slide"
-              [class.no-cover]="!release.image"
               [attr.inert]="releaseCarousel.activeIndex() === index ? null : ''"
               [attr.aria-hidden]="releaseCarousel.activeIndex() === index ? null : 'true'"
               [attr.aria-label]="text.releasePosition(index + 1, releases.length)"
             >
-              @if (release.image) {
-                <img
-                  [src]="release.image"
-                  [alt]="text.cover(release.title)"
-                  loading="lazy"
-                  width="700"
-                  height="700"
-                />
-              }
-              <div class="carousel-copy">
-                <p class="eyebrow release-kicker">
-                  {{ text.releaseAvailability[release.releaseState] }} ·
-                  {{ text.releaseType[release.type] }}
-                </p>
-                <h3>{{ release.title }}</h3>
-                <hss-release-artists [release]="release" />
-                <time [attr.datetime]="release.date"
-                  >{{ text.releaseDate }} · {{ formatDateOnly(release.date) }}</time
-                >
-                <div class="release-actions">
-                  @if (release.releaseState === 'upcoming' && release.presaveUrl) {
-                    <a
-                      class="button"
-                      [href]="release.presaveUrl"
-                      data-presave
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >{{ text.presave }} <span aria-hidden="true">↗</span></a
-                    >
+              <div class="release-intro" [class.with-cover]="release.image">
+                @if (release.image) {
+                  <img
+                    class="release-cover"
+                    [src]="release.image"
+                    [alt]="text.cover(release.title)"
+                    loading="lazy"
+                    width="700"
+                    height="700"
+                  />
+                }
+                <div class="carousel-copy">
+                  <p class="eyebrow release-kicker">
+                    {{ text.releaseAvailability[release.releaseState] }} ·
+                    {{ text.releaseType[release.type] }}
+                  </p>
+                  <h3>{{ release.title }}</h3>
+                  <hss-release-artists [release]="release" />
+                  <time [attr.datetime]="release.date"
+                    >{{ text.releaseDate }} · {{ formatDateOnly(release.date) }}</time
+                  >
+                  <div class="release-actions">
+                    @if (release.releaseState === 'upcoming') {
+                      @if (tooFmUrl(release.presaveUrl); as url) {
+                        <a
+                          class="button"
+                          [href]="url"
+                          data-presave
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >{{ text.presave }} <span aria-hidden="true">↗</span></a
+                        >
+                      }
+                    }
                     <a class="text-link" [routerLink]="['/releases', release.slug]">{{
                       text.releaseDetails
                     }}</a>
-                  } @else {
-                    <a class="button" [routerLink]="['/releases', release.slug]">
-                      {{
-                        release.releaseState === 'available' &&
-                        (release.listenUrl || release.spotifyUrl || release.appleMusicUrl)
-                          ? text.listenNow
-                          : text.releaseDetails
-                      }}
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  }
+                  </div>
                 </div>
               </div>
+              @if (release.releaseState === 'available') {
+                @if (release.spotifyUrl || release.appleMusicUrl) {
+                  <hss-release-platform-player
+                    [release]="release"
+                    [active]="releaseCarousel.activeIndex() === index"
+                  />
+                }
+                @if (tooFmUrl(release.listenUrl); as url) {
+                  <div class="release-actions">
+                    <a class="button" [href]="url" target="_blank" rel="noopener noreferrer"
+                      >{{ text.allPlatforms }} <span aria-hidden="true">↗</span></a
+                    >
+                  </div>
+                }
+              }
             </article>
           }
         </div>

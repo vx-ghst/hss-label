@@ -30,7 +30,7 @@ export function parseTooFmUrl(value: string): string | undefined {
   return url.href;
 }
 
-export function parseSpotifyLink(value: string): MusicPlayerLink | undefined {
+export function parseSpotifyLink(value: string, compact = false): MusicPlayerLink | undefined {
   const url = parseHttpsUrl(value);
   if (url?.hostname !== 'open.spotify.com') return undefined;
   const match =
@@ -42,7 +42,7 @@ export function parseSpotifyLink(value: string): MusicPlayerLink | undefined {
   return {
     href: `https://open.spotify.com/${type}/${id}`,
     embed: `https://open.spotify.com/embed/${type}/${id}?theme=0`,
-    height: type === 'track' ? 152 : 352,
+    height: type === 'track' || compact ? 152 : 352,
   };
 }
 

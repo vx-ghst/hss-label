@@ -1,18 +1,36 @@
 @let copy = text();
 @let available = consent.availability;
-@if (consent.ready() && configured && !consent.choice()) {
+@if (consent.ready() && !consent.choice()) {
   <section class="privacy-banner" aria-labelledby="privacy-banner-title">
     <div>
       <h2 id="privacy-banner-title">{{ siteCopy().privacyPreferences }}</h2>
       <p>
         {{ copy.summary }} <a routerLink="/confidentialite">{{ siteCopy().privacy }}</a>
       </p>
+      <p>
+        <strong>{{ copy.media }}</strong> · {{ copy.mediaDetails }}
+      </p>
+      <ul class="provider-links">
+        @for (provider of allMedia; track provider) {
+          <li>
+            <a [href]="privacyUrl(provider)" target="_blank" rel="noopener noreferrer">{{
+              siteCopy().providerPrivacy(providers[provider].name)
+            }}</a>
+          </li>
+        }
+      </ul>
     </div>
     <div class="actions">
-      <button type="button" (click)="save({ statistics: true, marketing: true }, dialog)">
+      <button
+        type="button"
+        (click)="save({ statistics: true, marketing: true, media: allMedia }, dialog)"
+      >
         {{ copy.accept }}
       </button>
-      <button type="button" (click)="save({ statistics: false, marketing: false }, dialog)">
+      <button
+        type="button"
+        (click)="save({ statistics: false, marketing: false, media: [] }, dialog)"
+      >
         {{ copy.refuse }}
       </button>
       <button
@@ -76,23 +94,47 @@
         }
       </p>
     </div>
+    <fieldset aria-describedby="privacy-media-details">
+      <legend>{{ copy.media }}</legend>
+      <p id="privacy-media-details">{{ copy.mediaDetails }}</p>
+      @for (provider of allMedia; track provider) {
+        <div class="provider-choice">
+          <label>
+            <input
+              type="checkbox"
+              #providerChoice
+              [checked]="media().includes(provider)"
+              (change)="setMedia(provider, providerChoice.checked)"
+            />
+            {{ providers[provider].name }}
+          </label>
+          <a [href]="privacyUrl(provider)" target="_blank" rel="noopener noreferrer">{{
+            siteCopy().providerPrivacy(providers[provider].name)
+          }}</a>
+        </div>
+      }
+    </fieldset>
   </div>
 
   <a routerLink="/confidentialite" (click)="dialog.close()">{{ siteCopy().privacy }}</a>
-  @if (configured) {
-    <div class="actions">
-      <button type="button" (click)="save({ statistics: true, marketing: true }, dialog)">
-        {{ copy.accept }}
-      </button>
-      <button type="button" (click)="save({ statistics: false, marketing: false }, dialog)">
-        {{ copy.refuse }}
-      </button>
-      <button
-        type="button"
-        (click)="save({ statistics: statistics(), marketing: marketing() }, dialog)"
-      >
-        {{ copy.save }}
-      </button>
-    </div>
-  }
+  <div class="actions">
+    <button
+      type="button"
+      (click)="save({ statistics: true, marketing: true, media: allMedia }, dialog)"
+    >
+      {{ copy.accept }}
+    </button>
+    <button
+      type="button"
+      (click)="save({ statistics: false, marketing: false, media: [] }, dialog)"
+    >
+      {{ copy.refuse }}
+    </button>
+    <button
+      type="button"
+      (click)="save({ statistics: statistics(), marketing: marketing(), media: media() }, dialog)"
+    >
+      {{ copy.save }}
+    </button>
+  </div>
 </dialog>

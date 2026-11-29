@@ -1,26 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { mediaPrivacyUrl, mediaProviders, type MediaProvider } from '../core/external-media';
 import { LanguageService } from '../core/language.service';
-
-const providers = {
-  spotify: {
-    name: 'Spotify',
-    privacy: 'https://www.spotify.com/be-fr/legal/privacy-policy/',
-  },
-  appleMusic: {
-    name: 'Apple Music',
-    privacy: 'https://www.apple.com/legal/privacy/data/fr/apple-music/',
-    privacyEn: 'https://www.apple.com/legal/privacy/data/en/apple-music/',
-  },
-  youtube: {
-    name: 'YouTube',
-    privacy: 'https://policies.google.com/privacy?hl=fr',
-    privacyEn: 'https://policies.google.com/privacy?hl=en',
-  },
-  tooFm: {
-    name: 'Too.fm',
-    privacy: 'https://toolost.com/privacy-policy',
-  },
-};
 
 @Component({
   selector: 'hss-embed-privacy-notice',
@@ -37,6 +17,7 @@ const providers = {
     <p [id]="noticeId()">
       {{ text.embedConnection(providerDetails().name) }}
       {{ text.embedTrackers[provider()] }}
+      {{ text.rememberMediaPermission }}
       <a class="text-link" [href]="privacyUrl()" target="_blank" rel="noopener noreferrer">
         {{ text.providerPrivacy(providerDetails().name) }} <span aria-hidden="true">↗</span>
       </a>
@@ -44,14 +25,11 @@ const providers = {
   `,
 })
 export class EmbedPrivacyNotice {
-  readonly provider = input.required<keyof typeof providers>();
+  readonly provider = input.required<MediaProvider>();
   readonly noticeId = input.required<string>();
   protected readonly language = inject(LanguageService);
-  protected readonly providerDetails = computed(() => providers[this.provider()]);
-  protected readonly privacyUrl = computed(() => {
-    const provider = this.providerDetails();
-    return this.language.language() === 'en' && 'privacyEn' in provider
-      ? provider.privacyEn
-      : provider.privacy;
-  });
+  protected readonly providerDetails = computed(() => mediaProviders[this.provider()]);
+  protected readonly privacyUrl = computed(() =>
+    mediaPrivacyUrl(this.provider(), this.language.language()),
+  );
 }

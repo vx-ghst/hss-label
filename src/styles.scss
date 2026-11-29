@@ -251,14 +251,23 @@ button {
   margin-top: 0;
 }
 .carousel-track,
+.profile-video-track,
+.music-gallery-card {
+  border: 1px solid var(--line);
+}
+.carousel-track,
 .profile-video-track {
   display: flex;
   overflow-x: auto;
-  border: 1px solid var(--line);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
+}
+.carousel-slide,
+.profile-video-slide,
+.music-gallery-card {
+  background: var(--surface);
 }
 .carousel-slide,
 .profile-video-slide {
@@ -266,7 +275,6 @@ button {
   min-width: 0;
   display: grid;
   scroll-snap-align: start;
-  background: var(--surface);
 }
 .video-track,
 .profile-video-track {
