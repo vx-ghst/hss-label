@@ -127,9 +127,7 @@ describe('HSS Label', () => {
       'The legal notice is awaiting approval.',
     );
     await navigate('/confidentialite');
-    expect(app.querySelector('main p')?.textContent).toContain(
-      'The privacy policy is awaiting approval.',
-    );
+    expect(app.querySelector('main h2')?.textContent).toContain('Draft privacy policy');
     await navigate('/mentions-legales');
     select('fr');
     expect(router.url).toBe('/mentions-legales');

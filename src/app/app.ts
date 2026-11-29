@@ -23,14 +23,20 @@ import type { PageKey } from './app.routes';
 import { findPublishedArtistBySlug } from './core/artists';
 import { site } from './core/content';
 import { LanguageService } from './core/language.service';
+import { MusicAnalytics } from './core/music-analytics.service';
 import { beatsReady } from './core/publication';
 import { findPublishedReleaseBySlug } from './core/releases';
 import { resolveMerchMenuItem, SectionVisibilityService } from './core/section-visibility';
+import { PrivacyPreferences } from './shared/privacy-preferences';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
-  host: { '(document:click)': 'dismissMenuOnOutsideClick($event)' },
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, PrivacyPreferences],
+  host: {
+    '(document:click)': 'dismissMenuOnOutsideClick($event)',
+    '(click)': 'analytics.outboundClick($event)',
+    '(auxclick)': 'analytics.outboundClick($event)',
+  },
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -39,6 +45,7 @@ export class App {
   private readonly router = inject(Router);
   private readonly pageTitle = inject(Title);
   protected readonly languages = inject(LanguageService);
+  protected readonly analytics = inject(MusicAnalytics);
   protected readonly copy = this.languages.copy;
   protected readonly site = site;
   protected readonly sections = this.sectionVisibility.menuSections;

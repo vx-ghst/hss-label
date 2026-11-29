@@ -30,7 +30,7 @@ Sveltia enregistre les fichiers dans `public/media/uploads` avec des URL sous `/
 
 ## Pages légales à valider
 
-Les quatre documents peuvent être complétés indépendamment dans `src/app/core/legal-content.ts`. Les rubriques utilisent du Markdown. Le site indique actuellement que les textes sont en cours de validation. **La publication reste bloquée jusqu'à validation des textes.**
+Les quatre documents peuvent être complétés indépendamment dans `src/app/core/legal-content.ts`. Les rubriques utilisent du Markdown. Les politiques de confidentialité FR et EN sont des projets en cours de validation. Les mentions légales restent à compléter. **La publication reste bloquée jusqu'à validation des textes.**
 
 ### Informations à demander à l'ASBL
 
@@ -46,10 +46,26 @@ Les quatre documents peuvent être complétés indépendamment dans `src/app/cor
 | Service | Comportement à décrire et à vérifier sur le domaine cible |
 | --- | --- |
 | Langue | Le choix FR/EN est conservé localement dans le navigateur sous `hss-language`. |
-| Cloudflare Pages | Héberge les pages statiques. Confirmer les journaux, fonctionnalités de performance et scripts éventuellement ajoutés dans le tableau de bord. Aucun SDK de mesure d'audience n'a été trouvé dans l'application. |
+| Cloudflare Pages | Héberge les pages statiques. Confirmer les journaux et les scripts ou fonctionnalités de mesure que Cloudflare pourrait ajouter au site. |
 | Sveltia, GitHub, OAuth et unpkg | Réservés à l'administration. Le chargement de Sveltia est déclenché par l'accès à /admin/. |
 | YouTube | Les miniatures des vidéos actuelles sont servies localement. Le lecteur `youtube-nocookie.com` est créé après l'action de lecture. Une miniature distante saisie dans le CMS n'est pas chargée par le composant. |
 | Spotify et Apple Music | Les lecteurs intégrés sont créés à la sélection d'une plateforme. Les liens directs redirigent vers la plateforme. |
 | Too.fm | Lien direct de pré-save ou d'écoute. Si l'option de pré-save intégré est activée, le cadre est créé sur demande. Confirmer les données de campagne que HSS reçoit réellement. |
 | Lecteur HSS | Lit un MP3 hébergé avec le site quand l'utilisateur lance l'extrait. |
+
+## Activation de GA4 et Meta Pixel
+
+Renseigner les variables de build dans l’environnement Cloudflare Pages voulu, après validation de la politique de confidentialité FR/EN. Les deux identifiants sont publics et propres aux comptes HSS. Les valeurs absentes ou invalides désactivent le service concerné. Les previews peuvent rester sans identifiants ou utiliser des propriétés de test dédiées.
+
+| Variable | Valeur attendue |
+| --- | --- |
+| `HSS_GA4_MEASUREMENT_ID` | ID de mesure du flux Web GA4 HSS, au format `G-XXXXXXXXXX`. |
+| `HSS_META_PIXEL_ID` | ID numérique du pixel Web HSS dans le Gestionnaire d’évènements Meta. |
+| `HSS_ANALYTICS_PRIVACY_APPROVED` | `1` après validation et mise à jour des textes FR/EN. Toute autre valeur garde les deux services désactivés. |
+| `HSS_CONSENT_DAYS` | Facultatif. Nombre entier de jours entre 1 et 365, 180 par défaut. Indiquer la durée retenue dans les deux versions de la politique. |
+
+- **GA4** · Désactiver la mesure améliorée du flux Web, dont les pages vues automatiques sur changements d’historique. Le site émet un seul `page_view` par changement de page canonique et émet `artist_view`, `release_view`, `music_platform_click` et `presave_click` manuellement. Désactiver les signaux Google, la collecte de données fournies par les utilisateurs et les destinations publicitaires reliées au tag. Vérifier la conservation des données utilisateur/événement et l’option de réinitialisation à chaque activité. [Comptage manuel dans GA4](https://developers.google.com/analytics/devguides/collection/ga4/views?technology=websites) · [Conservation GA4](https://support.google.com/analytics/answer/7667196?hl=fr)
+- **Meta** · Le pixel image émet `PageView`, `ViewContent`, `MusicPlatformClick` et `PresaveClick`. HSS ne transmet aucun identifiant publicitaire avec le pixel, ce qui limite l’attribution. Garder le rapprochement avancé et la configuration automatique désactivés dans le compte. Confirmer les durées de conservation des événements et des audiences selon les conditions et réglages Meta. [Pixel image Meta](https://developers.facebook.com/documentation/meta-pixel/advanced#install-the-pixel-using-an-img-tag)
+- **Événements** · `platform` vaut `spotify`, `apple_music` ou `too_fm`. Les événements de pré-save indiquent `platform=too_fm` et `interaction=link` ou `embed`. Les fiches sont mesurées par type (`content_type=artist` ou `release`) et regroupées sous `/artistes/:slug` ou `/releases/:slug`. Les paramètres d’URL, fragments, slugs et liens sortants complets sont exclus des événements. Les clics mesurent des intentions. Aucun événement d’achat, d’écoute ou de confirmation de pré-save n’est émis.
+- **Vérification du domaine** · Confirmer les rôles et destinataires, garanties de transfert, durées de conservation et coordonnées utiles dans les textes FR/EN. Dans un navigateur avec un profil vierge, ouvrir l’onglet Réseau avant de visiter le site. Tester le refus, puis chaque accord séparé, l’accord complet et le retrait via le pied de page. Vérifier également le trafic sur un chargement direct et sur les navigations Angular, avec contrôle dans GA4 DebugView et Meta Test Events sur des propriétés dédiées. [Checklist cookies de l’APD belge](https://www.autoriteprotectiondonnees.be/publications/checklist-cookies.pdf)
 

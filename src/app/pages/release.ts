@@ -3,6 +3,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../core/language.service';
 import { formatDateOnly } from '../core/localized-content';
+import { MusicAnalytics } from '../core/music-analytics.service';
 import { parseTooFmUrl } from '../core/release-links.mjs';
 import { findPublishedReleaseBySlug, releaseDescription } from '../core/releases';
 import { ReleaseArtists } from '../shared/release-artists';
@@ -62,7 +63,12 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
           @if (presaveUrl(); as url) {
             <div class="page-block">
               <div class="release-actions">
-                <a class="button" [href]="url" target="_blank" rel="noopener noreferrer"
+                <a
+                  class="button"
+                  [href]="url"
+                  data-presave
+                  target="_blank"
+                  rel="noopener noreferrer"
                   >{{ text.presave }} <span aria-hidden="true">↗</span></a
                 >
                 @if (entry.embedPresave) {
@@ -70,7 +76,7 @@ import { ReleasePreviewPlayer } from '../shared/release-preview-player';
                     class="text-link presave-toggle"
                     type="button"
                     [attr.aria-expanded]="showPresave()"
-                    (click)="showPresave.update((visible) => !visible)"
+                    (click)="togglePresave()"
                   >
                     {{ showPresave() ? text.hidePresave : text.showPresave }}
                   </button>
@@ -119,6 +125,7 @@ export class ReleasePage {
   readonly slug = input.required<string>();
   private readonly language = inject(LanguageService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly analytics = inject(MusicAnalytics);
   protected readonly copy = this.language.copy;
   protected readonly release = computed(() => findPublishedReleaseBySlug(this.slug()));
   protected readonly description = computed(() => {
@@ -137,5 +144,11 @@ export class ReleasePage {
 
   protected displayDate(date: string): string {
     return formatDateOnly(date, this.language.language());
+  }
+
+  protected togglePresave(): void {
+    const visible = !this.showPresave();
+    this.showPresave.set(visible);
+    if (visible) this.analytics.presaveClick('embed');
   }
 }

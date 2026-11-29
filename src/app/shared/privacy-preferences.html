@@ -1,0 +1,98 @@
+@let copy = text();
+@let available = consent.availability;
+@if (consent.ready() && configured && !consent.choice()) {
+  <section class="privacy-banner" aria-labelledby="privacy-banner-title">
+    <div>
+      <h2 id="privacy-banner-title">{{ siteCopy().privacyPreferences }}</h2>
+      <p>
+        {{ copy.summary }} <a routerLink="/confidentialite">{{ siteCopy().privacy }}</a>
+      </p>
+    </div>
+    <div class="actions">
+      <button type="button" (click)="save({ statistics: true, marketing: true }, dialog)">
+        {{ copy.accept }}
+      </button>
+      <button type="button" (click)="save({ statistics: false, marketing: false }, dialog)">
+        {{ copy.refuse }}
+      </button>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="privacy-preferences"
+        (click)="openPreferences()"
+      >
+        {{ copy.customize }}
+      </button>
+    </div>
+  </section>
+}
+
+<dialog #dialog id="privacy-preferences" aria-labelledby="privacy-dialog-title">
+  <div class="dialog-header">
+    <h2 id="privacy-dialog-title" tabindex="-1" autofocus>{{ siteCopy().privacyPreferences }}</h2>
+    <button type="button" (click)="dialog.close()">{{ copy.close }}</button>
+  </div>
+
+  <div class="categories">
+    <div>
+      <h3>{{ copy.essential }}</h3>
+      <p>{{ copy.essentialDetails }}</p>
+    </div>
+    <div>
+      <label>
+        <input
+          type="checkbox"
+          #statisticsChoice
+          [checked]="statistics()"
+          [disabled]="!available.statistics"
+          aria-describedby="privacy-statistics-details"
+          (change)="statistics.set(statisticsChoice.checked)"
+        />
+        {{ copy.statistics }}
+      </label>
+      <p id="privacy-statistics-details">
+        {{ copy.statisticsDetails }}
+        @if (!available.statistics) {
+          {{ copy.unavailable }}
+        }
+      </p>
+    </div>
+    <div>
+      <label>
+        <input
+          type="checkbox"
+          #marketingChoice
+          [checked]="marketing()"
+          [disabled]="!available.marketing"
+          aria-describedby="privacy-marketing-details"
+          (change)="marketing.set(marketingChoice.checked)"
+        />
+        {{ copy.marketing }}
+      </label>
+      <p id="privacy-marketing-details">
+        {{ copy.marketingDetails }}
+        @if (!available.marketing) {
+          {{ copy.unavailable }}
+        }
+      </p>
+    </div>
+  </div>
+
+  <a routerLink="/confidentialite" (click)="dialog.close()">{{ siteCopy().privacy }}</a>
+  @if (configured) {
+    <div class="actions">
+      <button type="button" (click)="save({ statistics: true, marketing: true }, dialog)">
+        {{ copy.accept }}
+      </button>
+      <button type="button" (click)="save({ statistics: false, marketing: false }, dialog)">
+        {{ copy.refuse }}
+      </button>
+      <button
+        type="button"
+        (click)="save({ statistics: statistics(), marketing: marketing() }, dialog)"
+      >
+        {{ copy.save }}
+      </button>
+    </div>
+  }
+</dialog>

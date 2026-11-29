@@ -129,16 +129,28 @@ nav a:hover {
 footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.6rem 1.5rem;
   padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter);
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.8rem;
 }
-footer a {
+footer a,
+footer button {
+  min-block-size: 44px;
   text-underline-offset: 0.25em;
 }
-footer a:hover {
+footer button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+footer a:hover,
+footer button:hover {
   color: var(--ink);
 }
 .skip {

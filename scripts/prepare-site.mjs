@@ -33,7 +33,25 @@ export function prepareIndex(template, env = process.env) {
     env.CF_PAGES === '1' &&
     env.CF_PAGES_BRANCH === productionBranch &&
     env.HSS_ENABLE_INDEXING === '1';
-  return publicIndexing ? template.replace(noindex, '') : template;
+  const index = publicIndexing ? template.replace(noindex, '') : template;
+  const settings = [];
+  const days = env.HSS_CONSENT_DAYS;
+  if (/^[1-9]\d{0,2}$/.test(days) && Number(days) <= 365) {
+    settings.push(`<meta name="hss-consent-days" content="${days}" />`);
+  }
+  if (env.HSS_ANALYTICS_PRIVACY_APPROVED === '1') {
+    const ga4Id = env.HSS_GA4_MEASUREMENT_ID;
+    const metaId = env.HSS_META_PIXEL_ID;
+    if (/^G-[A-Z0-9]{10}$/.test(ga4Id)) {
+      settings.push(`<meta name="hss-ga4-measurement-id" content="${ga4Id}" />`);
+    }
+    if (/^\d{1,32}$/.test(metaId)) {
+      settings.push(`<meta name="hss-meta-pixel-id" content="${metaId}" />`);
+    }
+  }
+  return settings.length
+    ? index.replace('</head>', `  ${settings.join('\n    ')}\n  </head>`)
+    : index;
 }
 
 export function collectMedia({ artists, videos, releases, asbl, settings }) {

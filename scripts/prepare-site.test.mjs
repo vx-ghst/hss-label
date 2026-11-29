@@ -22,6 +22,31 @@ test('seul un build Pages sur main avec une autorisation explicite retire noinde
   assert.throws(() => prepareIndex('<head></head>', {}), /robots/);
 });
 
+test('expose uniquement les identifiants valides après validation explicite de la politique', () => {
+  const template = '<head><meta name="robots" content="noindex, nofollow" /></head>';
+  const ids = { HSS_GA4_MEASUREMENT_ID: 'G-TEST123456', HSS_META_PIXEL_ID: '1234567890' };
+  const approved = { HSS_ANALYTICS_PRIVACY_APPROVED: '1' };
+
+  assert.equal(prepareIndex(template, ids), template);
+  assert.equal(prepareIndex(template, approved), template);
+  assert.equal(
+    prepareIndex(template, { ...approved, HSS_GA4_MEASUREMENT_ID: '"><script>' }),
+    template,
+  );
+  assert.equal(prepareIndex(template, { ...approved, HSS_META_PIXEL_ID: '123x' }), template);
+  assert.equal(prepareIndex(template, { HSS_CONSENT_DAYS: '366' }), template);
+  const gaOnly = prepareIndex(template, {
+    ...approved,
+    HSS_GA4_MEASUREMENT_ID: ids.HSS_GA4_MEASUREMENT_ID,
+  });
+  assert.match(gaOnly, /name="hss-ga4-measurement-id" content="G-TEST123456"/);
+  assert.doesNotMatch(gaOnly, /hss-meta-pixel-id/);
+  const both = prepareIndex(template, { ...approved, ...ids, HSS_CONSENT_DAYS: '90' });
+  assert.match(both, /name="hss-meta-pixel-id" content="1234567890"/);
+  assert.match(both, /name="hss-consent-days" content="90"/);
+  assert.doesNotMatch(both, /<script|https:\/\//);
+});
+
 test('sélectionne les médias, y compris les galeries, les images traduites et les liens Markdown', () => {
   const resources = collectMedia({
     artists: [

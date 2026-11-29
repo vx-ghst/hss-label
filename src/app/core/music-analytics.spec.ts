@@ -1,0 +1,261 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { vi } from 'vitest';
+import { App } from '../app';
+import { routes } from '../app.routes';
+import { ANALYTICS_SETTINGS } from './analytics-settings';
+import { publishedArtists } from './artists';
+import { LANGUAGE_STORAGE_KEY, LanguageService } from './language.service';
+import { CONSENT_STORAGE_KEY, PrivacyConsent } from './privacy-consent.service';
+import { publishedReleases } from './releases';
+
+const ga4Id = 'G-TEST123456';
+const metaId = '1234567890';
+const optOut = `ga-disable-${ga4Id}`;
+const gaWindow = window as Window & { dataLayer?: IArguments[]; [optOut]?: boolean };
+const artist = publishedArtists[0];
+const release = publishedReleases[0];
+
+describe('Consentement et mesure HSS', () => {
+  let fixture: ComponentFixture<App>;
+  let app: HTMLElement;
+  let consent: PrivacyConsent;
+  let router: Router;
+  let pixels: URL[];
+
+  const googleScript = () => document.querySelector<HTMLScriptElement>('script[src*="/gtag/js"]');
+  const googleCommands = () => gaWindow.dataLayer?.map((command) => Array.from(command)) ?? [];
+  const googleEvents = () => googleCommands().filter(([command]) => command === 'event');
+  const metaEvents = () => pixels.map(({ searchParams }) => searchParams.get('ev'));
+
+  async function setup(statistics = ga4Id, marketing = metaId) {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        {
+          provide: ANALYTICS_SETTINGS,
+          useValue: { ga4Id: statistics, metaId: marketing, consentDays: 30 },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(App);
+    app = fixture.nativeElement;
+    consent = TestBed.inject(PrivacyConsent);
+    router = TestBed.inject(Router);
+    await navigate(`/artistes/${artist.slug}?private=personal#fragment`);
+  }
+
+  async function navigate(url: string) {
+    await router.navigateByUrl(url);
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  function linkClick(href: string, presave = false) {
+    const link = document.createElement('a');
+    link.href = href;
+    if (presave) link.setAttribute('data-presave', '');
+    const icon = document.createElement('span');
+    link.append(icon);
+    app.append(link);
+    document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    icon.click();
+    link.remove();
+  }
+
+  beforeEach(() => {
+    pixels = [];
+    vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation((src) => {
+      if (src.startsWith('https://www.facebook.com/tr?')) pixels.push(new URL(src));
+    });
+  });
+
+  afterEach(() => {
+    googleScript()?.remove();
+    delete gaWindow.dataLayer;
+    delete gaWindow[optOut];
+    localStorage.removeItem(CONSENT_STORAGE_KEY);
+    localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    document.documentElement.lang = 'fr';
+    vi.restoreAllMocks();
+  });
+
+  it('ne charge aucun suivi avant choix ou après un refus, en FR et EN', async () => {
+    await setup();
+    expect(app.querySelector('.privacy-banner')?.textContent).toContain('Tout refuser');
+    expect(app.querySelector('footer button')?.textContent).toContain(
+      'Préférences de confidentialité',
+    );
+    linkClick('https://open.spotify.com/artist/test');
+    expect(googleScript()).toBeNull();
+    expect(metaEvents()).toEqual([]);
+    TestBed.inject(LanguageService).select('en');
+    fixture.detectChanges();
+    expect(app.querySelector('.privacy-banner')?.textContent).toContain('Customize');
+    expect(app.querySelector('footer button')?.textContent).toContain('Privacy preferences');
+    app.querySelectorAll<HTMLButtonElement>('.privacy-banner button')[1].click();
+    await navigate('/confidentialite');
+    expect(app.querySelector('main')?.textContent).toContain('Draft privacy policy');
+    expect(app.querySelector('.privacy-banner')).toBeNull();
+    expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({
+      statistics: false,
+      marketing: false,
+    });
+    expect(googleScript()).toBeNull();
+    expect(metaEvents()).toEqual([]);
+  });
+
+  it('autorise GA4 seul et compte une seule page vue par route canonique', async () => {
+    await setup();
+    consent.save({ statistics: true, marketing: false });
+    expect(googleScript()?.src).toBe(`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`);
+    expect(googleCommands()).toEqual([]);
+    googleScript()?.dispatchEvent(new Event('load'));
+    expect(googleCommands().filter(([command]) => command === 'consent')).toEqual([
+      [
+        'consent',
+        'default',
+        {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+        },
+      ],
+      [
+        'consent',
+        'update',
+        {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'granted',
+        },
+      ],
+    ]);
+    expect(googleCommands().find(([command]) => command === 'config')?.[2]).toMatchObject({
+      send_page_view: false,
+    });
+
+    await navigate(`/artistes/${artist.slug}#different`);
+    await navigate(`/releases/${release.slug}?email=private`);
+    await navigate(`/releases/${release.slug}#listen`);
+    linkClick('https://open.spotify.com/track/test?email=private');
+    linkClick('https://music.apple.com/be/album/test/1');
+    linkClick('https://too.fm/listen');
+    linkClick('https://too.fm/presave', true);
+    linkClick('https://open.spotify.com.example.org/track/test');
+    expect(googleEvents().map(([, name]) => name)).toEqual([
+      'page_view',
+      'artist_view',
+      'page_view',
+      'release_view',
+      'music_platform_click',
+      'music_platform_click',
+      'music_platform_click',
+      'presave_click',
+    ]);
+    expect(
+      googleEvents()
+        .slice(-4)
+        .map(([, , data]) => data.platform),
+    ).toEqual(['spotify', 'apple_music', 'too_fm', 'too_fm']);
+    expect(JSON.stringify(googleCommands())).not.toMatch(/private=|email=|#listen|\/track\/test/);
+    expect(JSON.stringify(googleCommands())).not.toContain(artist.slug);
+    expect(JSON.stringify(googleCommands())).not.toContain(release.slug);
+    expect(metaEvents()).toEqual([]);
+  });
+
+  it('autorise Meta seul et capte uniquement des actions musicales explicites', async () => {
+    await setup();
+    consent.save({ statistics: false, marketing: true });
+    await navigate(`/releases/${release.slug}?private=personal`);
+    linkClick('https://too.fm/listen');
+    linkClick('https://too.fm/presave?email=private', true);
+    expect(metaEvents()).toEqual([
+      'PageView',
+      'ViewContent',
+      'PageView',
+      'ViewContent',
+      'MusicPlatformClick',
+      'PresaveClick',
+    ]);
+    expect(pixels.at(-1)?.searchParams.get('cd[interaction]')).toBe('link');
+    expect(pixels.at(-1)?.searchParams.get('dl')).toBe(`${location.origin}/releases/:slug`);
+    expect(pixels.map(String).join()).not.toMatch(/personal|email=|too\.fm/);
+    expect(googleScript()).toBeNull();
+  });
+
+  it('arrête chaque fournisseur indépendamment et garde un choix après changement d’onglet', async () => {
+    await setup();
+    consent.save({ statistics: true, marketing: true });
+    googleScript()?.dispatchEvent(new Event('load'));
+    expect(metaEvents()).toEqual(['PageView', 'ViewContent']);
+    expect(googleEvents()).toHaveLength(2);
+
+    const stored = JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!);
+    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify({ ...stored, statistics: false }));
+    window.dispatchEvent(new StorageEvent('storage', { key: CONSENT_STORAGE_KEY }));
+    await navigate(`/releases/${release.slug}`);
+    expect(gaWindow[optOut]).toBe(true);
+    expect(googleEvents()).toHaveLength(2);
+    expect(metaEvents()).toEqual(['PageView', 'ViewContent', 'PageView', 'ViewContent']);
+
+    consent.save({ statistics: false, marketing: false });
+    await navigate('/confidentialite');
+    linkClick('https://too.fm/listen');
+    expect(googleEvents()).toHaveLength(2);
+    expect(metaEvents()).toHaveLength(4);
+  });
+
+  it('ne configure pas la balise si le consentement est retiré pendant son chargement', async () => {
+    await setup();
+    consent.save({ statistics: true, marketing: false });
+    consent.save({ statistics: false, marketing: false });
+    googleScript()?.dispatchEvent(new Event('load'));
+    expect(googleCommands()).toEqual([]);
+    expect(gaWindow[optOut]).toBe(true);
+  });
+
+  it('restaure les choix valides et les désactive à expiration', async () => {
+    const expiresAt = Date.now() + 60_000;
+    localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify({
+        scope: `${ga4Id}:${metaId}`,
+        statistics: false,
+        marketing: true,
+        expiresAt,
+      }),
+    );
+    await setup();
+    expect(metaEvents()).toEqual(['PageView', 'ViewContent']);
+    expect(app.querySelector('.privacy-banner')).toBeNull();
+    vi.spyOn(Date, 'now').mockReturnValue(expiresAt);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(consent.choice()).toBeNull();
+    expect(localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
+    await navigate(`/releases/${release.slug}`);
+    expect(metaEvents()).toHaveLength(2);
+    expect(app.querySelector('.privacy-banner')).not.toBeNull();
+  });
+
+  it('ignore les accords persistés si aucun identifiant n’est configuré', async () => {
+    localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify({
+        scope: `${ga4Id}:${metaId}`,
+        statistics: true,
+        marketing: true,
+        expiresAt: Date.now() + 60_000,
+      }),
+    );
+    await setup('', '');
+    expect(consent.choice()).toBeNull();
+    expect(app.querySelectorAll('dialog input:disabled')).toHaveLength(2);
+    expect(app.querySelector('.privacy-banner')).toBeNull();
+    expect(googleScript()).toBeNull();
+    expect(metaEvents()).toEqual([]);
+  });
+});

@@ -1,0 +1,92 @@
+.privacy-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1rem var(--gutter);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  scroll-snap-align: start;
+}
+
+.privacy-banner > div:first-child {
+  flex: 1 1 25rem;
+}
+
+h2 {
+  font:
+    700 1.125rem / 1.2 system-ui,
+    sans-serif;
+  text-transform: none;
+}
+
+p {
+  font-size: 0.875rem;
+  margin-block-start: 0.35rem;
+}
+
+button {
+  min-block-size: 44px;
+  border: 1px solid var(--muted);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.actions,
+.dialog-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.dialog-header {
+  align-items: center;
+  justify-content: space-between;
+}
+
+dialog {
+  inline-size: min(38rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+dialog .actions,
+.categories {
+  margin-block-start: 1rem;
+}
+
+.categories > div {
+  padding-block: 0.6rem;
+  border-block-start: 1px solid var(--line);
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+input {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  margin: 0;
+}
