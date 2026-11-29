@@ -1,3 +1,13 @@
+# Angular's generated modulepreload URLs are relative to the document base.
+# Cloudflare Pages' automatic Early Hints resolve them against nested route URLs
+# instead (e.g. /artistes/dr-reikai/chunk-*.js), causing spurious 404s.
+# Preserve automatic Early Hints at the site root and suppress only on nested routes.
+/artistes/*
+  ! Link
+
+/releases/*
+  ! Link
+
 /admin
   X-Robots-Tag: noindex, nofollow
 
