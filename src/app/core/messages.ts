@@ -105,6 +105,7 @@ const fr = {
   beatsDescription:
     'Écoutez les instrumentales de HighSchool Surgery et achetez vos licences sur BeatStars.',
   openBeatStars: 'Voir la boutique complète',
+  openBeatStarsPlayer: 'Ouvrir le lecteur BeatStars',
   closeBeatStarsPlayer: 'Fermer le lecteur BeatStars',
   beatStarsPlayerTitle: 'Catalogue HighSchool Surgery · BeatStars Blaze Player',
   beatStarsPlayerError:
@@ -222,6 +223,7 @@ export const messages = {
     showTickets: 'Tickets',
     beatsDescription: 'Listen to HighSchool Surgery instrumentals and buy licences on BeatStars.',
     openBeatStars: 'View the full store',
+    openBeatStarsPlayer: 'Open the BeatStars player',
     closeBeatStarsPlayer: 'Close the BeatStars player',
     beatStarsPlayerTitle: 'HighSchool Surgery catalogue · BeatStars Blaze Player',
     beatStarsPlayerError: 'The BeatStars player could not load. Try again or open the full store.',

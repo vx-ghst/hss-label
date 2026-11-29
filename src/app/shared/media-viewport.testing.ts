@@ -1,14 +1,17 @@
 export class VisibleMediaObserver {
+  protected readonly initiallyVisible: boolean = true;
   private readonly elements = new Set<Element>();
   private static readonly observers = new Map<Element, VisibleMediaObserver>();
 
   constructor(private readonly callback: IntersectionObserverCallback) {}
 
   observe(element: Element): void {
-    if (!element.matches('.platform-slot, .video-surface, .presave-slot')) return;
+    if (!element.matches('.platform-slot, .video-surface, .presave-slot, hss-beatstars-player')) {
+      return;
+    }
     this.elements.add(element);
     VisibleMediaObserver.observers.set(element, this);
-    VisibleMediaObserver.setVisible(element, true);
+    VisibleMediaObserver.setVisible(element, this.initiallyVisible);
   }
 
   disconnect(): void {

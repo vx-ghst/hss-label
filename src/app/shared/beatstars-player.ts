@@ -4,13 +4,15 @@ import { LanguageService } from '../core/language.service';
 import { PrivacyConsent } from '../core/privacy-consent.service';
 import { type BeatStarsSettings, resolveBeatStarsShop } from '../core/site-settings';
 import { EmbedPrivacyNotice } from './embed-privacy-notice';
+import { MediaViewport } from './media-viewport.directive';
 
 const FRAME_TIMEOUT_MS = 15_000;
-type PlayerState = 'closed' | 'loading' | 'frame-loaded' | 'failed';
+type PlayerState = 'waiting' | 'closed' | 'loading' | 'frame-loaded' | 'failed';
 
 @Component({
   selector: 'hss-beatstars-player',
   imports: [EmbedPrivacyNotice],
+  hostDirectives: [MediaViewport],
   styles: `
     :host {
       display: block;
@@ -49,7 +51,7 @@ type PlayerState = 'closed' | 'loading' | 'frame-loaded' | 'failed';
   template: `
     @let text = copy();
     @let player = source();
-    @if (player && !open()) {
+    @if (player && !allowed()) {
       <hss-embed-privacy-notice provider="beatstars" noticeId="beatstars-privacy" />
     }
     @if (shop().proPage; as proPage) {
@@ -60,7 +62,7 @@ type PlayerState = 'closed' | 'loading' | 'frame-loaded' | 'failed';
             class="button"
             aria-controls="beatstars-player"
             [attr.aria-expanded]="open()"
-            [attr.aria-describedby]="open() ? null : 'beatstars-privacy'"
+            [attr.aria-describedby]="allowed() ? null : 'beatstars-privacy'"
             [disabled]="!consent.ready()"
             (click)="toggle()"
           >
@@ -68,6 +70,8 @@ type PlayerState = 'closed' | 'loading' | 'frame-loaded' | 'failed';
               {{ text.closeBeatStarsPlayer }}
             } @else if (state() === 'failed') {
               {{ text.retryPlayer('BeatStars') }}
+            } @else if (allowed()) {
+              {{ text.openBeatStarsPlayer }}
             } @else {
               {{ text.activatePlayer('BeatStars') }}
             }
@@ -85,7 +89,6 @@ type PlayerState = 'closed' | 'loading' | 'frame-loaded' | 'failed';
         @if (state() === 'failed') {
           <p class="player-status" role="status">{{ text.beatStarsPlayerError }}</p>
         } @else if (open()) {
-          <p class="player-status">{{ text.playerFallback }}</p>
           <iframe
             [src]="player"
             [title]="text.beatStarsPlayerTitle"
@@ -106,21 +109,34 @@ export class BeatStarsPlayer {
   protected readonly copy = inject(LanguageService).copy;
   protected readonly consent = inject(PrivacyConsent);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly viewport = inject(MediaViewport);
   protected readonly shop = computed(() => resolveBeatStarsShop(this.settings()));
   protected readonly source = computed(() => {
     const player = this.shop().player;
     return player ? this.sanitizer.bypassSecurityTrustResourceUrl(player) : undefined;
   });
-  private readonly allowed = computed(() => this.consent.allowsMedia('beatstars'));
+  protected readonly allowed = computed(
+    () => this.consent.ready() && this.consent.allowsMedia('beatstars'),
+  );
   protected readonly state = linkedSignal({
     source: () => [this.allowed(), this.source()],
-    computation: (): PlayerState => 'closed',
+    computation: (): PlayerState => 'waiting',
   });
   protected readonly open = computed(
     () => this.state() === 'loading' || this.state() === 'frame-loaded',
   );
 
   constructor() {
+    effect(() => {
+      if (
+        this.state() === 'waiting' &&
+        this.allowed() &&
+        this.source() &&
+        this.viewport.visible()
+      ) {
+        this.state.set('loading');
+      }
+    });
     effect((onCleanup) => {
       if (this.state() !== 'loading') return;
       // The frame's load event ends the timeout but does not verify the external catalogue.
@@ -134,7 +150,7 @@ export class BeatStarsPlayer {
       this.state.set('closed');
       return;
     }
-    this.consent.allowMedia('beatstars');
+    if (!this.allowed()) this.consent.allowMedia('beatstars');
     if (this.allowed() && this.source()) this.state.set('loading');
   }
 
