@@ -1,0 +1,71 @@
+.release-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-bottom: clamp(1.1rem, 3.5vw, 2.5rem);
+}
+
+.release-intro {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.release-cover {
+  width: min(100%, 32rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  background: var(--media);
+}
+
+.release-copy {
+  min-width: 0;
+}
+
+.release-copy h1 {
+  font-size: clamp(2.9rem, 7vw, 6.5rem);
+}
+
+.release-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  margin-top: 1rem;
+}
+
+.release-facts time {
+  color: var(--ink);
+}
+
+.release-description {
+  max-width: 64ch;
+  margin-top: 1rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.presave-toggle {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.presave-embed {
+  display: block;
+  width: min(100%, 30rem);
+  height: min(82svh, 52rem);
+  margin: 1rem 0 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (min-width: 710px) {
+  .release-intro.with-cover {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}

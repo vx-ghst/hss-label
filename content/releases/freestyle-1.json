@@ -1,0 +1,36 @@
+{
+  "fr": {
+    "id": "freestyle-1",
+    "slug": "freestyle-1",
+    "status": "published",
+    "releaseState": "available",
+    "title": "Freestyle 1",
+    "type": "single",
+    "label": "Highschool Surgery",
+    "date": "2026-11-27",
+    "image": "/media/uploads/freestyle-1-cover.jpg",
+    "artistIds": ["hakim-le-medecin-legiste", "baryton-makila", "dr-reikai"],
+    "featured": true,
+    "sortOrder": 0,
+    "listenUrl": "https://too.fm/xygnq1p",
+    "spotifyUrl": "https://open.spotify.com/album/4zKj7Q8J3R9lj8MqWmSqCa",
+    "appleMusicUrl": "https://music.apple.com/be/album/freestyle-1-single/6829084269"
+  },
+  "en": {
+    "id": "freestyle-1",
+    "slug": "freestyle-1",
+    "status": "published",
+    "releaseState": "available",
+    "title": "Freestyle 1",
+    "type": "single",
+    "label": "Highschool Surgery",
+    "date": "2026-11-27",
+    "image": "/media/uploads/freestyle-1-cover.jpg",
+    "artistIds": ["hakim-le-medecin-legiste", "baryton-makila", "dr-reikai"],
+    "featured": true,
+    "sortOrder": 0,
+    "listenUrl": "https://too.fm/xygnq1p",
+    "spotifyUrl": "https://open.spotify.com/album/4zKj7Q8J3R9lj8MqWmSqCa",
+    "appleMusicUrl": "https://music.apple.com/be/album/freestyle-1-single/6829084269"
+  }
+}

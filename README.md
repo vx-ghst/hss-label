@@ -51,9 +51,18 @@ Angular pré-rend le HTML avec `outputMode: "static"`. Dans le navigateur, l’h
 
 ## Périmètre
 
-Les pochettes, les artistes, les concerts et le catalogue sont des exemples. Les vidéos sont représentées par des vignettes de démonstration. Les liens Shopify et BeatStars s’affichent si leurs URL sont renseignées dans `core/content.ts`. Les lecteurs et les liens officiels seront ajoutés au jalon d’intégration.
+Les concerts et le catalogue Beats utilisent des exemples. Les liens Shopify et BeatStars dépendent des réglages du site. Les sorties musicales proviennent de la collection Sveltia **Sorties**.
 
-Sveltia servira à modifier des entrées structurées et à prévisualiser leur contenu. Les composants Angular et le SCSS continueront à définir la mise en page. Les aperçus de déploiement permettront de revoir les pages Angular complètes avant publication. Le raccordement du CMS, de GitLab et de Cloudflare est prévu après la validation visuelle.
+Sveltia gère les entrées structurées. Les composants Angular et le SCSS définissent la mise en page, et le build prérend les pages publiques.
+
+### Publier une sortie
+
+Dans **Sorties**, ajoutez la date, les artistes publiés et, si disponible, la pochette officielle. Passez la publication éditoriale à **Publié** pour rendre la fiche accessible. **Mise en avant** contrôle sa présence sur l’accueil. L’ordre manuel est croissant, puis les dates sont triées de la plus récente à la plus ancienne à ordre égal.
+
+- **À venir** affiche le lien de pré-save Too.fm et les éventuels extraits MP3 sous `/media/`. L’option **Proposer le pré-save intégré** affiche la page Too.fm sur demande. Le lien direct reste disponible.
+- **Disponible** affiche le lien d’écoute Too.fm et les lecteurs des plateformes renseignées. Utilisez les liens directs des titres ou albums sur `open.spotify.com` et `music.apple.com`.
+
+La date et la disponibilité se règlent séparément. Enregistrez le nouvel état dans Sveltia, puis publiez un nouveau build. `npm run build` régénère les données et prérend les fiches `/releases/:slug`. Une sortie encore publiée conserve sa fiche et ses liens depuis les artistes après sa désactivation de l’accueil.
 
 ## Crédits du prototype
 

@@ -10,9 +10,15 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const duplicateFields = ['id', 'slug', 'status', 'name', 'image', 'featured', 'sortOrder', 'links'];
 
 export async function loadCmsArtists(contentDirectory = defaultContentDirectory) {
-  const files = await listJsonFiles(contentDirectory);
-  if (files.length === 0) return { cmsFilesExist: false, publishedArtists: [] };
+  const entries = await loadCmsArtistEntries(contentDirectory);
+  return {
+    cmsFilesExist: entries.length > 0,
+    publishedArtists: entries.filter((artist) => artist.status === 'published'),
+  };
+}
 
+export async function loadCmsArtistEntries(contentDirectory = defaultContentDirectory) {
+  const files = await listJsonFiles(contentDirectory);
   const entries = [];
   const slugs = new Map();
   const ids = new Map();
@@ -24,10 +30,7 @@ export async function loadCmsArtists(contentDirectory = defaultContentDirectory)
     entries.push(entry);
   }
 
-  return {
-    cmsFilesExist: true,
-    publishedArtists: entries.filter((artist) => artist.status === 'published'),
-  };
+  return entries;
 }
 
 export async function generateCmsArtists({

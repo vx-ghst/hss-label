@@ -232,6 +232,20 @@ button {
 .page-block .button {
   margin-top: 1rem;
 }
+.release-kicker {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.release-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-top: 0.5rem;
+}
+.release-actions .button {
+  margin-top: 0;
+}
 .carousel-track,
 .profile-video-track {
   display: flex;

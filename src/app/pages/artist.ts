@@ -1,9 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { findPublishedArtistBySlug } from '../core/artists';
-import { releases } from '../core/content';
 import { LanguageService } from '../core/language.service';
 import { formatDateOnly, localizeArtist, localizeVideo } from '../core/localized-content';
+import { releasesForArtist } from '../core/releases';
 import { ShowsService } from '../core/shows';
 import { videosForArtist } from '../core/videos';
 import { ArtistLinks } from '../shared/artist-links';
@@ -44,8 +44,12 @@ import { YoutubePlayer } from '../shared/youtube-player';
           <section class="page-block">
             <h2>{{ text.releases }}</h2>
             <ul>
-              @for (release of relatedReleases(); track release.title) {
-                <li>{{ release.title }}</li>
+              @for (release of relatedReleases(); track release.id) {
+                <li>
+                  <a class="text-link" [routerLink]="['/releases', release.slug]">{{
+                    release.title
+                  }}</a>
+                </li>
               }
             </ul>
           </section>
@@ -165,9 +169,10 @@ export class ArtistPage {
     const profile = this.profile();
     return profile ? localizeArtist(profile, this.languages.language()) : undefined;
   });
-  protected readonly relatedReleases = computed(() =>
-    releases.filter((release) => release.artistSlug === this.slug()),
-  );
+  protected readonly relatedReleases = computed(() => {
+    const id = this.profile()?.id;
+    return id ? releasesForArtist(id) : [];
+  });
   protected readonly relatedVideos = computed(() => {
     const id = this.profile()?.id;
     const language = this.languages.language();

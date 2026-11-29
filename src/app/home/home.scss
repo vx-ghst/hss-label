@@ -181,7 +181,7 @@
   margin: 0.75rem 0.5rem;
 }
 @media (min-width: 700px) {
-  .release-slide,
+  .release-slide:not(.no-cover),
   .artist-slide {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-content: center;

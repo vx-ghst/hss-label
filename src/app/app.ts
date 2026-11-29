@@ -23,6 +23,7 @@ import type { PageKey } from './app.routes';
 import { findPublishedArtistBySlug } from './core/artists';
 import { site } from './core/content';
 import { LanguageService } from './core/language.service';
+import { findPublishedReleaseBySlug } from './core/releases';
 import { resolveMerchMenuItem, SectionVisibilityService } from './core/section-visibility';
 
 @Component({
@@ -69,6 +70,9 @@ export class App {
       if (page === 'artist') {
         const artist = findPublishedArtistBySlug(route?.paramMap.get('slug') ?? '');
         this.pageTitle.setTitle(artist?.name ?? copy.artistNotFound);
+      } else if (page === 'release') {
+        const release = findPublishedReleaseBySlug(route?.paramMap.get('slug') ?? '');
+        this.pageTitle.setTitle(`${release?.title ?? copy.releaseNotFound} · HSS`);
       } else {
         this.pageTitle.setTitle(!page || page === 'home' ? site.name : `${copy[page]} · HSS`);
       }

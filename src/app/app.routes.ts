@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 export type InfoPageKey = 'legalNotice' | 'privacy' | 'notFound';
-export type PageKey = InfoPageKey | 'home' | 'artist' | 'asbl' | 'beats';
+export type PageKey = InfoPageKey | 'home' | 'artist' | 'release' | 'asbl' | 'beats';
 
 function pageData(page: PageKey) {
   return { page };
@@ -17,6 +17,11 @@ export const routes: Routes = [
     path: 'artistes/:slug',
     data: pageData('artist'),
     loadComponent: () => import('./pages/artist').then((module) => module.ArtistPage),
+  },
+  {
+    path: 'releases/:slug',
+    data: pageData('release'),
+    loadComponent: () => import('./pages/release').then((module) => module.ReleasePage),
   },
   {
     path: 'asbl',

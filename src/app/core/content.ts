@@ -87,27 +87,6 @@ export const fallbackArtists: readonly Artist[] = [
   },
 ];
 
-export const releases = [
-  {
-    title: 'Coupe franche',
-    date: '2026-10-09',
-    image: '/media/coupe.webp',
-    artistSlug: 'atlas-gris',
-  },
-  {
-    title: 'Salle vide',
-    date: '2026-09-18',
-    image: '/media/salle.webp',
-    artistSlug: 'ligne-basse',
-  },
-  {
-    title: 'À contre-jour',
-    date: '2026-08-28',
-    image: '/media/contre.webp',
-    artistSlug: 'nuit-civile',
-  },
-].sort((first, second) => second.date.localeCompare(first.date));
-
 export const fallbackVideos: readonly Video[] = [
   {
     id: 'coupe-franche-session-live',

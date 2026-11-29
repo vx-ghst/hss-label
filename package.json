@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "scripts": {
     "ng": "ng",
-    "cms:generate": "node scripts/generate-cms-artists.mjs && node scripts/generate-cms-videos.mjs && node scripts/generate-cms-settings.mjs && node scripts/generate-cms-asbl.mjs",
-    "cms:test": "node --test scripts/generate-cms-artists.test.mjs scripts/generate-cms-videos.test.mjs scripts/generate-cms-settings.test.mjs scripts/generate-cms-asbl.test.mjs",
+    "cms:generate": "node scripts/generate-cms-artists.mjs && node scripts/generate-cms-videos.mjs && node scripts/generate-cms-settings.mjs && node scripts/generate-cms-asbl.mjs && node scripts/generate-cms-releases.mjs",
+    "cms:test": "node --test scripts/generate-cms-artists.test.mjs scripts/generate-cms-videos.test.mjs scripts/generate-cms-settings.test.mjs scripts/generate-cms-asbl.test.mjs scripts/generate-cms-releases.test.mjs",
     "prestart": "npm run cms:generate",
     "start": "ng serve",
     "prebuild": "npm run cms:generate",

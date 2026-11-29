@@ -7,6 +7,7 @@ import { asblContent, localizeAsbl } from './core/asbl';
 import { publishedArtists } from './core/artists';
 import { serverRoutes } from './app.routes.server';
 import { LANGUAGE_STORAGE_KEY } from './core/language.service';
+import { featuredReleases, publishedReleases } from './core/releases';
 import { siteSettings } from './core/site-settings';
 
 describe('HSS Label', () => {
@@ -40,6 +41,14 @@ describe('HSS Label', () => {
     );
   });
 
+  it('prérend les sorties publiées, même hors mise en avant', async () => {
+    const route = serverRoutes.find(({ path }) => path === 'releases/:slug');
+    if (!route || !('getPrerenderParams' in route)) throw new Error('Route Sorties absente');
+    expect(await route.getPrerenderParams?.()).toEqual(
+      publishedReleases.map(({ slug }) => ({ slug })),
+    );
+  });
+
   it('met à jour le menu, les pages et les titres sans changer de route ni de fragment', async () => {
     vi.stubGlobal(
       'IntersectionObserver',
@@ -66,6 +75,9 @@ describe('HSS Label', () => {
     };
 
     await navigate('/#artists');
+    const featured = featuredReleases.find(({ slug }) => slug === 'freestyle-1');
+    const releaseLink = app.querySelector('#releases a[href="/releases/freestyle-1"]');
+    expect(Boolean(releaseLink)).toBe(Boolean(featured && siteSettings.sections.releases.enabled));
     const section = app.querySelector('#artists');
     expect(section).not.toBeNull();
     expect(app.querySelector('#artists-title')?.textContent).toBe('Artistes');
@@ -97,6 +109,12 @@ describe('HSS Label', () => {
     expect(menu.getAttribute('aria-expanded')).toBe('false');
 
     menu.click();
+    if (featured) {
+      await navigate('/releases/freestyle-1');
+      expect(app.querySelector('main h1')?.textContent).toBe(featured.title);
+      expect(document.title).toBe(`${featured.title} · HSS`);
+      expect(app.querySelector('main iframe')).toBeNull();
+    }
     await navigate('/asbl');
     expect(menu.getAttribute('aria-expanded')).toBe('false');
     expect(app.querySelector('h1')?.textContent).toBe(localizeAsbl(asblContent, 'en').title.text);

@@ -43,72 +43,107 @@
   <section class="panel" id="releases" data-section tabindex="-1" aria-labelledby="releases-title">
     <div class="section-inner">
       <h2 id="releases-title">{{ text.latestReleases }}</h2>
-      <div
-        class="carousel-track release-track"
-        [hssCarousel]="releases.length"
-        #releaseCarousel="hssCarousel"
-        tabindex="0"
-        role="region"
-        [attr.aria-roledescription]="text.carousel"
-        [attr.aria-label]="text.releases + '. ' + text.carouselInstructions"
-      >
-        @for (release of releases; track release.title; let index = $index) {
-          <article
-            class="carousel-slide release-slide"
-            [attr.inert]="releaseCarousel.activeIndex() === index ? null : ''"
-            [attr.aria-hidden]="releaseCarousel.activeIndex() === index ? null : 'true'"
-            [attr.aria-label]="text.releasePosition(index + 1, releases.length)"
-          >
-            <img
-              [src]="release.image"
-              [alt]="text.cover(release.title)"
-              loading="lazy"
-              width="700"
-              height="700"
-            />
-            <div class="carousel-copy">
-              <h3>{{ release.title }}</h3>
-              <time [attr.datetime]="release.date">{{ formatDateOnly(release.date) }}</time>
-              <a class="text-link" [routerLink]="['/artistes', release.artistSlug]">{{
-                artistName(release.artistSlug)
-              }}</a>
-            </div>
-          </article>
-        }
-      </div>
-      @if (releaseCarousel.hasMultipleItems()) {
-        <div class="carousel-nav" role="group" [attr.aria-label]="text.releaseNavigation">
-          <button
-            type="button"
-            [attr.aria-label]="text.previousRelease"
-            [disabled]="releaseCarousel.activeIndex() === 0"
-            (click)="releaseCarousel.select(releaseCarousel.activeIndex() - 1)"
-          >
-            ←
-          </button>
-          @for (release of releases; track release.title; let index = $index) {
-            <button
-              class="carousel-dot"
-              type="button"
-              [attr.aria-label]="text.showSlide(release.title)"
-              [attr.aria-current]="releaseCarousel.activeIndex() === index ? 'true' : null"
-              (click)="releaseCarousel.select(index)"
+      @if (!releases.length) {
+        <p>{{ text.noReleases }}</p>
+      } @else {
+        <div
+          class="carousel-track release-track"
+          [hssCarousel]="releases.length"
+          #releaseCarousel="hssCarousel"
+          tabindex="0"
+          role="region"
+          [attr.aria-roledescription]="text.carousel"
+          [attr.aria-label]="text.releases + '. ' + text.carouselInstructions"
+        >
+          @for (release of releases; track release.id; let index = $index) {
+            <article
+              class="carousel-slide release-slide"
+              [class.no-cover]="!release.image"
+              [attr.inert]="releaseCarousel.activeIndex() === index ? null : ''"
+              [attr.aria-hidden]="releaseCarousel.activeIndex() === index ? null : 'true'"
+              [attr.aria-label]="text.releasePosition(index + 1, releases.length)"
             >
-              <span></span>
-            </button>
+              @if (release.image) {
+                <img
+                  [src]="release.image"
+                  [alt]="text.cover(release.title)"
+                  loading="lazy"
+                  width="700"
+                  height="700"
+                />
+              }
+              <div class="carousel-copy">
+                <p class="eyebrow release-kicker">
+                  {{ text.releaseAvailability[release.releaseState] }} ·
+                  {{ text.releaseType[release.type] }}
+                </p>
+                <h3>{{ release.title }}</h3>
+                <hss-release-artists [release]="release" />
+                <time [attr.datetime]="release.date"
+                  >{{ text.releaseDate }} · {{ formatDateOnly(release.date) }}</time
+                >
+                <div class="release-actions">
+                  @if (release.releaseState === 'upcoming' && release.presaveUrl) {
+                    <a
+                      class="button"
+                      [href]="release.presaveUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ text.presave }} <span aria-hidden="true">↗</span></a
+                    >
+                    <a class="text-link" [routerLink]="['/releases', release.slug]">{{
+                      text.releaseDetails
+                    }}</a>
+                  } @else {
+                    <a class="button" [routerLink]="['/releases', release.slug]">
+                      {{
+                        release.releaseState === 'available' &&
+                        (release.listenUrl || release.spotifyUrl || release.appleMusicUrl)
+                          ? text.listenNow
+                          : text.releaseDetails
+                      }}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  }
+                </div>
+              </div>
+            </article>
           }
-          <button
-            type="button"
-            [attr.aria-label]="text.nextRelease"
-            [disabled]="releaseCarousel.activeIndex() === releases.length - 1"
-            (click)="releaseCarousel.select(releaseCarousel.activeIndex() + 1)"
-          >
-            →
-          </button>
-          <span class="sr-only" aria-live="polite">{{
-            releases[releaseCarousel.activeIndex()].title
-          }}</span>
         </div>
+        @if (releaseCarousel.hasMultipleItems()) {
+          <div class="carousel-nav" role="group" [attr.aria-label]="text.releaseNavigation">
+            <button
+              type="button"
+              [attr.aria-label]="text.previousRelease"
+              [disabled]="releaseCarousel.activeIndex() === 0"
+              (click)="releaseCarousel.select(releaseCarousel.activeIndex() - 1)"
+            >
+              ←
+            </button>
+            @for (release of releases; track release.id; let index = $index) {
+              <button
+                class="carousel-dot"
+                type="button"
+                [attr.aria-label]="text.showSlide(release.title)"
+                [attr.aria-current]="releaseCarousel.activeIndex() === index ? 'true' : null"
+                (click)="releaseCarousel.select(index)"
+              >
+                <span></span>
+              </button>
+            }
+            <button
+              type="button"
+              [attr.aria-label]="text.nextRelease"
+              [disabled]="releaseCarousel.activeIndex() === releases.length - 1"
+              (click)="releaseCarousel.select(releaseCarousel.activeIndex() + 1)"
+            >
+              →
+            </button>
+            <span class="sr-only" aria-live="polite">{{
+              releases[releaseCarousel.activeIndex()].title
+            }}</span>
+          </div>
+        }
       }
     </div>
   </section>

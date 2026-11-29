@@ -1,7 +1,8 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { featuredArtists } from './artists';
-import { beats, releases, SectionDefinition, SectionId, sections } from './content';
+import { beats, SectionDefinition, SectionId, sections } from './content';
 import { LanguageService } from './language.service';
+import { featuredReleases } from './releases';
 import {
   BeatStarsSettings,
   localizeSiteSettings,
@@ -110,7 +111,7 @@ export class SectionVisibilityService {
   readonly visibleSections = computed(() =>
     resolveVisibleSections(sections, this.settings().sections, {
       home: true,
-      releases: releases.length > 0,
+      releases: featuredReleases.length > 0,
       videos: featuredVideos.length > 0,
       artists: featuredArtists.length > 0,
       shows: this.upcomingShows().length > 0,

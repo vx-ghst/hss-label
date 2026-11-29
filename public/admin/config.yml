@@ -85,6 +85,7 @@ collections:
         default: draft
         i18n: duplicate
       - { name: title, label: Titre officiel, widget: string, i18n: duplicate }
+      - { name: label, label: Label, widget: string, required: false, i18n: duplicate }
       - { name: description, label: Description, widget: text, required: false, i18n: true }
       - name: type
         label: Type
@@ -96,7 +97,31 @@ collections:
           - { label: Mixtape, value: mixtape }
         i18n: duplicate
       - { name: date, label: Date de sortie, widget: datetime, type: date, i18n: duplicate }
-      - { name: image, label: Pochette, widget: image, i18n: duplicate }
+      - { name: image, label: Pochette officielle, widget: image, required: false, i18n: duplicate }
+      - name: releaseState
+        label: Disponibilité
+        widget: select
+        default: upcoming
+        hint: Passez la sortie à « Disponible » et republiez le site lorsqu’elle est en ligne.
+        options:
+          - { label: À venir, value: upcoming }
+          - { label: Disponible, value: available }
+        i18n: duplicate
+      - { name: presaveUrl, label: URL de pré-save Too.fm, widget: string, required: false, i18n: duplicate }
+      - { name: embedPresave, label: Proposer le pré-save intégré, widget: boolean, default: false, i18n: duplicate }
+      - { name: listenUrl, label: URL d’écoute Too.fm, widget: string, required: false, i18n: duplicate }
+      - { name: spotifyUrl, label: URL Spotify du titre ou de l’album, widget: string, required: false, i18n: duplicate }
+      - { name: appleMusicUrl, label: URL Apple Music du titre ou de l’album, widget: string, required: false, i18n: duplicate }
+      - name: previews
+        label: Extraits promotionnels
+        label_singular: Extrait
+        widget: list
+        required: false
+        hint: Ajoutez uniquement les extraits MP3 destinés à la promotion.
+        i18n: duplicate
+        fields:
+          - { name: title, label: Titre de l’extrait, widget: string, required: false }
+          - { name: file, label: Fichier MP3, widget: file }
       - name: artistIds
         label: Artistes
         widget: relation
