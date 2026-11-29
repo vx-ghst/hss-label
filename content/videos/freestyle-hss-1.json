@@ -1,0 +1,19 @@
+{
+  "fr": {
+    "id": "video-freestyle-hss-1",
+    "slug": "freestyle-hss-1",
+    "status": "published",
+    "title": "Freestyle 1",
+    "description": "Freestyle de Hakim le Médecin Légiste et Baryton Makila. \n\nProd : High School Surgery.",
+    "url": "https://youtu.be/Oq2tudoRY0E?is=1WLEa_6SS2p_1LUn",
+    "thumbnail": "",
+    "date": "2026-11-29",
+    "artistIds": [
+      "baryton-makila",
+      "dr-reikai",
+      "hakim-le-medecin-legiste"
+    ],
+    "featured": true,
+    "sortOrder": 1
+  }
+}
