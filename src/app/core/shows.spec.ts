@@ -1,19 +1,30 @@
-import { PLATFORM_ID, TransferState } from '@angular/core';
+import { Component, PLATFORM_ID, TransferState } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { Show } from './show.model';
 import { getUpcomingShows, SHOWS_REFERENCE_TIME, ShowsService } from './shows';
-import { Show } from './content';
 
 const show = (title: string, startsAt: string): Show => ({
+  id: title,
+  slug: 'test-event',
+  status: 'published',
   title,
   startsAt,
   city: 'Liège',
+  country: 'Belgique',
   venue: 'Studio Nord',
-  artistSlug: 'atlas-gris',
-  status: 'Annoncé',
+  artistIds: ['dr-reikai'],
+  eventStatus: 'announced',
+  translations: {},
 });
 
+const radioTitle = 'Passage Radio à Radio Prima';
+const radioStart = Date.parse('2026-12-14T18:00:00+01:00');
+
+@Component({ template: '' })
+class RenderHost {}
+
 describe('getUpcomingShows', () => {
-  it('exclut les concerts passés et ceux qui commencent exactement à la date de référence', () => {
+  it('exclut les événements passés et ceux qui commencent exactement à la date de référence', () => {
     const referenceTime = Date.parse('2027-01-16T21:00:00+01:00');
     const source = [
       show('Passé', '2027-01-16T20:59:59+01:00'),
@@ -24,7 +35,7 @@ describe('getUpcomingShows', () => {
     expect(getUpcomingShows(source, referenceTime).map(({ title }) => title)).toEqual(['À venir']);
   });
 
-  it('classe les concerts à venir dans l’ordre chronologique sans modifier la source', () => {
+  it('classe les événements à venir dans l’ordre chronologique sans modifier la source', () => {
     const source = [
       show('Troisième', '2027-04-01T20:00:00+02:00'),
       show('Premier', '2027-02-01T20:00:00+01:00'),
@@ -53,12 +64,15 @@ describe('getUpcomingShows', () => {
 });
 
 describe('ShowsService', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('réutilise dans le navigateur la date de référence transmise par le prérendu', () => {
-    const prerenderTime = Date.parse('2026-12-01T00:00:00+01:00');
-    const browserTime = Date.parse('2027-02-01T00:00:00+01:00');
-    vi.spyOn(Date, 'now').mockReturnValue(browserTime);
+    const prerenderTime = Date.parse('2026-11-29T22:00:00+01:00');
+    vi.spyOn(Date, 'now').mockReturnValue(radioStart);
     TestBed.configureTestingModule({
       providers: [{ provide: PLATFORM_ID, useValue: 'browser' }],
     });
@@ -67,14 +81,13 @@ describe('ShowsService', () => {
 
     const service = TestBed.inject(ShowsService);
 
-    expect(service.upcomingShows().map(({ title }) => title)).toEqual([
-      'HSS Sessions',
-      'Nuit des indépendants',
-    ]);
+    expect(service.upcomingShows().map(({ title }) => title)).toContain(radioTitle);
+    TestBed.createComponent(RenderHost).detectChanges();
+    expect(service.upcomingShows().map(({ title }) => title)).not.toContain(radioTitle);
   });
 
-  it('enregistre côté serveur la date utilisée pour filtrer les concerts', () => {
-    const prerenderTime = Date.parse('2026-12-20T00:00:00+01:00');
+  it('enregistre côté serveur la date utilisée pour filtrer les événements', () => {
+    const prerenderTime = Date.parse('2026-11-29T22:00:00+01:00');
     vi.spyOn(Date, 'now').mockReturnValue(prerenderTime);
     TestBed.configureTestingModule({
       providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
@@ -84,6 +97,18 @@ describe('ShowsService', () => {
     const service = TestBed.inject(ShowsService);
 
     expect(transferState.get(SHOWS_REFERENCE_TIME, 0)).toBe(prerenderTime);
-    expect(service.upcomingShows().map(({ title }) => title)).toEqual(['Nuit des indépendants']);
+    expect(service.upcomingShows().map(({ title }) => title)).toContain(radioTitle);
+  });
+
+  it('retire l’événement dès son début après le premier rendu', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(radioStart - 1000);
+    const service = TestBed.inject(ShowsService);
+    TestBed.createComponent(RenderHost).detectChanges();
+
+    vi.advanceTimersByTime(999);
+    expect(service.upcomingShows().map(({ title }) => title)).toContain(radioTitle);
+    vi.advanceTimersByTime(1);
+    expect(service.upcomingShows().map(({ title }) => title)).not.toContain(radioTitle);
   });
 });

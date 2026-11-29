@@ -19,11 +19,12 @@ import { ShowsService } from '../core/shows';
 import { featuredVideos } from '../core/videos';
 import { CarouselDirective } from '../shared/carousel.directive';
 import { ReleaseGallery } from '../shared/release-gallery';
+import { ShowCard } from '../shared/show-card';
 import { YoutubePlayer } from '../shared/youtube-player';
 
 @Component({
   selector: 'hss-home',
-  imports: [CarouselDirective, ReleaseGallery, RouterLink, YoutubePlayer],
+  imports: [CarouselDirective, ReleaseGallery, RouterLink, ShowCard, YoutubePlayer],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
