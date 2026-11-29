@@ -141,14 +141,21 @@ describe('Consentement et mesure HSS', () => {
     trigger.click();
     fixture.detectChanges();
     const providers = modal.querySelectorAll<HTMLInputElement>('.provider-choice input');
-    expect(providers).toHaveLength(4);
-    expect(Array.from(providers, ({ checked }) => checked)).toEqual([false, false, false, false]);
+    expect(providers).toHaveLength(5);
+    expect(Array.from(providers, ({ checked }) => checked)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
     providers[0].click();
     providers[1].click();
     modal.querySelector<HTMLButtonElement>('.actions button:last-child')!.click();
     fixture.detectChanges();
     expect(consent.choice()?.media).toEqual(['spotify', 'appleMusic']);
     expect(consent.allowsMedia('youtube')).toBe(false);
+    expect(consent.allowsMedia('beatstars')).toBe(false);
     expect(document.activeElement).toBe(trigger);
     trigger.click();
     fixture.detectChanges();
@@ -157,7 +164,7 @@ describe('Consentement et mesure HSS', () => {
         modal.querySelectorAll<HTMLInputElement>('.provider-choice input'),
         ({ checked }) => checked,
       ),
-    ).toEqual([true, true, false, false]);
+    ).toEqual([true, true, false, false, false]);
   });
 
   it('autorise GA4 seul et compte une seule page vue par route canonique', async () => {
@@ -380,7 +387,7 @@ describe('Consentement et mesure HSS', () => {
       expect(consent.choice()).toMatchObject({
         statistics: false,
         marketing: false,
-        media: ['spotify', 'appleMusic', 'youtube', 'tooFm'],
+        media: ['spotify', 'appleMusic', 'youtube', 'tooFm', 'beatstars'],
       });
       expect(app.querySelectorAll('hss-release-platform-player iframe')).toHaveLength(2);
       expect(googleScript()).toBeNull();

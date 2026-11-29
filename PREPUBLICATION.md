@@ -7,7 +7,7 @@
 - **Node** · 24.x, conformément à `package.json`. Vérifier la version effective dans le journal du build. Si nécessaire, définir `NODE_VERSION=24` dans les paramètres de build des deux environnements.
 - **Indexation** · Le HTML des tests et previews conserve `noindex, nofollow`. Le build retire cette directive uniquement si Pages injecte `CF_PAGES=1` et `CF_PAGES_BRANCH=main` et si `HSS_ENABLE_INDEXING=1` a été défini **en Production** dans Pages. Laisser la variable absente en Preview et jusqu'à validation de la publication. Ne pas surcharger les variables système `CF_PAGES*`.
 - **Administration** · /admin/ conserve la directive dans son HTML et `public/_headers` définit `X-Robots-Tag` pour /admin et /admin/*. Aucun `robots.txt` de blocage n'est nécessaire pour faire lire la directive.
-- **Routes absentes** · Pages utilise le `404.html` racine pour les chemins inconnus. /beats/ fait partie de ces chemins. Tester une fiche publiée avec et sans barre oblique finale, /beats/, une fiche inconnue et un média manquant. Privilégier la vérification par requête HTTP avec en-têtes sur Pages.
+- **Routes statiques** · Pages utilise le `404.html` racine pour les chemins inconnus. `/beats/` redirige vers l’accueil et ouvre l’ancre Beatstore quand la section est visible. Tester une fiche publiée avec et sans barre oblique finale, `/beats/`, une fiche inconnue et un média manquant.
 
 [Variables de build Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Prévisualisations Pages et leur directive d’indexation](https://developers.cloudflare.com/pages/configuration/preview-deployments/) · [Routage et 404 Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)
 
@@ -53,6 +53,7 @@ Les mentions légales et la politique de confidentialité sont rédigées en fra
 | YouTube | Les miniatures des vidéos actuelles sont servies localement. Le lecteur `youtube-nocookie.com` est créé après l'action de lecture. Une miniature distante saisie dans le CMS n'est pas chargée par le composant. |
 | Spotify et Apple Music | Les lecteurs intégrés sont créés à la sélection d'une plateforme. Les liens directs redirigent vers la plateforme. |
 | Too.fm | Lien direct de pré-save ou d'écoute. Si l'option de pré-save intégré est activée, le cadre est créé sur demande. Confirmer les données de campagne que HSS reçoit réellement. |
+| BeatStars | Le Blaze Player est créé après activation dans le Beatstore. Le consentement est réglable séparément et la Pro Page reste accessible par lien direct. |
 | Lecteur HSS | Lit un MP3 hébergé avec le site quand l'utilisateur lance l'extrait. |
 
 ### Audit des lecteurs intégrés du 29 novembre 2026

@@ -53,10 +53,6 @@
       "asbl": {
         "enabled": true,
         "label": "ASBL"
-      },
-      "beats": {
-        "enabled": false,
-        "label": "Beats"
       }
     },
     "merch": {
@@ -67,7 +63,7 @@
     },
     "beatStars": {
       "url": "https://highschoolsurgery.beatstars.com",
-      "playerId": "153360"
+      "storeId": "153360"
     }
   },
   "en": {
@@ -116,18 +112,14 @@
         "enabled": true,
         "hideWhenEmpty": true,
         "showInMenu": true,
-        "menuLabel": "BeatStars",
-        "navigationLabel": "BeatStars instrumentals"
+        "menuLabel": "Beatstore",
+        "navigationLabel": "Instrumentals"
       }
     },
     "secondaryMenu": {
       "asbl": {
         "enabled": true,
         "label": "Nonprofit"
-      },
-      "beats": {
-        "enabled": false,
-        "label": "Beats"
       }
     },
     "merch": {
@@ -138,7 +130,7 @@
     },
     "beatStars": {
       "url": "https://highschoolsurgery.beatstars.com",
-      "playerId": "153360"
+      "storeId": "153360"
     }
   }
 }

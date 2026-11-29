@@ -25,22 +25,13 @@
         >{{ section.menuLabel }}</a
       >
     }
-    @if (secondaryMenu().asbl.enabled) {
+    @if (asblMenu().enabled) {
       <a
         routerLink="/asbl"
         routerLinkActive="current"
         ariaCurrentWhenActive="page"
         (click)="menuOpen.set(false)"
-        >{{ secondaryMenu().asbl.label }}</a
-      >
-    }
-    @if (secondaryMenu().beats.enabled) {
-      <a
-        routerLink="/beats"
-        routerLinkActive="current"
-        ariaCurrentWhenActive="page"
-        (click)="menuOpen.set(false)"
-        >{{ secondaryMenu().beats.label }}</a
+        >{{ asblMenu().label }}</a
       >
     }
     @if (merch(); as item) {
@@ -90,14 +81,9 @@
               <a routerLink="/" [fragment]="section.id">{{ section.menuLabel }}</a>
             </li>
           }
-          @if (secondaryMenu().asbl.enabled) {
+          @if (asblMenu().enabled) {
             <li>
-              <a routerLink="/asbl">{{ secondaryMenu().asbl.label }}</a>
-            </li>
-          }
-          @if (secondaryMenu().beats.enabled) {
-            <li>
-              <a routerLink="/beats">{{ secondaryMenu().beats.label }}</a>
+              <a routerLink="/asbl">{{ asblMenu().label }}</a>
             </li>
           }
         </ul>

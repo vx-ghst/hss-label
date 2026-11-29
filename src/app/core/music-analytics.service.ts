@@ -15,7 +15,6 @@ const pagePaths: Record<PageKey, string> = {
   artist: '/artistes/:slug',
   release: '/releases/:slug',
   asbl: '/asbl',
-  beats: '/beats',
   legalNotice: '/mentions-legales',
   privacy: '/confidentialite',
   notFound: '/404',

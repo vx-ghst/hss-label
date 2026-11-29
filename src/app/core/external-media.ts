@@ -17,6 +17,10 @@ export const mediaProviders = {
     name: 'Too.fm',
     privacy: 'https://toolost.com/privacy-policy',
   },
+  beatstars: {
+    name: 'BeatStars',
+    privacy: 'https://www.beatstars.com/privacy-policy',
+  },
 } as const;
 
 export type MediaProvider = keyof typeof mediaProviders;

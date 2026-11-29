@@ -1,9 +1,6 @@
 import {
   SectionAvailability,
-  isValidBeatStarsPlayerId,
-  isValidBeatStarsUrl,
   resolveMenuSections,
-  resolveBeatStarsUrl,
   resolveMerchMenuItem,
   resolveVisibleSections,
 } from './section-visibility';
@@ -11,6 +8,7 @@ import { sections } from './content';
 import {
   defaultSiteSettings,
   localizeSiteSettings,
+  resolveBeatStarsShop,
   SectionSettingsMap,
   SiteSettings,
 } from './site-settings';
@@ -108,7 +106,7 @@ describe('visibilité des sections', () => {
         videos: { ...defaultSiteSettings.sections.videos, hideWhenEmpty: false, showInMenu: false },
       },
       merch: { enabled: true, label: 'Boutique', shopifyUrl: 'https://example.myshopify.com' },
-      beatStars: { url: 'https://beatstars.com/hss', playerId: 'hss' },
+      beatStars: { url: 'https://hss.beatstars.com', storeId: '153360' },
       translations: {
         en: {
           city: 'Liège, Belgium',
@@ -117,7 +115,7 @@ describe('visibilité des sections', () => {
             releases: { menuLabel: 'Releases', navigationLabel: 'Latest releases' },
             videos: { menuLabel: '', navigationLabel: '' },
           },
-          secondaryMenu: { asbl: { label: 'Nonprofit' }, beats: { label: 'Beats' } },
+          secondaryMenu: { asbl: { label: 'Nonprofit' } },
           merch: { label: 'Merch' },
         },
       },
@@ -188,17 +186,43 @@ describe('entrée Merch', () => {
 });
 
 describe('réglages BeatStars', () => {
-  it('accepte uniquement une URL HTTPS BeatStars', () => {
-    expect(isValidBeatStarsUrl('https://hss-label.beatstars.com')).toBe(true);
-    expect(isValidBeatStarsUrl('https://beatstars.com/hss-label')).toBe(true);
-    expect(isValidBeatStarsUrl('http://hss-label.beatstars.com')).toBe(false);
-    expect(isValidBeatStarsUrl('https://example.com/beatstars')).toBe(false);
-    expect(resolveBeatStarsUrl({ url: 'invalid', playerId: '' })).toBeUndefined();
+  const url = 'https://highschoolsurgery.beatstars.com';
+  const storeId = '153360';
+
+  it('construit le lecteur officiel et conserve la Pro Page si le storeId manque', () => {
+    expect(resolveBeatStarsShop({ url, storeId })).toEqual({
+      proPage: url,
+      player: 'https://player.beatstars.com/?storeId=153360',
+    });
+    expect(resolveBeatStarsShop({ url, storeId: '153360&trackId=9' })).toEqual({
+      proPage: url,
+      player: undefined,
+    });
+    expect(resolveBeatStarsShop({ url: 'https://example.com', storeId })).toEqual({
+      proPage: undefined,
+      player: undefined,
+    });
   });
 
-  it('valide le format de l’identifiant du lecteur', () => {
-    expect(isValidBeatStarsPlayerId('hss_player-1')).toBe(true);
-    expect(isValidBeatStarsPlayerId('')).toBe(false);
-    expect(isValidBeatStarsPlayerId('player id')).toBe(false);
+  it('respecte enabled, hideWhenEmpty et showInMenu pour le catalogue externe', () => {
+    const visibility = (catalogueId: string, overrides: Partial<SectionSettingsMap['beats']>) => {
+      const settings = {
+        ...defaultSiteSettings.sections,
+        beats: { ...defaultSiteSettings.sections.beats, ...overrides },
+      };
+      const shop = resolveBeatStarsShop({ url, storeId: catalogueId });
+      const visible = resolveVisibleSections(sections, settings, {
+        ...unavailable,
+        beats: !!shop.player,
+      });
+      const menu = resolveMenuSections(visible, settings);
+      return [visible.some(({ id }) => id === 'beats'), menu.some(({ id }) => id === 'beats')];
+    };
+
+    expect(visibility(storeId, {})).toEqual([true, true]);
+    expect(visibility(storeId, { enabled: false })).toEqual([false, false]);
+    expect(visibility(storeId, { showInMenu: false })).toEqual([true, false]);
+    expect(visibility('', {})).toEqual([false, false]);
+    expect(visibility('', { hideWhenEmpty: false })).toEqual([true, true]);
   });
 });

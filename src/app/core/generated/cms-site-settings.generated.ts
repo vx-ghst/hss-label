@@ -57,10 +57,6 @@ export const cmsSiteSettings: SiteSettings | undefined = {
     "asbl": {
       "enabled": true,
       "label": "ASBL"
-    },
-    "beats": {
-      "enabled": false,
-      "label": "Beats"
     }
   },
   "merch": {
@@ -70,7 +66,7 @@ export const cmsSiteSettings: SiteSettings | undefined = {
   },
   "beatStars": {
     "url": "https://highschoolsurgery.beatstars.com",
-    "playerId": "153360"
+    "storeId": "153360"
   },
   "translations": {
     "fr": {
@@ -104,9 +100,6 @@ export const cmsSiteSettings: SiteSettings | undefined = {
       "secondaryMenu": {
         "asbl": {
           "label": "ASBL"
-        },
-        "beats": {
-          "label": "Beats"
         }
       },
       "merch": {
@@ -137,16 +130,13 @@ export const cmsSiteSettings: SiteSettings | undefined = {
           "navigationLabel": "Upcoming events"
         },
         "beats": {
-          "menuLabel": "BeatStars",
-          "navigationLabel": "BeatStars instrumentals"
+          "menuLabel": "Beatstore",
+          "navigationLabel": "Instrumentals"
         }
       },
       "secondaryMenu": {
         "asbl": {
           "label": "Nonprofit"
-        },
-        "beats": {
-          "label": "Beats"
         }
       },
       "merch": {

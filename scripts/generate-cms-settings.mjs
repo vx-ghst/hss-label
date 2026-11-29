@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { beatStarsPlayerUrl, parseBeatStarsProPage } from '../src/app/core/beatstars-links.mts';
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(scriptDirectory, '..');
@@ -73,7 +74,6 @@ function validateLocale(value, file, locale) {
   const sections = expectObject(entry.sections, file, `${locale}.sections`);
   const secondaryMenu = expectObject(entry.secondaryMenu, file, `${locale}.secondaryMenu`);
   const merch = expectObject(entry.merch, file, `${locale}.merch`);
-  const beatStars = optionalObject(entry.beatStars, file, `${locale}.beatStars`);
 
   return {
     site: {
@@ -91,18 +91,34 @@ function validateLocale(value, file, locale) {
     ),
     secondaryMenu: {
       asbl: validateMenuLink(secondaryMenu.asbl, file, `${locale}.secondaryMenu.asbl`),
-      beats: validateMenuLink(secondaryMenu.beats, file, `${locale}.secondaryMenu.beats`),
     },
     merch: {
       enabled: expectBoolean(merch.enabled, file, `${locale}.merch.enabled`),
       label: expectString(merch.label, file, `${locale}.merch.label`),
       shopifyUrl: optionalString(merch.shopifyUrl, file, `${locale}.merch.shopifyUrl`),
     },
-    beatStars: {
-      url: optionalString(beatStars.url, file, `${locale}.beatStars.url`),
-      playerId: optionalString(beatStars.playerId, file, `${locale}.beatStars.playerId`),
-    },
+    beatStars: validateBeatStars(entry.beatStars, file, `${locale}.beatStars`),
   };
+}
+
+function validateBeatStars(value, file, field) {
+  const entry = optionalObject(value, file, field);
+  const rawUrl = optionalString(entry.url, file, `${field}.url`);
+  const url = parseBeatStarsProPage(rawUrl);
+  if (rawUrl && !url) {
+    throw buildError(file, `${field}.url doit être une Pro Page HTTPS (compte.beatstars.com)`);
+  }
+
+  // Accept the previous Sveltia field when reading existing entries.
+  const idField = entry.storeId === undefined ? 'playerId' : 'storeId';
+  const storeId = optionalString(entry[idField], file, `${field}.${idField}`);
+  if (storeId && !beatStarsPlayerUrl(storeId)) {
+    throw buildError(
+      file,
+      `${field}.${idField} doit être un identifiant de boutique numérique positif`,
+    );
+  }
+  return { url: url ?? '', storeId };
 }
 
 function validateSection(value, file, field) {
@@ -152,7 +168,6 @@ function localizedSettings(locale) {
     ),
     secondaryMenu: {
       asbl: { label: locale.secondaryMenu.asbl.label },
-      beats: { label: locale.secondaryMenu.beats.label },
     },
     merch: { label: locale.merch.label },
   };
@@ -178,12 +193,6 @@ function validateDuplicatedFields(french, english, file) {
     english.secondaryMenu.asbl.enabled,
     file,
     'secondaryMenu.asbl.enabled',
-  );
-  compare(
-    french.secondaryMenu.beats.enabled,
-    english.secondaryMenu.beats.enabled,
-    file,
-    'secondaryMenu.beats.enabled',
   );
   compare(french.merch.enabled, english.merch.enabled, file, 'merch.enabled');
   compare(french.merch.shopifyUrl, english.merch.shopifyUrl, file, 'merch.shopifyUrl');

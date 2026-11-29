@@ -26,10 +26,10 @@ const labels = {
   fr: {
     title: 'Votre confidentialité',
     summary:
-      'Avec votre accord, HSS intègre Spotify, Apple Music, YouTube et Too.fm pour diffuser de la musique et des vidéos. Ces fournisseurs peuvent recevoir des données de connexion et utiliser des cookies ou d’autres traceurs selon leurs finalités.',
+      'Avec votre accord, HSS intègre Spotify, Apple Music, YouTube, Too.fm et BeatStars pour la musique, les vidéos et le catalogue d’instrumentales. Ces fournisseurs peuvent recevoir des données de connexion et utiliser des cookies ou d’autres traceurs selon leurs finalités.',
     media: 'Médias externes',
     mediaDetails:
-      'Si vous les autorisez, les lecteurs visibles se chargent automatiquement. Les fournisseurs peuvent recevoir votre adresse IP, des informations sur votre connexion et votre navigateur ainsi que des données d’utilisation du lecteur. Selon le fournisseur, des cookies ou d’autres traceurs peuvent servir au fonctionnement du lecteur, à la mesure d’utilisation ou à la publicité.',
+      'Après autorisation, les lecteurs visibles se chargent automatiquement. BeatStars se charge quand vous ouvrez son lecteur dans le Beatstore. Les fournisseurs peuvent recevoir votre adresse IP, des informations sur votre connexion et votre navigateur ainsi que des données d’utilisation du lecteur. Selon le fournisseur, des cookies ou d’autres traceurs peuvent servir au fonctionnement du lecteur, à la mesure d’utilisation ou à la publicité.',
     essential: 'Strictement nécessaire',
     essentialDetails: 'Toujours actif. Le site mémorise vos choix de langue et de confidentialité.',
     statistics: 'Statistiques',
@@ -47,10 +47,10 @@ const labels = {
   en: {
     title: 'Your privacy',
     summary:
-      'With your permission, HSS embeds Spotify, Apple Music, YouTube and Too.fm to share music and videos. These providers may receive connection data and use cookies or other trackers for their own purposes.',
+      'With your permission, HSS embeds Spotify, Apple Music, YouTube, Too.fm and BeatStars for music, videos and the beats catalogue. These providers may receive connection data and use cookies or other trackers for their own purposes.',
     media: 'External media',
     mediaDetails:
-      'If you allow them, players load automatically when visible. Providers may receive your IP address, connection and browser information, and details about how you use the player. Depending on the provider, cookies or other trackers may be used to operate the player, measure usage or show ads.',
+      'Once allowed, players load automatically when visible. BeatStars loads when you open its player in the Beatstore. Providers may receive your IP address, connection and browser information, and details about how you use the player. Depending on the provider, cookies or other trackers may be used to operate the player, measure usage or show ads.',
     essential: 'Strictly necessary',
     essentialDetails: 'Always on. The site remembers your language and privacy choices.',
     statistics: 'Statistics',
