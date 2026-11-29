@@ -22,18 +22,24 @@ import { YoutubePlayer } from '../shared/youtube-player';
           ><span aria-hidden="true">←</span> {{ text.backArtists }}</a
         >
         <h1>{{ profile.name }}</h1>
-        <img
-          class="profile-image"
-          [src]="profile.image"
-          [alt]="text.portrait(profile.name)"
-          width="1000"
-          height="720"
-        />
-        <hss-markdown-content
-          [content]="profile.biography.text"
-          [attr.lang]="profile.biography.lang"
-        />
-        <hss-artist-links [links]="profile.links" [artistName]="profile.name" />
+        <div class="profile-intro">
+          <figure class="profile-portrait">
+            <img
+              class="profile-image"
+              [src]="profile.image"
+              [alt]="text.portrait(profile.name)"
+              width="1000"
+              height="720"
+            />
+          </figure>
+          <div class="profile-copy">
+            <hss-markdown-content
+              [content]="profile.biography.text"
+              [attr.lang]="profile.biography.lang"
+            />
+            <hss-artist-links [links]="profile.links" [artistName]="profile.name" />
+          </div>
+        </div>
         @if (relatedReleases().length) {
           <section class="page-block">
             <h2>{{ text.releases }}</h2>
@@ -58,7 +64,7 @@ import { YoutubePlayer } from '../shared/youtube-player';
             >
               @for (video of videoList; track video.id; let index = $index) {
                 <article
-                  class="profile-video-slide"
+                  class="profile-video-slide video-card"
                   [attr.inert]="videoCarousel.activeIndex() === index ? null : ''"
                   [attr.aria-hidden]="videoCarousel.activeIndex() === index ? null : 'true'"
                   [attr.aria-label]="text.videoPosition(index + 1, videoList.length)"
@@ -69,7 +75,7 @@ import { YoutubePlayer } from '../shared/youtube-player';
                     [title]="video.title"
                     [active]="videoCarousel.activeIndex() === index"
                   />
-                  <div class="profile-video-copy">
+                  <div class="video-copy">
                     <h3>
                       @if (video.youtubeUrl) {
                         <a [href]="video.youtubeUrl" target="_blank" rel="noopener noreferrer">{{

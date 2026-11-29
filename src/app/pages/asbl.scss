@@ -6,8 +6,8 @@
   width: 100%;
   max-height: 70svh;
   object-fit: contain;
-  object-position: center top;
-  background: #101010;
+  border: 1px solid var(--line);
+  background: var(--media);
 }
 
 .asbl-markdown hss-markdown-content,
@@ -26,7 +26,7 @@
   width: 100%;
   max-height: 48svh;
   object-fit: contain;
-  background: #101010;
+  background: var(--media);
 }
 
 .asbl-activity-copy {
@@ -34,17 +34,17 @@
 }
 
 .asbl-team h2 {
-  margin-bottom: 1.25rem;
+  margin-bottom: clamp(1rem, 3vw, 1.75rem);
 }
 
 .asbl-team-member {
   display: grid;
-  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: start;
   gap: clamp(1rem, 3vw, 2rem);
-  padding: clamp(1rem, 3vw, 1.5rem);
+  padding: clamp(0.9rem, 2.8vw, 1.65rem);
   border: 1px solid var(--line);
-  background: #151515;
+  background: var(--surface);
 }
 
 .asbl-team-member + .asbl-team-member {
@@ -52,22 +52,31 @@
 }
 
 .asbl-team-member img {
-  display: block;
   width: 100%;
-  height: auto;
   aspect-ratio: 1;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--media);
 }
 
 .asbl-team-copy h3 {
   margin: 0;
-  font: 800 clamp(1.5rem, 3.6vw, 2.5rem) / 1.05 var(--display);
+  font: 800 clamp(1.65rem, 3.2vw, 2.7rem) / 1.02 var(--display);
   overflow-wrap: anywhere;
 }
 
+.asbl-team-copy h3 .text-link {
+  color: var(--ink);
+  text-decoration-color: var(--muted);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .asbl-team-role {
-  margin: 0.6rem 0 1rem;
-  font-weight: 700;
+  margin: 0.45rem 0 0.85rem;
+  color: var(--ink);
+  font-weight: 650;
 }
 
 .asbl-contact-links {
@@ -93,6 +102,7 @@
   }
 
   .asbl-team-member img {
-    max-width: 16rem;
+    max-block-size: 14rem;
+    aspect-ratio: 4 / 3;
   }
 }

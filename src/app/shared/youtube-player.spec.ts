@@ -47,6 +47,26 @@ describe('YoutubePlayer', () => {
     expect(element.querySelector('iframe')).toBeNull();
   });
 
+  it('garde la lecture disponible lorsque la miniature échoue', async () => {
+    await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
+    const fixture = TestBed.createComponent(YoutubePlayer);
+    fixture.componentRef.setInput('youtubeId', 'dQw4w9WgXcQ');
+    fixture.componentRef.setInput('thumbnail', '/media/absente.webp');
+    fixture.componentRef.setInput('title', 'Vidéo test');
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(element.querySelector('img')).toBeNull();
+
+    element.querySelector('button')?.click();
+    fixture.detectChanges();
+    expect(element.querySelector('iframe')?.src).toContain(
+      'https://www.youtube-nocookie.com/embed/',
+    );
+  });
+
   it('retire le lecteur lorsqu’une autre diapositive devient active', async () => {
     await TestBed.configureTestingModule({ imports: [YoutubePlayer] }).compileComponents();
     const fixture = TestBed.createComponent(YoutubePlayer);

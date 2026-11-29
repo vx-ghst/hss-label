@@ -2,6 +2,8 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
+  DOCUMENT,
   effect,
   ElementRef,
   inject,
@@ -10,7 +12,13 @@ import {
 } from '@angular/core';
 import { ViewportScroller } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import {
+  IsActiveMatchOptions,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import type { PageKey } from './app.routes';
 import { findPublishedArtistBySlug } from './core/artists';
 import { site } from './core/content';
@@ -19,7 +27,8 @@ import { resolveMerchMenuItem, SectionVisibilityService } from './core/section-v
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  host: { '(document:click)': 'dismissMenuOnOutsideClick($event)' },
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -38,8 +47,17 @@ export class App {
     resolveMerchMenuItem(this.sectionVisibility.settings().merch),
   );
   protected readonly menuOpen = signal(false);
+  protected readonly sectionLinkMatch: IsActiveMatchOptions = {
+    paths: 'exact',
+    fragment: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+  };
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
+  private readonly menuToggle = viewChild.required<ElementRef<HTMLButtonElement>>('menuToggle');
   private readonly viewport = inject(ViewportScroller);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroy = inject(DestroyRef);
 
   constructor() {
     effect(() => {
@@ -56,8 +74,39 @@ export class App {
       }
     });
 
-    afterNextRender(() => {
-      this.viewport.setOffset(() => [0, this.header().nativeElement.offsetHeight]);
+    effect(() => {
+      if (this.router.lastSuccessfulNavigation()) this.menuOpen.set(false);
     });
+
+    afterNextRender(() => {
+      const header = this.header().nativeElement;
+      const rootStyle = this.document.documentElement.style;
+      const syncHeaderHeight = () => {
+        rootStyle.setProperty('--header-height', `${header.offsetHeight}px`);
+      };
+      syncHeaderHeight();
+      this.viewport.setOffset(() => [0, header.offsetHeight]);
+
+      const observer =
+        typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(syncHeaderHeight);
+      observer?.observe(header);
+      this.destroy.onDestroy(() => {
+        observer?.disconnect();
+        rootStyle.removeProperty('--header-height');
+      });
+    });
+  }
+
+  protected dismissMenu(event: Event): void {
+    if (!this.menuOpen()) return;
+    event.preventDefault();
+    this.menuOpen.set(false);
+    this.menuToggle().nativeElement.focus({ preventScroll: true });
+  }
+
+  protected dismissMenuOnOutsideClick(event: Event): void {
+    if (this.menuOpen() && !event.composedPath().includes(this.header().nativeElement)) {
+      this.menuOpen.set(false);
+    }
   }
 }

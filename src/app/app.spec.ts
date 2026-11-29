@@ -83,7 +83,22 @@ describe('HSS Label', () => {
         siteSettings.sections.artists.menuLabel,
     );
 
+    const menu = app.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    app
+      .querySelector('#site-menu a')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menu);
+
+    menu.click();
+    app.querySelector<HTMLElement>('main')!.click();
+    fixture.detectChanges();
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+
+    menu.click();
     await navigate('/asbl');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
     expect(app.querySelector('h1')?.textContent).toBe(localizeAsbl(asblContent, 'en').title.text);
     expect(document.title).toBe('Nonprofit Association · HSS');
     await navigate('/mentions-legales');

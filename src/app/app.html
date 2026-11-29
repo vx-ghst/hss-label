@@ -1,55 +1,47 @@
 <a class="skip" href="#main-content">{{ copy().skipToContent }}</a>
-<header #header>
+<header #header (keydown.escape)="dismissMenu($event)">
   <a class="wordmark" routerLink="/" fragment="home" (click)="menuOpen.set(false)"
     >{{ site.shortName }}<span>.</span></a
   >
-  <div class="header-controls">
-    <div class="language-switch" role="group" [attr.aria-label]="copy().language">
-      <button
-        type="button"
-        lang="fr"
-        aria-label="Français"
-        [attr.aria-pressed]="languages.language() === 'fr'"
-        (click)="languages.select('fr')"
-      >
-        FR
-      </button>
-      <button
-        type="button"
-        lang="en"
-        aria-label="English"
-        [attr.aria-pressed]="languages.language() === 'en'"
-        (click)="languages.select('en')"
-      >
-        EN
-      </button>
-    </div>
-    <button
-      class="menu-toggle"
-      type="button"
-      aria-controls="site-menu"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="menuOpen.update((open) => !open)"
-    >
-      {{ copy().menu }}
-    </button>
-  </div>
-  <nav
-    id="site-menu"
-    [attr.aria-label]="copy().mainNavigation"
-    [class.open]="menuOpen()"
-    (keydown.escape)="menuOpen.set(false)"
+  <button
+    #menuToggle
+    class="menu-toggle"
+    type="button"
+    aria-controls="site-menu"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="menuOpen.update((open) => !open)"
   >
+    <span class="menu-icon" aria-hidden="true"></span>{{ copy().menu }}
+  </button>
+  <nav id="site-menu" [attr.aria-label]="copy().mainNavigation" [class.open]="menuOpen()">
     @for (section of sections(); track section.id) {
-      <a routerLink="/" [fragment]="section.id" (click)="menuOpen.set(false)">{{
-        section.menuLabel
-      }}</a>
+      <a
+        routerLink="/"
+        [fragment]="section.id"
+        routerLinkActive="current"
+        [routerLinkActiveOptions]="sectionLinkMatch"
+        ariaCurrentWhenActive="location"
+        (click)="menuOpen.set(false)"
+        >{{ section.menuLabel }}</a
+      >
     }
     @if (secondaryMenu().asbl.enabled) {
-      <a routerLink="/asbl" (click)="menuOpen.set(false)">{{ secondaryMenu().asbl.label }}</a>
+      <a
+        routerLink="/asbl"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        (click)="menuOpen.set(false)"
+        >{{ secondaryMenu().asbl.label }}</a
+      >
     }
     @if (secondaryMenu().beats.enabled) {
-      <a routerLink="/beats" (click)="menuOpen.set(false)">{{ secondaryMenu().beats.label }}</a>
+      <a
+        routerLink="/beats"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        (click)="menuOpen.set(false)"
+        >{{ secondaryMenu().beats.label }}</a
+      >
     }
     @if (merch(); as item) {
       <a [href]="item.url" target="_blank" rel="noopener noreferrer"
@@ -57,6 +49,26 @@
       >
     }
   </nav>
+  <div class="language-switch" role="group" [attr.aria-label]="copy().language">
+    <button
+      type="button"
+      lang="fr"
+      aria-label="Français"
+      [attr.aria-pressed]="languages.language() === 'fr'"
+      (click)="languages.select('fr')"
+    >
+      FR
+    </button>
+    <button
+      type="button"
+      lang="en"
+      aria-label="English"
+      [attr.aria-pressed]="languages.language() === 'en'"
+      (click)="languages.select('en')"
+    >
+      EN
+    </button>
+  </div>
 </header>
 <main id="main-content" tabindex="-1"><router-outlet /></main>
 <footer>

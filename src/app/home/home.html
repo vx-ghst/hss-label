@@ -2,38 +2,40 @@
 @let videoList = videos();
 @let artistList = artists();
 
-<nav class="section-nav" [attr.aria-label]="text.homeSections">
-  @for (section of sections(); track section.id) {
-    <a
-      [attr.href]="'#' + section.id"
-      [attr.aria-current]="activeSection() === section.id ? 'location' : null"
-      [attr.aria-label]="section.navigationLabel"
-      ><span></span
-    ></a>
-  }
-</nav>
-<nav class="section-arrows" [attr.aria-label]="text.sectionArrows">
-  @if (adjacent(-1); as previous) {
-    <a [attr.href]="'#' + previous" [attr.aria-label]="text.previousSection">↑</a>
-  }
-  @if (adjacent(1); as next) {
-    <a [attr.href]="'#' + next" [attr.aria-label]="text.nextSection">↓</a>
-  }
-</nav>
-
 <section class="panel hero" id="home" data-section tabindex="-1" aria-labelledby="home-title">
   <div class="hero-inner">
     <p class="eyebrow">{{ text.independentLabel }} · {{ city() }}</p>
-    <h1 id="home-title" [attr.aria-label]="site.name">
-      <span
-        >{{ site.wordmark.prefix }}<span class="school">{{ site.wordmark.outline }}</span></span
-      ><span>{{ site.wordmark.secondLine }}<span class="period">.</span></span>
-    </h1>
+    <div class="hero-brand">
+      @if (site.logo) {
+        <img class="hero-logo" [src]="site.logo" [alt]="site.shortName" fetchpriority="high" />
+      }
+      <h1 id="home-title" class="hero-title">{{ site.name }}</h1>
+    </div>
     @if (sectionAdjacentTo('home', 1); as nextSection) {
       <a class="hero-next" [attr.href]="'#' + nextSection"
         >{{ text.nextSection }} <span aria-hidden="true">↓</span></a
       >
     }
+    <div class="section-controls">
+      <nav class="section-nav" [attr.aria-label]="text.homeSections">
+        @for (section of sections(); track section.id) {
+          <a
+            [attr.href]="'#' + section.id"
+            [attr.aria-current]="activeSection() === section.id ? 'location' : null"
+            [attr.aria-label]="section.navigationLabel"
+            ><span></span
+          ></a>
+        }
+      </nav>
+      <nav class="section-arrows" [attr.aria-label]="text.sectionArrows">
+        @if (adjacent(-1); as previous) {
+          <a [attr.href]="'#' + previous" [attr.aria-label]="text.previousSection">↑</a>
+        }
+        @if (adjacent(1); as next) {
+          <a [attr.href]="'#' + next" [attr.aria-label]="text.nextSection">↓</a>
+        }
+      </nav>
+    </div>
   </div>
 </section>
 
@@ -127,7 +129,7 @@
       >
         @for (video of videoList; track video.id; let index = $index) {
           <article
-            class="carousel-slide video-slide"
+            class="carousel-slide video-slide video-card"
             [attr.inert]="videoCarousel.activeIndex() === index ? null : ''"
             [attr.aria-hidden]="videoCarousel.activeIndex() === index ? null : 'true'"
             [attr.aria-label]="text.videoPosition(index + 1, videoList.length)"
@@ -138,7 +140,7 @@
               [title]="video.title"
               [active]="videoCarousel.activeIndex() === index"
             />
-            <div class="carousel-copy">
+            <div class="video-copy">
               <h3>{{ video.title }}</h3>
               <time [attr.datetime]="video.date">{{ formatDateOnly(video.date) }}</time>
               @if (video.description.text) {

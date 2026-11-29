@@ -90,7 +90,7 @@ export class Home {
       };
       observePanels();
       const mutationObserver = new MutationObserver(observePanels);
-      mutationObserver.observe(this.host.nativeElement, { childList: true, subtree: true });
+      mutationObserver.observe(this.host.nativeElement, { childList: true });
       window.addEventListener('resize', observePanels);
       this.destroy.onDestroy(() => {
         observer.disconnect();

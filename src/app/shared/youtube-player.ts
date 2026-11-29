@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LanguageService } from '../core/language.service';
 
@@ -13,7 +23,9 @@ import { LanguageService } from '../core/language.service';
       aspect-ratio: 16 / 9;
       align-self: center;
       overflow: hidden;
-      background: #080808;
+      background:
+        radial-gradient(ellipse at 50% 110%, #252525, transparent 72%),
+        repeating-linear-gradient(135deg, #111 0 14px, #181818 14px 15px);
     }
     .video-preview {
       position: relative;
@@ -23,7 +35,7 @@ import { LanguageService } from '../core/language.service';
       padding: 0;
       border: 0;
       color: var(--ink);
-      background: #080808;
+      background: transparent;
       cursor: pointer;
     }
     .video-preview img,
@@ -47,7 +59,7 @@ import { LanguageService } from '../core/language.service';
       left: 50%;
       display: grid;
       place-items: center;
-      width: clamp(3.5rem, 8vw, 5.5rem);
+      width: clamp(3.25rem, 6.5vw, 4.75rem);
       aspect-ratio: 1;
       border: 1px solid currentColor;
       border-radius: 50%;
@@ -58,6 +70,9 @@ import { LanguageService } from '../core/language.service';
     .video-preview:hover .video-play {
       color: var(--bg);
       background: var(--ink);
+    }
+    .video-preview:focus-visible {
+      outline-offset: -4px;
     }
     @media (prefers-reduced-motion: reduce) {
       .video-play {
@@ -83,17 +98,29 @@ import { LanguageService } from '../core/language.service';
         (click)="play()"
         [attr.aria-label]="copy().playVideo(title())"
       >
-        <img [src]="thumbnail()" alt="" loading="lazy" width="1280" height="720" />
+        @if (showThumbnail()) {
+          <img
+            #poster
+            [src]="thumbnail()"
+            alt=""
+            loading="lazy"
+            width="1280"
+            height="720"
+            (error)="hideThumbnail()"
+          />
+        }
         <span class="video-play" aria-hidden="true">▶</span>
       </button>
-    } @else {
+    } @else if (showThumbnail()) {
       <img
+        #poster
         class="video-thumbnail"
         [src]="thumbnail()"
         [alt]="copy().videoThumbnail(title())"
         loading="lazy"
         width="1280"
         height="720"
+        (error)="hideThumbnail()"
       />
     }
   `,
@@ -107,6 +134,9 @@ export class YoutubePlayer {
   protected readonly playing = signal(false);
   protected readonly copy = inject(LanguageService).copy;
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly poster = viewChild<ElementRef<HTMLImageElement>>('poster');
+  private readonly failedThumbnail = signal<string | undefined>(undefined);
+  protected readonly showThumbnail = computed(() => this.failedThumbnail() !== this.thumbnail());
 
   protected readonly validatedYoutubeId = computed(() => {
     const youtubeId = this.youtubeId();
@@ -122,9 +152,17 @@ export class YoutubePlayer {
   });
 
   constructor() {
+    afterNextRender(() => {
+      const poster = this.poster()?.nativeElement;
+      if (poster?.complete && !poster.naturalWidth) this.hideThumbnail();
+    });
     effect(() => {
       if (!this.active()) this.playing.set(false);
     });
+  }
+
+  protected hideThumbnail(): void {
+    this.failedThumbnail.set(this.thumbnail());
   }
 
   protected play(): void {

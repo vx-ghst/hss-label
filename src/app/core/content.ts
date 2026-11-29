@@ -5,7 +5,6 @@ import type { Video } from './video.model';
 export const site = {
   name: siteSettings.site.name,
   shortName: siteSettings.site.shortName,
-  wordmark: { prefix: 'High', outline: 'School', secondLine: 'Surgery' },
   city: siteSettings.site.city,
   logo: siteSettings.site.logo,
   socialLinks: siteSettings.site.socialLinks,
